@@ -556,3 +556,6 @@ body{font:var(--t-body)}
 .card .c-num{font:var(--t-h1)}
 .h-logo{text-transform:none;letter-spacing:0;font-size:.62rem;line-height:1.1}
 .home > .pair{bottom:18.9rem}
+
+/* v7.75 · escena de Los Pecadores: formato de cine (2.76:1) con franjas negras, sin recortar */
+.sin-vid{object-fit:contain}

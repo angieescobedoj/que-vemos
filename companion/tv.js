@@ -126,7 +126,7 @@
     if (S.screen === 'ship' && name !== 'ship') stopShip();
     var list = document.querySelectorAll('.screen');
     for (var i = 0; i < list.length; i++) list[i].hidden = list[i].getAttribute('data-screen') !== name;
-    S.screen = name;
+    S.screen = name; syncSin();
     if (name !== 'app') S.app = null;
     TP.focus.setScope(null);
     TP.focus.setFocus(null);
@@ -851,10 +851,33 @@
     }
     el.hidden = true;
   }
+  /* v7.75 · Los Pecadores con la escena real: el video sigue al tiempo de la película (pausa, adelantar, ir al final)
+     y se esconde en cuanto sales; la portada y los fondos del inicio no cambian. */
+  function syncSin() {
+    var v = $('sinVid'), on = S.screen === 'player' && S.content === 'series' && !S.off && !!C.SERIES.video;
+    if (!on) { if (!v.hidden) { try { v.pause(); } catch (e) { /* ignore */ } v.hidden = true; } return; }
+    if (v.getAttribute('src') !== C.SERIES.video) v.setAttribute('src', C.SERIES.video);
+    v.hidden = false; $('vidShade').hidden = false;
+    try { v.volume = Math.max(0, Math.min(1, S.vol / 100)); } catch (e) { /* ignore */ }
+    if (!V.sinNeedSound) v.muted = S.muted;
+    var p = Math.min(curPos(), C.SERIES.duration - 0.2);
+    try { if (v.readyState >= 1 && Math.abs((v.currentTime || 0) - p) > 1) v.currentTime = p; } catch (e) { /* ignore */ }
+    if (S.playing && v.paused) {
+      try {
+        var pr = v.play();
+        if (pr && pr.then) pr.then(function () {}, function () {
+          V.sinNeedSound = true; v.muted = true;
+          try { var p2 = v.play(); if (p2 && p2.then) p2.then(function () {}, function () {}); } catch (e) { /* ignore */ }
+          toast('Pulsa OK en el control para activar el sonido', 4000);
+        });
+      } catch (e) { /* ignore */ }
+    } else if (!S.playing && !v.paused) { try { v.pause(); } catch (e) { /* ignore */ } }
+  }
   function paintPlayer() {
     var scene = $('scene');
     $('chLogo').hidden = true;
     $('vid').hidden = S.content !== 'video'; $('vidShade').hidden = S.content !== 'video';
+    syncSin();
     $('rShow').hidden = S.content !== 'recipe';
     if (S.content !== 'match') $('mEvent').hidden = true;
     if (S.content === 'recipe') {
@@ -1039,6 +1062,7 @@
       if (k === 'OK') { TP.focus.activate(); return; }
       return;
     }
+    if (k === 'OK' && V.sinNeedSound && S.screen === 'player' && S.content === 'series') { V.sinNeedSound = false; $('sinVid').muted = S.muted; syncSin(); toast('🔊 Sonido activado', 1500); return; }
     if (k === 'REW') { seek(-30); return; }
     if (k === 'FF') { seek(30); return; }
     if (S.screen === 'player' && S.content === 'video') {
