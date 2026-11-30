@@ -211,6 +211,8 @@
       var m = MV[k], fb = m.fallback, songs = mvSongs(k);
       if (k === 'series') h += '<div class="nd-now" id="ndNow">' + ndNowHtml() + '</div>';
       h += '<p class="nd-txt" style="--i:0">' + esc(d && d.overview ? d.overview : fb.overview) + '</p>'; i++;
+      if (m.facts && m.facts.length) { h += ndSec(i++, 'Datos curiosos');
+        for (j = 0; j < m.facts.length; j++) h += ndRow(i++, '<span class="nd-th round num fact" style="background:var(--violet)">' + (j + 1) + '</span>', '', '').replace('<b></b>', '<p class="nd-fact">' + esc(m.facts[j]) + '</p>'); }
       if (songs.length) { h += ndSec(i++, 'Soundtrack');
         for (j = 0; j < songs.length; j++) h += ndRow(i++, '<span class="nd-th">♪</span>', esc(songs[j].t), esc(songs[j].a),
           '<button class="nd-ic' + (songSaved(songs[j]) ? ' on' : '') + '" data-ndlike="' + k + ':' + j + '" aria-label="Guardar">' + HEART + '</button><button class="nd-ic" data-mvmore="' + k + ':' + j + '" aria-label="Más opciones">' + DOTS + '</button>'); }
@@ -592,6 +594,12 @@
       fallback: { overview: 'Mississippi, 1932. Los gemelos Smoke y Stack regresan a su pueblo para abrir un juke joint y empezar de nuevo, pero algo más oscuro los espera esa noche.', year: '2025', genres: 'Terror, Drama, Música', runtime: 137, director: 'Ryan Coogler',
         cast: [['Michael B. Jordan', 'Smoke y Stack'], ['Hailee Steinfeld', 'Mary'], ['Miles Caton', 'Sammie'], ["Jack O'Connell", 'Remmick'], ['Wunmi Mosaku', 'Annie'], ['Delroy Lindo', 'Delta Slim']] },
       extra: [['Música original', 'Ludwig Göransson'], ['Formato', 'Filmada en IMAX 65 mm y Ultra Panavision 70']],
+      /* v7.77 · datos curiosos: se ven en todo momento (al empezar, durante la canción, en pausa y al terminar) */
+      facts: ['Michael B. Jordan interpreta a los dos gemelos, Smoke y Stack.',
+        'Es el debut en el cine de Miles Caton, quien da vida a Sammie y canta «I Lied to You».',
+        'La música es de Ludwig Göransson, ganador del Oscar por Black Panther y Oppenheimer.',
+        'Se filmó en IMAX de 65 mm y Ultra Panavision 70, formatos de cine poco comunes.',
+        'Ryan Coogler, director de Creed y Black Panther, la escribió y la dirigió.'],
       recs: [['Nosferatu', '2024'], ['Huye', '2017'], ['Pantera Negra', '2018']] },
     bunny: { title: 'Big Buck Bunny', id: 10378,
       fallback: { overview: 'Un conejo gigante y bonachón disfruta del bosque hasta que tres roedores empiezan a molestarlo. Es hora de darles una lección.', year: '2008', genres: 'Animación, Comedia, Familia', runtime: 10, director: 'Sacha Goedegebure', cast: [] },
@@ -645,7 +653,14 @@
       for (var i = 0; i < cast.length; i++) h += '<div class="person"><span class="ph">' + esc(cast[i][0].charAt(0)) + '</span><b>' + esc(cast[i][0]) + '</b><small>' + esc(cast[i][1] || '') + '</small></div>';
       h += '</div>';
     }
+    if (k === 'series') h += factsHtml(m);
     return h + '<button class="btn" data-act="closeSheet" style="margin-top:16px">Ver en la TV</button>';
+  }
+  function factsHtml(m) {
+    if (!m.facts || !m.facts.length) return '';
+    var h = '<p class="lf">Datos curiosos</p><div class="mv-list">';
+    for (var f = 0; f < m.facts.length; f++) h += '<div class="opt"><span class="ic">' + (f + 1) + '</span><span class="grow"><span class="t" style="font-weight:600">' + esc(m.facts[f]) + '</span></span></div>';
+    return h + '</div>';
   }
   /* 2) al pausar: información extra */
   function fmtDate(s2) { var p = (s2 || '').split('-'), mm = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']; return p.length === 3 ? Number(p[2]) + ' de ' + mm[Number(p[1]) - 1] + ' de ' + p[0] : ''; }
@@ -657,7 +672,7 @@
       var sc = sceneNow();
       h += '<p class="lf">En esta escena · ' + esc(sc.place) + '</p><div class="mv-list">';
       for (var i = 0; i < sc.cast.length; i++) h += '<div class="opt"><span class="ic">' + esc(sc.cast[i][1].charAt(0)) + '</span><span class="grow"><span class="t">' + esc(sc.cast[i][0]) + '</span><span class="s">' + esc(sc.cast[i][1]) + '</span></span></div>';
-      h += '</div>';   /* la canción y el soundtrack salen al terminar la película, no al pausar */
+      h += '</div>' + factsHtml(m);   /* la canción y el soundtrack salen al terminar la película, no al pausar */
     } else {
       h += '<p class="lf">Datos curiosos</p><div class="mv-list">';
       for (var f = 0; f < m.facts.length; f++) h += '<div class="opt"><span class="ic">' + (f + 1) + '</span><span class="grow"><span class="t" style="font-weight:600">' + esc(m.facts[f]) + '</span></span></div>';
@@ -682,7 +697,7 @@
     var m = MV[k], h = mvHead(k, d, 'Terminó en la TV'), songs = mvSongs(k);
     h += '<p class="lf">Soundtrack</p><div class="mv-list">';
     for (var i = 0; i < songs.length; i++) h += '<div class="opt"><span class="ic">♪</span><span class="grow"><span class="t">' + esc(songs[i].t) + '</span><span class="s">' + esc(songs[i].a) + '</span></span><button class="dots" data-mvmore="' + k + ':' + i + '" aria-label="Más opciones">⋮</button></div>';
-    h += '</div>' + (k === 'series' ? '<p class="sub" style="margin-top:8px">Música original de Ludwig Göransson.</p>' : '');
+    h += '</div>' + (k === 'series' ? '<p class="sub" style="margin-top:8px">Música original de Ludwig Göransson.</p>' + factsHtml(m) : '');
     var recs = d && d.recommendations && d.recommendations.results && d.recommendations.results.length ? d.recommendations.results.slice(0, 8).map(function (x) { return [x.title, (x.release_date || '').substring(0, 4), x.poster_path]; }) : m.recs;
     h += '<p class="lf">Películas recomendadas</p><div class="mv-recs">';
     for (var r = 0; r < recs.length; r++) h += '<button class="mv-rec" data-mvrec="' + esc(recs[r][0]) + '">' + (recs[r][2] ? '<img src="' + TP + 'w185' + recs[r][2] + '" alt="" loading="lazy">' : '<span class="ph">🎬</span>') + '<b>' + esc(recs[r][0]) + '</b><small>' + esc(recs[r][1] || '') + '</small></button>';
