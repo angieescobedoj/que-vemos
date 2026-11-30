@@ -55,7 +55,7 @@
     duration: 40,   /* demo: 40 segundos para ver todas las interacciones del celular */
     video: 'video/pecadores.mp4?v=1',   /* escena «I Lied to You» (Warner Bros.), 40 s; Sammie empieza a cantar cerca del segundo 20 */
     /* v7.47 · a media película suena una canción (la de la escena del juke joint) y la ficha del celular la muestra en vivo */
-    liveSong: { from: 20, to: 30, i: 1 },
+    liveSong: { from: 16, to: 40, i: 1 },   /* v7.76 · en el video, Sammie empieza a cantar en el segundo 16 y sigue hasta el final */
     scenes: [
       { from: 0, to: 14, place: 'Clarksdale, Mississippi · 1932',
         cast: [['Smoke y Stack', 'Michael B. Jordan'], ['Pearline', 'Jayme Lawson']],

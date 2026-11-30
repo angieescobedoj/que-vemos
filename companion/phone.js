@@ -209,6 +209,7 @@
     var r = S.room || {}, n = r.now || {}, h = '', i = 0, j;
     if (k === 'series' || k === 'bunny' || k === 'avengers') {
       var m = MV[k], fb = m.fallback, songs = mvSongs(k);
+      if (k === 'series') h += '<div class="nd-now" id="ndNow">' + ndNowHtml() + '</div>';
       h += '<p class="nd-txt" style="--i:0">' + esc(d && d.overview ? d.overview : fb.overview) + '</p>'; i++;
       if (songs.length) { h += ndSec(i++, 'Soundtrack');
         for (j = 0; j < songs.length; j++) h += ndRow(i++, '<span class="nd-th">♪</span>', esc(songs[j].t), esc(songs[j].a),
@@ -724,15 +725,28 @@
       (st === 'after' ? 'Sonó hace un momento' : 'Está sonando en la película') + '</span><span class="t">' + esc(song.t) + '</span><span class="s">' + esc(song.a) + '</span></span>' +
       '<button class="dots" data-mvmore="series:' + L.i + '" aria-label="Abrir en otras apps">⋮</button></div>';
   }
-  setInterval(function () {
-    var st = nowSongState();
-    if (st === 'on' && S.nowSt !== 'on' && S.nowSt !== 'paused') {
-      buzz();
-      if (!S.sheet) mvOpen('info', 'series');   /* si la ficha estaba cerrada, vuelve a abrirse para mostrar la canción */
+  /* v7.76 · pasivo: no vibra ni abre nada; solo aparece en la información del celular mientras suena */
+  function ndNowHtml() {
+    var st = nowSongState(); if (st !== 'on' && st !== 'paused') return '';
+    var L = C.SERIES.liveSong, song = C.SERIES.scenes[L.i].song, eq = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>';
+    return '<p class="nd-sec">Está sonando en lo que estás viendo</p>' + ndRow(0, '<span class="nd-th">' + eq + '</span>', esc(song.t), esc(song.a),
+      '<button class="nd-ic' + (songSaved(song) ? ' on' : '') + '" data-ndlike="series:' + L.i + '" aria-label="Guardar">' + HEART + '</button><button class="nd-ic" data-mvmore="series:' + L.i + '" aria-label="Abrir en otras apps">' + DOTS + '</button>').replace('class="nd-row"', 'class="nd-row ' + st + '"');
+  }
+  function paintNowSong() {
+    var st = nowSongState(), playing = st === 'on' || st === 'paused';
+    var nc = $('ncSong');
+    if (nc) {
+      if (playing) {
+        var L = C.SERIES.liveSong, song = C.SERIES.scenes[L.i].song, t = 'Está sonando: ' + song.t;
+        if (nc._t !== t + st) { nc._t = t + st; nc.className = 'nc-song ' + st; nc.innerHTML = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="tx">' + esc(t) + '</span>'; }
+        nc.hidden = false;
+      } else if (!nc.hidden) { nc.hidden = true; nc._t = ''; }
     }
-    S.nowSt = st;
+    var nd = $('ndNow'); if (nd && S.ndKind === 'series') { var h2 = ndNowHtml(); if (nd._h !== h2) { nd.innerHTML = h2; nd._h = h2; nd.className = 'nd-now' + (st === 'paused' ? ' paused' : ''); } }
     var el = $('mvNow'); if (el && S.sheet === 'mv-info') { var h = nowSongHtml(); if (el._h !== h) { el.innerHTML = h; el._h = h; } }
-  }, 1000);
+    S.nowSt = st;
+  }
+  setInterval(paintNowSong, 1000);
   /* cuándo sale cada hoja: al empezar la película, al pausarla y cuando la TV avisa que terminó */
   function mvWatch(r) {
     var k = r.screen === 'player' && r.content === 'series' ? 'series' : r.screen === 'player' && r.content === 'video' ? (r.vid === 'avengers' ? 'avengers' : 'bunny') : '';

@@ -914,6 +914,22 @@ body.light .nd-head:after{background:linear-gradient(180deg,rgba(255,255,255,.55
 .nd-ic svg{width:20px;height:20px}
 .nd-txt{font-size:14px;line-height:20px;color:var(--ink-2);margin:8px 0}
 .nd-qty{flex:none;font-size:12px;color:var(--ink-2);font-weight:600}
+
+/* v7.76 · "Está sonando" en vivo: aparece en Siguiendo en TV (y en su detalle) solo mientras suena la canción; la TV no muestra nada */
+.nc-song{display:flex;align-items:center;gap:6px;font-size:12px;line-height:18px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.35);animation:ncSongIn .4s ease-out}
+.nc-song[hidden]{display:none}
+.nc-song .tx{overflow:hidden;text-overflow:ellipsis}
+.nc-song .eq,.nd-now .eq{flex:none;display:inline-flex;align-items:flex-end;gap:2px;width:14px;height:12px}
+.nc-song .eq i,.nd-now .eq i{width:3px;height:30%;border-radius:1px;background:currentColor;animation:mvEq .9s ease-in-out infinite}
+.nc-song .eq i:nth-child(2),.nd-now .eq i:nth-child(2){animation-delay:-.3s}.nc-song .eq i:nth-child(3),.nd-now .eq i:nth-child(3){animation-delay:-.6s}
+.nc-song.paused .eq i,.nd-now.paused .eq i{animation:none}
+body.light .nc-song{color:#333;text-shadow:0 1px 2px rgba(255,255,255,.6)}
+.nd-now{margin:4px 0 8px;animation:ncSongIn .4s ease-out}
+.nd-now:empty{display:none}
+.nd-now .nd-sec,.nd-now .nd-row{opacity:1;transform:none;animation:none}
+.nd-now .nd-th{color:var(--violet,#7C3AED);font-size:0}
+.nd-now .nd-th .eq{width:20px;height:18px}.nd-now .nd-th .eq i{width:4px}
+@keyframes ncSongIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -953,7 +969,7 @@ body.light .nd-head:after{background:linear-gradient(180deg,rgba(255,255,255,.55
       <button class="nowcard" id="nowCard" data-act="nowInfo" hidden>
         <span class="nc-bg" id="ncBg"></span>
         <span class="nc-po" id="ncPo"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></i></span>
-        <span class="nc-tx"><small>Siguiendo en TV</small><b id="ncT"></b><span class="nc-sub" id="ncS"></span><em id="ncMore">Ver detalles <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6.5L15 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></em></span>
+        <span class="nc-tx"><small>Siguiendo en TV</small><b id="ncT"></b><span class="nc-sub" id="ncS"></span><span class="nc-song" id="ncSong" hidden></span><em id="ncMore">Ver detalles <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6.5L15 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></em></span>
       </button>
       <div class="pwrrow">
         <button class="pwr" id="pwr" data-act="power" aria-label="Encender o apagar la TV"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button>
@@ -1048,11 +1064,11 @@ body.light .nd-head:after{background:linear-gradient(180deg,rgba(255,255,255,.55
   </div>
 </section>
 
-<script src="../src/services/http.js?v=7.75"></script>
-<script src="../src/services/firestore-rest.js?v=7.75"></script>
-<script src="content.js?v=7.75"></script>
-<script src="logos.js?v=7.75"></script>
-<script src="store.js?v=7.75"></script>
-<script src="phone.js?v=7.75"></script>
+<script src="../src/services/http.js?v=7.76"></script>
+<script src="../src/services/firestore-rest.js?v=7.76"></script>
+<script src="content.js?v=7.76"></script>
+<script src="logos.js?v=7.76"></script>
+<script src="store.js?v=7.76"></script>
+<script src="phone.js?v=7.76"></script>
 </body>
 </html>
