@@ -846,6 +846,23 @@ body.light.has-now .hcfg{color:#333333}
 .hcfg svg{width:28px;height:28px}
 .hcfg:active{opacity:.6}
 
+
+/* ---------- v7.72 · "Siguiendo en TV" en contenedor tipo vidrio: imagen del contenido difuminada + velo según el tema ---------- */
+.now-hero{display:none!important}
+.nowcard{position:relative;isolation:isolate;overflow:hidden;padding:12px;border-radius:16px;gap:16px;
+  background:transparent!important;border:1px solid rgba(255,255,255,.14);box-shadow:var(--e200)!important}
+.nowcard .nc-bg{display:block;position:absolute;left:-30px;top:-30px;right:-30px;bottom:-30px;z-index:-2;background:#1E1E1E center/cover no-repeat;filter:blur(26px) saturate(1.25);transform:scale(1.1)}
+.nowcard:after{display:block!important;content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;
+  background:linear-gradient(120deg,rgba(18,18,20,.62) 0%,rgba(18,18,20,.5) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.nc-po{width:72px;height:72px;border-radius:12px}
+.nc-tx b{font-size:16px;line-height:24px}
+/* modo claro: velo claro y textos oscuros */
+body.light .nowcard{border-color:rgba(255,255,255,.7)}
+body.light .nowcard .nc-bg{filter:blur(26px) saturate(1.1) brightness(1.15)}
+body.light .nowcard:after{background:linear-gradient(120deg,rgba(255,255,255,.72) 0%,rgba(255,255,255,.6) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+body.light .nc-tx small{color:#68686A}
+body.light .nc-tx b,body.light .nc-tx em{color:#333333}
+body.light .nc-sub{color:#68686A}
 </style>
 </head>
 <body>
@@ -874,6 +891,7 @@ body.light.has-now .hcfg{color:#333333}
     <div data-tab="control">
       <!-- v7.66 · tarjeta "Siguiendo en TV" (fondo: imagen del contenido difuminada) y apagar centrado -->
       <button class="nowcard" id="nowCard" data-act="nowInfo" hidden>
+        <span class="nc-bg" id="ncBg"></span>
         <span class="nc-po" id="ncPo"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></i></span>
         <span class="nc-tx"><small>Siguiendo en TV</small><b id="ncT"></b><span class="nc-sub" id="ncS"></span><em id="ncMore">Ver detalles <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6.5L15 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></em></span>
       </button>
@@ -970,11 +988,11 @@ body.light.has-now .hcfg{color:#333333}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=7.71"></script>
-<script src="../src/services/firestore-rest.js?v=7.71"></script>
-<script src="content.js?v=7.71"></script>
-<script src="logos.js?v=7.71"></script>
-<script src="store.js?v=7.71"></script>
-<script src="phone.js?v=7.71"></script>
+<script src="../src/services/http.js?v=7.72"></script>
+<script src="../src/services/firestore-rest.js?v=7.72"></script>
+<script src="content.js?v=7.72"></script>
+<script src="logos.js?v=7.72"></script>
+<script src="store.js?v=7.72"></script>
+<script src="phone.js?v=7.72"></script>
 </body>
 </html>

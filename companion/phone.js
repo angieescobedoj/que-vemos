@@ -188,10 +188,10 @@
     var n = !S.fake && r && r.now, card = $('nowCard');
     var hero = $('nowHero'), onCtl = S.tab === 'control' || !S.tab;
     if (!n || !n.title) { card.hidden = true; hero.hidden = true; document.body.classList.remove('has-now'); return; }
-    card.hidden = false; hero.hidden = !onCtl; document.body.classList.toggle('has-now', onCtl);
+    card.hidden = false; hero.hidden = true; document.body.classList.remove('has-now');
     $('ncT').textContent = n.title; $('ncS').textContent = n.subtitle || '';
     var img = n.image ? 'url("' + n.image + '")' : '';
-    if (card._img !== img) { card._img = img; $('nhBg').style.backgroundImage = img; $('ncPo').style.backgroundImage = img; }
+    if (card._img !== img) { card._img = img; $('ncBg').style.backgroundImage = img; $('ncPo').style.backgroundImage = img; }
     /* la franja cubre solo la información, de borde a borde, con cortes definidos */
     requestAnimationFrame(function () { var rc = card.getBoundingClientRect(), y = window.pageYOffset; if (rc.height) { hero.style.top = Math.round(rc.top + y) + 'px'; hero.style.height = Math.round(rc.height) + 'px'; } });
     $('ncMore').hidden = !nowDetailsKind(r);
