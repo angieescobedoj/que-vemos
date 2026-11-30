@@ -126,7 +126,7 @@
     if (S.screen === 'ship' && name !== 'ship') stopShip();
     var list = document.querySelectorAll('.screen');
     for (var i = 0; i < list.length; i++) list[i].hidden = list[i].getAttribute('data-screen') !== name;
-    S.screen = name; syncSin();
+    S.screen = name; syncSin(); syncMatch();
     if (name !== 'app') S.app = null;
     TP.focus.setScope(null);
     TP.focus.setFocus(null);
@@ -377,7 +377,7 @@
    
     if (S.screen !== 'player') show('player'); else pushState();
     paintPlayer();
-    if (connected().length && fresh) setTimeout(function () { toast('📱 Alineaciones, historial, tabla y lesionados en tu celular', 3500); }, 700);
+    if (connected().length && fresh) setTimeout(function () { toast('📱 Alineaciones, historial y la serie en tu celular', 3500); }, 700);
   }
   function stepChannel(d) {
     var list = C.CHANNELS, i = 0;
@@ -873,11 +873,34 @@
       } catch (e) { /* ignore */ }
     } else if (!S.playing && !v.paused) { try { v.pause(); } catch (e) { /* ignore */ } }
   }
+  /* v7.80 · partido con la transmisión real: el video sigue al reloj en vivo (pausar no lo atrasa: al reanudar vuelve al vivo) */
+  function syncMatch() {
+    var v = $('matchVid'), MV0 = C.MATCH.video, on = S.screen === 'player' && S.content === 'match' && !S.off && !!MV0 && !!S.matchStart;
+    if (!on) { if (!v.hidden) { try { v.pause(); } catch (e) { /* ignore */ } v.hidden = true; } return; }
+    if (v.getAttribute('src') !== MV0.src) v.setAttribute('src', MV0.src);
+    v.hidden = false; $('vidShade').hidden = false;
+    try { v.volume = Math.max(0, Math.min(1, S.vol / 100)); } catch (e) { /* ignore */ }
+    if (!V.mNeedSound) v.muted = S.muted;
+    var e = (now() - S.matchStart) / 1000, t = e < MV0.len ? e : MV0.loopFrom + ((e - MV0.len) % (MV0.len - MV0.loopFrom));
+    if (S.playing) {
+      try { if (v.readyState >= 1 && Math.abs((v.currentTime || 0) - t) > 1) v.currentTime = t; } catch (e2) { /* ignore */ }
+      if (v.paused) {
+        try {
+          var pr = v.play();
+          if (pr && pr.then) pr.then(function () {}, function () {
+            V.mNeedSound = true; v.muted = true;
+            try { var p2 = v.play(); if (p2 && p2.then) p2.then(function () {}, function () {}); } catch (e3) { /* ignore */ }
+            toast('Pulsa OK en el control para activar el sonido', 4000);
+          });
+        } catch (e4) { /* ignore */ }
+      }
+    } else if (!v.paused) { try { v.pause(); } catch (e5) { /* ignore */ } }
+  }
   function paintPlayer() {
     var scene = $('scene');
     $('chLogo').hidden = true;
     $('vid').hidden = S.content !== 'video'; $('vidShade').hidden = S.content !== 'video';
-    syncSin();
+    syncSin(); syncMatch();
     $('rShow').hidden = S.content !== 'recipe';
     if (S.content !== 'match') $('mEvent').hidden = true;
     if (S.content === 'recipe') {
@@ -1062,6 +1085,7 @@
       if (k === 'OK') { TP.focus.activate(); return; }
       return;
     }
+    if (k === 'OK' && V.mNeedSound && S.screen === 'player' && S.content === 'match') { V.mNeedSound = false; $('matchVid').muted = S.muted; syncMatch(); toast('🔊 Sonido activado', 1500); return; }
     if (k === 'OK' && V.sinNeedSound && S.screen === 'player' && S.content === 'series') { V.sinNeedSound = false; $('sinVid').muted = S.muted; syncSin(); toast('🔊 Sonido activado', 1500); return; }
     if (k === 'REW') { seek(-30); return; }
     if (k === 'FF') { seek(30); return; }
