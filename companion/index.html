@@ -863,6 +863,14 @@ body.light .nowcard:after{background:linear-gradient(120deg,rgba(255,255,255,.72
 body.light .nc-tx small{color:#68686A}
 body.light .nc-tx b,body.light .nc-tx em{color:#333333}
 body.light .nc-sub{color:#68686A}
+
+/* v7.73 · el contenido se reconoce más: difuminado menor y velo ligero (oscuro en dark, claro en light) */
+.nowcard .nc-bg{filter:blur(12px) saturate(1.3);transform:scale(1.12)}
+.nowcard:after{background:linear-gradient(100deg,rgba(0,0,0,.52) 0%,rgba(0,0,0,.34) 45%,rgba(0,0,0,.14) 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)!important}
+body.light .nowcard .nc-bg{filter:blur(12px) saturate(1.35) brightness(1.35)}
+body.light .nowcard:after{background:linear-gradient(100deg,rgba(255,255,255,.84) 0%,rgba(255,255,255,.66) 45%,rgba(255,255,255,.42) 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9)!important}
+.nc-tx b,.nc-tx small,.nc-sub,.nc-tx em{text-shadow:0 1px 2px rgba(0,0,0,.35)}
+body.light .nc-tx b,body.light .nc-tx small,body.light .nc-sub,body.light .nc-tx em{text-shadow:0 1px 2px rgba(255,255,255,.6)}
 </style>
 </head>
 <body>
@@ -988,11 +996,11 @@ body.light .nc-sub{color:#68686A}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=7.72"></script>
-<script src="../src/services/firestore-rest.js?v=7.72"></script>
-<script src="content.js?v=7.72"></script>
-<script src="logos.js?v=7.72"></script>
-<script src="store.js?v=7.72"></script>
-<script src="phone.js?v=7.72"></script>
+<script src="../src/services/http.js?v=7.73"></script>
+<script src="../src/services/firestore-rest.js?v=7.73"></script>
+<script src="content.js?v=7.73"></script>
+<script src="logos.js?v=7.73"></script>
+<script src="store.js?v=7.73"></script>
+<script src="phone.js?v=7.73"></script>
 </body>
 </html>
