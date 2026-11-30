@@ -777,6 +777,42 @@ body.light .vtrack{background:#E8E8F2}
 body.light .vp-btn,body.light .ch-lbl{color:#333333}
 body.light #muteBtn.on{color:#B14F4E}
 .keypad,.keypad #appsRow,.navrow3{width:100%;max-width:none}
+
+/* ---------- v7.66 · composición del boceto: header con configuración · "Siguiendo en TV" · apagar · volumen | regresar/inicio + flechas | CH · reproducción · apps ---------- */
+.top{height:56px;grid-template-columns:56px 1fr 56px!important}
+.top .top-sp{grid-column:1}.top .dec{grid-column:2;justify-self:center}
+.hcfg{grid-column:3;justify-self:end;width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#fff;padding:0}
+.hcfg svg{width:24px;height:24px}
+body.light .hcfg{color:#333333}
+/* tarjeta: imagen de lo que se ve, difuminada de forma sutil y oscurecida para leer el texto */
+.nowcard{position:relative;display:flex;align-items:center;gap:16px;width:100%;height:88px;padding:8px 16px 8px 8px;border-radius:20px;overflow:hidden;text-align:left;color:#fff;background:#1E1E1E;box-shadow:var(--e200);isolation:isolate}
+.nowcard[hidden]{display:none}
+.nc-bg{position:absolute;left:-24px;top:-24px;right:-24px;bottom:-24px;z-index:-2;background:#1E1E1E center/cover no-repeat;filter:blur(18px) saturate(1.15);transform:scale(1.08);opacity:.95;transition:background-image .4s}
+.nowcard:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.35) 55%,rgba(0,0,0,.2) 100%);border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.nc-po{position:relative;flex:none;width:72px;height:72px;border-radius:14px;background:#333 center/cover no-repeat;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.nc-po i{width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
+.nc-po svg{width:16px;height:16px;margin-left:2px;color:#fff}
+.nc-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.nc-tx small{font-size:12px;line-height:16px;color:rgba(255,255,255,.75)}
+.nc-tx b{font-size:16px;line-height:22px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nc-tx em{font-style:normal;font-size:12px;line-height:16px;font-weight:600;color:rgba(255,255,255,.85);display:flex;align-items:center;gap:2px}
+.nc-tx em svg{width:14px;height:14px}
+.nc-tx em[hidden]{display:none}
+/* apagar centrado */
+.pwrrow{display:flex;justify-content:center}
+.pwrrow .pwr{width:72px;height:72px;justify-self:auto}
+.pwrrow .pwr svg{width:32px;height:32px}
+/* zona central */
+.midrow{align-items:stretch}
+.midc{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.bh{display:flex;justify-content:space-between;width:100%;max-width:200px}
+.bh-b{width:56px;height:48px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#fff;padding:0}
+.bh-b svg{width:24px;height:24px}
+body.light .bh-b{color:#333333}
+.bh-b:active,.bh-b.pressed{background:rgba(0,113,235,.3)}
+.vpill,.chpill{height:auto;min-height:256px}
+@media (min-width:380px){.vpill,.chpill{min-height:280px}}
+.keypad .keys3.trans button{border-radius:20px}
 </style>
 </head>
 <body>
@@ -796,16 +832,19 @@ body.light #muteBtn.on{color:#B14F4E}
     <header class="top">
       <span class="top-sp"></span>
       <button class="dec" data-act="decoders" aria-label="Decodificadores"><b><span id="decName">Sala</span> <i>▾</i></b><small><span class="dot" id="dot"></span><span id="decState">Conectado</span></small></button>
-      <button class="pwr" id="pwr" data-act="power" aria-label="Encender o apagar la TV"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button>
+      <button class="hcfg gl" data-act="settings" aria-label="Configuración"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
     </header>
     <div class="fake-note" id="fakeNote" hidden></div>
 
     <div data-tab="control">
-      <!-- v7.21 · Regresar, Inicio y Configuración: botones circulares de 56 px justo bajo el encabezado -->
-      <div class="navrow3">
-        <button class="navc" data-key="BACK" aria-label="Regresar"><span class="circ gl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5L4.5 12 9 16.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12h10a4.5 4.5 0 0 1 4.5 4.5V18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lbl">Regresar</span></button>
-        <button class="navc" data-cmd="home" aria-label="Inicio"><span class="circ gl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lbl">Inicio</span></button>
-        <button class="navc" data-act="settings" aria-label="Configuración"><span class="circ gl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span class="lbl">Configuración</span></button>
+      <!-- v7.66 · tarjeta "Siguiendo en TV" (fondo: imagen del contenido difuminada) y apagar centrado -->
+      <button class="nowcard" id="nowCard" data-act="nowInfo" hidden>
+        <span class="nc-bg" id="ncBg"></span>
+        <span class="nc-po" id="ncPo"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></i></span>
+        <span class="nc-tx"><small>Siguiendo en TV</small><b id="ncT"></b><em id="ncMore">Ver detalles <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6.5L15 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></em></span>
+      </button>
+      <div class="pwrrow">
+        <button class="pwr" id="pwr" data-act="power" aria-label="Encender o apagar la TV"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button>
       </div>
       <!-- v7.62 · volumen vertical | flechas | canales -->
       <div class="midrow">
@@ -814,7 +853,12 @@ body.light #muteBtn.on{color:#B14F4E}
           <div class="vslider" id="vSlider" role="slider" aria-label="Volumen" aria-valuemin="0" aria-valuemax="100"><span class="vtrack"><i class="vfill" id="vFill"></i></span><b class="vthumb" id="vThumb"></b></div>
           <button class="vp-btn" data-act="mute" id="muteBtn" aria-label="Silenciar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2h3.8L12 5.4v13.2l-4.7-3.8H3.5z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
-        <div class="padwrap">
+        <div class="midc">
+          <div class="bh">
+            <button class="bh-b gl" data-key="BACK" aria-label="Regresar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5L4.5 12 9 16.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12h10a4.5 4.5 0 0 1 4.5 4.5V18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="bh-b gl" data-cmd="home" aria-label="Inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <div class="padwrap">
         <div class="pad">
           <button class="u" data-key="UP" aria-label="Arriba"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 14.5L12 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <button class="l" data-key="LEFT" aria-label="Izquierda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5L9 12l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -823,6 +867,7 @@ body.light #muteBtn.on{color:#B14F4E}
           <button class="d" data-key="DOWN" aria-label="Abajo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.5L12 15l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
       </div>
+        </div>
         <div class="chpill gl" aria-label="Canales">
           <button class="vp-btn" data-ch="1" aria-label="Canal siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 14.5L12 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <span class="ch-lbl">CH</span>
@@ -891,11 +936,11 @@ body.light #muteBtn.on{color:#B14F4E}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=7.65"></script>
-<script src="../src/services/firestore-rest.js?v=7.65"></script>
-<script src="content.js?v=7.65"></script>
-<script src="logos.js?v=7.65"></script>
-<script src="store.js?v=7.65"></script>
-<script src="phone.js?v=7.65"></script>
+<script src="../src/services/http.js?v=7.66"></script>
+<script src="../src/services/firestore-rest.js?v=7.66"></script>
+<script src="content.js?v=7.66"></script>
+<script src="logos.js?v=7.66"></script>
+<script src="store.js?v=7.66"></script>
+<script src="phone.js?v=7.66"></script>
 </body>
 </html>

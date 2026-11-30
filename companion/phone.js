@@ -175,6 +175,31 @@
     var end = function () { if (!S.vDrag) return; S.vDrag = false; if (!S.fake) toast('Volumen ' + (S.room.vol == null ? 30 : S.room.vol)); renderHeader(); };
     sl.addEventListener('pointerup', end); sl.addEventListener('pointercancel', end);
   })();
+  /* v7.66 · "Siguiendo en TV": título e imagen de lo que pasa en la TV (campo now); el fondo es esa imagen difuminada */
+  function nowDetailsKind(r) {
+    if (!r || r.screen !== 'player') return '';
+    if (r.content === 'series') return 'series';
+    if (r.content === 'video') return r.vid === 'avengers' ? 'avengers' : 'bunny';
+    if (r.content === 'match') return 'match';
+    if (r.content === 'recipe') return 'recipe';
+    return '';
+  }
+  function renderNow(r) {
+    var n = !S.fake && r && r.now, card = $('nowCard');
+    if (!n || !n.title) { card.hidden = true; return; }
+    card.hidden = false;
+    $('ncT').textContent = n.title;
+    var img = n.image ? 'url("' + n.image + '")' : '';
+    if (card._img !== img) { card._img = img; $('ncBg').style.backgroundImage = img; $('ncPo').style.backgroundImage = img; }
+    $('ncMore').hidden = !nowDetailsKind(r);
+    $('ncPo').querySelector('i').innerHTML = n.playing ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" fill="currentColor"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
+  }
+  function openNowDetails() {
+    var k = nowDetailsKind(S.room);
+    if (k === 'series' || k === 'bunny' || k === 'avengers') mvOpen('info', k);
+    else if (k === 'match') { S.seg = 'lineup'; openPre(); }
+    else if (k === 'recipe') openRecipeStart();
+  }
   function fakeCommand(cmd) {
     var f = S.fake, n = f.name;
     if (cmd.t === 'peek' || cmd.t === 'vote') return;
@@ -204,8 +229,8 @@
   /* ---------- render ---------- */
   function render() {
     var r = S.room; if (!r) return;
-    if (S.fake) { renderHeader(); return; }
-    renderHeader(); renderGame(); renderPad2();
+    if (S.fake) { renderHeader(); renderNow(null); return; }
+    renderHeader(); renderGame(); renderPad2(); renderNow(r);
     /* v7.35 · momentos del partido: al elegirlo (previa), jugada clave (gol) y medio tiempo llegan como hojas */
     /* v7.63 · un solo QR: la TV abrió ¿Qué vemos? y anunció su sala → este celular entra solo al juego */
     if (S.skipSwipe === undefined) S.skipSwipe = params.get('stay') && r.swipe ? r.swipe.seq : 0;   /* volvió del juego con "Volver al control": no lo regreses a esa misma partida */
@@ -1075,6 +1100,7 @@
     else if (act === 'mVote') { S.mVote = Number(g('data-i')); send({ t: 'vote', who: C.MATCH.halftime.poll[S.mVote][0] }); toast('¡Gracias por votar!'); reSheet(openHT); }
     else if (act === 'mPromo') { toast(C.MATCH.halftime.sponsors[Number(g('data-i'))][1] + ' · promoción simulada'); }
     else if (act === 'power') { send({ t: 'power' }); if (!S.fake) toast(S.room && S.room.off ? 'Encendiendo la TV' : 'Apagando la TV'); }
+    else if (act === 'nowInfo') { if (nowDetailsKind(S.room)) openNowDetails(); }
     else if (act === 'mute') { send({ t: 'mute' }); if (!S.fake) { S.room.muted = !S.room.muted; renderHeader(); toast(S.room.muted ? 'TV en silencio' : 'Sonido activado'); } }
     else if (act === 'decoders') openDecoders();
     else if (act === 'decsBack') { if (S.noDec) toast('Vincula un decodificador para usar el control', true); else setTab('control'); }
