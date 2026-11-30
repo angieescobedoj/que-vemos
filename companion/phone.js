@@ -187,6 +187,8 @@
   function renderNow(r) {
     var n = !S.fake && r && r.now, card = $('nowCard');
     var hero = $('nowHero'), onCtl = S.tab === 'control' || !S.tab;
+    if ((!n || !n.title) && S.ndKind) closeNowDetail();
+    else if (S.ndKind && nowDetailsKind(r) !== S.ndKind && S.ndKind !== 'other') closeNowDetail();
     if (!n || !n.title) { card.hidden = true; hero.hidden = true; document.body.classList.remove('has-now'); return; }
     card.hidden = false; hero.hidden = true; document.body.classList.remove('has-now');
     $('ncT').textContent = n.title; $('ncS').textContent = n.subtitle || '';
@@ -197,6 +199,79 @@
     $('ncMore').hidden = !nowDetailsKind(r);
     $('ncPo').querySelector('i').innerHTML = n.playing ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" fill="currentColor"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
   }
+  /* ---------- v7.74 · la tarjeta se despliega a pantalla completa (recorte animado desde su posición) ---------- */
+  var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.4 8.6 3.2 5 6.6 5c2 0 3.4 1.1 4.4 2.5C12 6.1 13.4 5 15.4 5c3.4 0 5.2 3.6 3.8 6.4C19 15.6 12 20 12 20Z" fill="currentColor"/></svg>';
+  var DOTS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>';
+  function ndRow(i, th, b, sub, right) { return '<div class="nd-row" style="--i:' + i + '">' + th + '<div class="nd-tx"><b>' + b + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div>' + (right || '') + '</div>'; }
+  function ndSec(i, t) { return '<p class="nd-sec" style="--i:' + i + '">' + t + '</p>'; }
+  function songSaved(sg) { var l = soundtrack(); for (var i = 0; i < l.length; i++) if (l[i].t === sg.t && l[i].a === sg.a) return true; return false; }
+  function ndListHtml(k, d) {
+    var r = S.room || {}, n = r.now || {}, h = '', i = 0, j;
+    if (k === 'series' || k === 'bunny' || k === 'avengers') {
+      var m = MV[k], fb = m.fallback, songs = mvSongs(k);
+      h += '<p class="nd-txt" style="--i:0">' + esc(d && d.overview ? d.overview : fb.overview) + '</p>'; i++;
+      if (songs.length) { h += ndSec(i++, 'Soundtrack');
+        for (j = 0; j < songs.length; j++) h += ndRow(i++, '<span class="nd-th">♪</span>', esc(songs[j].t), esc(songs[j].a),
+          '<button class="nd-ic' + (songSaved(songs[j]) ? ' on' : '') + '" data-ndlike="' + k + ':' + j + '" aria-label="Guardar">' + HEART + '</button><button class="nd-ic" data-mvmore="' + k + ':' + j + '" aria-label="Más opciones">' + DOTS + '</button>'); }
+      var cast = d && d.credits ? d.credits.cast.slice(0, 10) : fb.cast.map(function (c) { return { name: c[0], character: c[1] }; });
+      if (cast.length) { h += ndSec(i++, 'Reparto');
+        for (j = 0; j < cast.length; j++) h += ndRow(i++, '<span class="nd-th round"' + (cast[j].profile_path ? ' style="background-image:url(' + TP + 'w185' + cast[j].profile_path + ')"' : '') + '>' + (cast[j].profile_path ? '' : esc(cast[j].name.charAt(0))) + '</span>', esc(cast[j].name), esc(cast[j].character || '')); }
+      var recs = d && d.recommendations && d.recommendations.results && d.recommendations.results.length ? d.recommendations.results.slice(0, 5).map(function (x) { return [x.title, (x.release_date || '').substring(0, 4), x.poster_path]; }) : m.recs;
+      if (recs && recs.length) { h += ndSec(i++, 'Te puede gustar');
+        for (j = 0; j < recs.length; j++) h += ndRow(i++, '<span class="nd-th"' + (recs[j][2] ? ' style="background-image:url(' + TP + 'w185' + recs[j][2] + ')"' : '') + '>' + (recs[j][2] ? '' : '🎬') + '</span>', esc(recs[j][0]), esc(recs[j][1] || '')); }
+    } else if (k === 'match') {
+      var M = C.MATCH, tms = [[M.home, M.lineups.home], [M.away, M.lineups.away]];
+      for (var t = 0; t < 2; t++) { h += ndSec(i++, esc(tms[t][0].name) + ' · alineación');
+        for (j = 0; j < tms[t][1].length; j++) { var pl = tms[t][1][j]; h += ndRow(i++, '<span class="nd-th round num" style="background:' + tms[t][0].color + '">' + pl[0] + '</span>', esc(pl[1]), pl[2] === 'POR' ? 'Portero' : pl[2] === 'DEF' ? 'Defensa' : pl[2] === 'MED' ? 'Medio' : 'Delantero'); } }
+      h += ndSec(i++, 'Datos del partido');
+      for (j = 0; j < M.facts.length; j++) h += ndRow(i++, '<span class="nd-th">⚽</span>', esc(M.facts[j]), '');
+    } else if (k === 'recipe') {
+      var RC = C.RECIPE; h += ndSec(i++, 'Ingredientes');
+      for (j = 0; j < RC.ingredients.length; j++) h += ndRow(i++, '<span class="nd-th">' + RC.ingredients[j].ic + '</span>', esc(RC.ingredients[j].n), '', '<span class="nd-qty">' + esc(RC.ingredients[j].q) + '</span>');
+      h += ndSec(i++, 'Preparación');
+      for (j = 0; j < RC.steps.length; j++) h += ndRow(i++, '<span class="nd-th round num" style="background:var(--violet)">' + (j + 1) + '</span>', esc(RC.steps[j].t), esc(RC.steps[j].d));
+    } else {
+      h += ndRow(i++, '<span class="nd-th">📺</span>', esc(n.title || 'En la TV'), esc(n.subtitle || ''));
+    }
+    return h;
+  }
+  function ndMeta(k, d) {
+    var n = (S.room && S.room.now) || {}, bits = [];
+    if (k === 'series' || k === 'bunny' || k === 'avengers') {
+      var fb = MV[k].fallback, y = d ? (d.release_date || '').substring(0, 4) : fb.year, rt = d ? d.runtime : fb.runtime, g = d ? (d.genres || []).map(function (x) { return x.name; }).slice(0, 2).join(', ') : fb.genres;
+      if (y) bits.push(y); if (rt) bits.push(rt >= 60 ? Math.floor(rt / 60) + ' h ' + (rt % 60) + ' min' : rt + ' min'); if (g) bits.push(g);
+    } else if (k === 'recipe') { bits = [C.RECIPE.portions, C.RECIPE.time, C.RECIPE.level]; }
+    else if (n.subtitle) bits.push(n.subtitle);
+    return bits.map(function (b) { return '<span>' + esc(b) + '</span>'; }).join('');
+  }
+  function ndFill(k, d) {
+    var n = (S.room && S.room.now) || {};
+    $('ndT').textContent = d && d.title ? d.title : n.title || '';
+    $('ndM').innerHTML = ndMeta(k, d);
+    var po = d && d.poster_path ? 'url(' + TP + 'w342' + d.poster_path + ')' : (n.image ? 'url("' + n.image + '")' : '');
+    $('ndPo').style.backgroundImage = po; $('ndBg').style.backgroundImage = n.image ? 'url("' + n.image + '")' : po;
+    $('ndList').innerHTML = ndListHtml(k, d);
+  }
+  function openNowDetail() {
+    var el = $('nowDetail'), card = $('nowCard'), rc = card.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, k = nowDetailsKind(S.room) || 'other';
+    S.ndKind = k; el.classList.remove('open', 'compact');
+    el.style.setProperty('--ct', rc.top + 'px'); el.style.setProperty('--cl', rc.left + 'px');
+    el.style.setProperty('--cr', (W - rc.right) + 'px'); el.style.setProperty('--cb', (H - rc.bottom) + 'px'); el.style.setProperty('--crad', '16px');
+    ndFill(k, (k === 'series' || k === 'bunny' || k === 'avengers') ? MVD[k] : null);
+    el.hidden = false; $('ndList').scrollTop = 0; void el.offsetWidth;
+    ['--ct', '--cl', '--cr', '--cb', '--crad'].forEach(function (v) { el.style.setProperty(v, '0px'); });
+    el.classList.add('open'); buzz();
+    if (k === 'series' || k === 'bunny' || k === 'avengers') mvLoad(k, function (d) { if (!el.hidden && S.ndKind === k && d) ndFill(k, d); });
+  }
+  function closeNowDetail() {
+    var el = $('nowDetail'); if (el.hidden) return;
+    var rc = $('nowCard').getBoundingClientRect();
+    el.style.setProperty('--crad', '16px');
+    if (rc.height) { el.style.setProperty('--ct', rc.top + 'px'); el.style.setProperty('--cl', rc.left + 'px'); el.style.setProperty('--cr', (window.innerWidth - rc.right) + 'px'); el.style.setProperty('--cb', (window.innerHeight - rc.bottom) + 'px'); }
+    el.classList.remove('open'); S.ndKind = null;
+    setTimeout(function () { if (!el.classList.contains('open')) el.hidden = true; }, 480);
+  }
+  $('ndList').addEventListener('scroll', function () { $('nowDetail').classList.toggle('compact', $('ndList').scrollTop > 24); });
   function openNowDetails() {
     var k = nowDetailsKind(S.room);
     if (k === 'series' || k === 'bunny' || k === 'avengers') mvOpen('info', k);
@@ -1103,7 +1178,9 @@
     else if (act === 'mVote') { S.mVote = Number(g('data-i')); send({ t: 'vote', who: C.MATCH.halftime.poll[S.mVote][0] }); toast('¡Gracias por votar!'); reSheet(openHT); }
     else if (act === 'mPromo') { toast(C.MATCH.halftime.sponsors[Number(g('data-i'))][1] + ' · promoción simulada'); }
     else if (act === 'power') { send({ t: 'power' }); if (!S.fake) toast(S.room && S.room.off ? 'Encendiendo la TV' : 'Apagando la TV'); }
-    else if (act === 'nowInfo') { if (nowDetailsKind(S.room)) openNowDetails(); }
+    else if (act === 'nowInfo') openNowDetail();
+    else if (act === 'ndClose') closeNowDetail();
+    else if (g('data-ndlike')) { var nl = g('data-ndlike').split(':'), sgl = mvSongs(nl[0])[Number(nl[1])]; if (!songSaved(sgl)) saveSong(sgl); el.classList.add('on'); }
     else if (act === 'mute') { send({ t: 'mute' }); if (!S.fake) { S.room.muted = !S.room.muted; renderHeader(); toast(S.room.muted ? 'TV en silencio' : 'Sonido activado'); } }
     else if (act === 'decoders') openDecoders();
     else if (act === 'decsBack') { if (S.noDec) toast('Vincula un decodificador para usar el control', true); else setTab('control'); }
