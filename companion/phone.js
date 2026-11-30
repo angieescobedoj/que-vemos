@@ -186,11 +186,14 @@
   }
   function renderNow(r) {
     var n = !S.fake && r && r.now, card = $('nowCard');
-    if (!n || !n.title) { card.hidden = true; return; }
-    card.hidden = false;
-    $('ncT').textContent = n.title;
+    var hero = $('nowHero'), onCtl = S.tab === 'control' || !S.tab;
+    if (!n || !n.title) { card.hidden = true; hero.hidden = true; document.body.classList.remove('has-now'); return; }
+    card.hidden = false; hero.hidden = !onCtl; document.body.classList.toggle('has-now', onCtl);
+    $('ncT').textContent = n.title; $('ncS').textContent = n.subtitle || '';
     var img = n.image ? 'url("' + n.image + '")' : '';
-    if (card._img !== img) { card._img = img; $('ncBg').style.backgroundImage = img; $('ncPo').style.backgroundImage = img; }
+    if (card._img !== img) { card._img = img; $('nhBg').style.backgroundImage = img; $('ncPo').style.backgroundImage = img; }
+    /* la franja llega 24 px debajo de la información y se funde con el fondo */
+    requestAnimationFrame(function () { var b = card.getBoundingClientRect().bottom + window.pageYOffset; if (b > 0) hero.style.height = Math.round(b + 32) + 'px'; });
     $('ncMore').hidden = !nowDetailsKind(r);
     $('ncPo').querySelector('i').innerHTML = n.playing ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" fill="currentColor"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
   }
@@ -1170,7 +1173,8 @@
     var mini = t === 'ahora';
     $('mini').hidden = !mini; document.body.classList.toggle('has-mini', mini);
     $('tabs').classList.toggle('empty', !mini);
-    document.body.classList.toggle('in-decs', t === 'decs' || t === 'cfg');   /* en Decodificadores y Configuración no se muestra el encabezado del control */
+    document.body.classList.toggle('in-decs', t === 'decs' || t === 'cfg');
+    if (S.room) renderNow(S.room);   /* la franja de "Siguiendo en TV" solo se ve en el control */   /* en Decodificadores y Configuración no se muestra el encabezado del control */
     if (t === 'decs') { S.decEdit = null; renderDecs(); if (!S.decScanned) { S.decScanned = true; scanDecs(); } }   /* sin pestañas: la barra de abajo solo existe para el mini control */
     render(); window.scrollTo(0, 0);
   }

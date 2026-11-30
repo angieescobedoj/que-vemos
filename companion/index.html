@@ -813,9 +813,30 @@ body.light .bh-b{color:#333333}
 .vpill,.chpill{height:auto;min-height:256px}
 @media (min-width:380px){.vpill,.chpill{min-height:280px}}
 .keypad .keys3.trans button{border-radius:20px}
+
+/* ---------- v7.67 · "Siguiendo en TV" como parte de la pantalla (franja superior a todo lo ancho, sin recuadro) ---------- */
+.wrap{position:relative;z-index:1}
+.now-hero{position:absolute;left:0;top:0;right:0;height:200px;overflow:hidden;z-index:0;pointer-events:none}
+.now-hero[hidden]{display:none}
+.nh-bg{position:absolute;left:-40px;top:-40px;right:-40px;bottom:-40px;background:#1E1E1E center/cover no-repeat;filter:blur(22px) saturate(1.2) brightness(.8);transform:scale(1.1)}
+.now-hero:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,.45) 70%,var(--bg) 100%)}
+body.light .now-hero:after{background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,.45) 70%,var(--bg) 100%)}
+body.has-now .top .dec b,body.has-now .top .dec small,body.has-now .hcfg{color:#fff}
+body.has-now .hcfg{background:rgba(255,255,255,.16);box-shadow:none;border-color:transparent}
+.nowcard{height:auto;padding:0;margin:0;border-radius:0;background:transparent!important;box-shadow:none!important;overflow:visible;gap:16px}
+.nowcard:after{display:none}
+.nc-po{width:80px;height:80px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.nc-tx{gap:2px}
+.nc-tx small{font-size:10px;line-height:15px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.8)}
+.nc-tx b{font-size:20px;line-height:28px;color:#fff}
+.nc-sub{font-size:12px;line-height:20px;color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nc-sub:empty{display:none}
+.nc-tx em{color:#fff}
 </style>
 </head>
 <body>
+<!-- v7.67 · franja superior de borde a borde con la imagen de lo que se ve en la TV, difuminada -->
+<div class="now-hero" id="nowHero" hidden><span class="nh-bg" id="nhBg"></span></div>
 <div class="wrap">
 
   <!-- Entrada automática: el QR de la TV trae la sala; sin códigos -->
@@ -839,9 +860,8 @@ body.light .bh-b{color:#333333}
     <div data-tab="control">
       <!-- v7.66 · tarjeta "Siguiendo en TV" (fondo: imagen del contenido difuminada) y apagar centrado -->
       <button class="nowcard" id="nowCard" data-act="nowInfo" hidden>
-        <span class="nc-bg" id="ncBg"></span>
         <span class="nc-po" id="ncPo"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></i></span>
-        <span class="nc-tx"><small>Siguiendo en TV</small><b id="ncT"></b><em id="ncMore">Ver detalles <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6.5L15 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></em></span>
+        <span class="nc-tx"><small>Siguiendo en TV</small><b id="ncT"></b><span class="nc-sub" id="ncS"></span><em id="ncMore">Ver detalles <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6.5L15 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></em></span>
       </button>
       <div class="pwrrow">
         <button class="pwr" id="pwr" data-act="power" aria-label="Encender o apagar la TV"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button>
@@ -936,11 +956,11 @@ body.light .bh-b{color:#333333}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=7.66"></script>
-<script src="../src/services/firestore-rest.js?v=7.66"></script>
-<script src="content.js?v=7.66"></script>
-<script src="logos.js?v=7.66"></script>
-<script src="store.js?v=7.66"></script>
-<script src="phone.js?v=7.66"></script>
+<script src="../src/services/http.js?v=7.67"></script>
+<script src="../src/services/firestore-rest.js?v=7.67"></script>
+<script src="content.js?v=7.67"></script>
+<script src="logos.js?v=7.67"></script>
+<script src="store.js?v=7.67"></script>
+<script src="phone.js?v=7.67"></script>
 </body>
 </html>
