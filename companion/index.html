@@ -840,6 +840,11 @@ body.has-now .hcfg{color:inherit;background:var(--card);box-shadow:var(--e200)}
 body.light.has-now .hcfg{color:#333333}
 .top{position:relative;z-index:2;background:var(--bg)}
 .nowcard{padding:12px 0}
+
+/* v7.69 · engrane de configuración sin contenedor (solo el ícono) */
+.hcfg,body.has-now .hcfg,body.light .hcfg,body.light.has-now .hcfg{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+.hcfg svg{width:28px;height:28px}
+.hcfg:active{opacity:.6}
 </style>
 </head>
 <body>
@@ -964,11 +969,11 @@ body.light.has-now .hcfg{color:#333333}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=7.68"></script>
-<script src="../src/services/firestore-rest.js?v=7.68"></script>
-<script src="content.js?v=7.68"></script>
-<script src="logos.js?v=7.68"></script>
-<script src="store.js?v=7.68"></script>
-<script src="phone.js?v=7.68"></script>
+<script src="../src/services/http.js?v=7.69"></script>
+<script src="../src/services/firestore-rest.js?v=7.69"></script>
+<script src="content.js?v=7.69"></script>
+<script src="logos.js?v=7.69"></script>
+<script src="store.js?v=7.69"></script>
+<script src="phone.js?v=7.69"></script>
 </body>
 </html>
