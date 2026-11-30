@@ -225,7 +225,7 @@
     } else if (k === 'match') {
       var M = C.MATCH, tms = [[M.home, M.lineups.home], [M.away, M.lineups.away]];
       for (var t = 0; t < 2; t++) { h += ndSec(i++, esc(tms[t][0].name) + ' · alineación');
-        for (j = 0; j < tms[t][1].length; j++) { var pl = tms[t][1][j]; h += ndRow(i++, '<span class="nd-th round num" style="background:' + tms[t][0].color + '">' + (pl[0] || esc(pl[1].replace(/^[A-Z]\. /, '').charAt(0))) + '</span>', esc(pl[1]), pl[2] === 'POR' ? 'Portero' : pl[2] === 'DEF' ? 'Defensa' : pl[2] === 'MED' ? 'Medio' : 'Delantero'); } }
+        for (j = 0; j < tms[t][1].length; j++) { var pl = tms[t][1][j]; h += ndRow(i++, '<span class="nd-th round num" style="background:' + tms[t][0].color + '">' + pl[0] + '</span>', esc(pl[1]), pl[2] === 'POR' ? 'Portero' : pl[2] === 'DEF' ? 'Defensa' : pl[2] === 'MED' ? 'Medio' : 'Delantero'); } }
       h += ndSec(i++, 'Datos del partido');
       for (j = 0; j < M.facts.length; j++) h += ndRow(i++, '<span class="nd-th">⚽</span>', esc(M.facts[j]), '');
     } else if (k === 'recipe') {
@@ -364,15 +364,8 @@
     el.innerHTML = html;
   }
   /* Alineación / Estadísticas / Datos del partido: se usa en "Ahora en la TV" y en la hoja que sale al pausar */
-  /* v7.80 · partido de liguilla: en lugar de tabla y lesionados, "Serie" (ida y marcador global) */
-  var SEG_NAMES = { lineup: ['Alineaciones', 'las alineaciones'], h2h: ['Historial', 'el historial'], table: ['Serie', 'el marcador de la serie'], inj: ['Lesionados', 'los lesionados'], stats: ['Estadísticas', 'las estadísticas'] };
-  var SEG_PRE = ['lineup', 'h2h', 'table'], SEG_LIVE = ['lineup', 'stats', 'h2h', 'table'];
-  function seriesHtml() {
-    var m = C.MATCH, sr = m.series, ck = mck(), g = [sr.ida[0] + ck.score[0], sr.ida[1] + ck.score[1]];
-    return '<div class="h2h"><div><b style="color:' + m.home.color + '">' + g[0] + '</b><span>' + esc(m.home.name) + '</span></div><div><b>Global</b><span>' + esc(m.sub.replace('Liga MX · ', '')) + '</span></div><div><b style="color:' + m.away.color + '">' + g[1] + '</b><span>' + esc(m.away.name) + '</span></div></div>' +
-      '<div class="mrow"><div class="grow"><div class="t">' + esc(sr.idaLine) + '</div><div class="s">' + esc(sr.idaWhere) + '</div></div></div>' +
-      '<div class="mrow"><div class="grow"><div class="t">' + esc(m.home.name) + ' ' + ck.score[0] + ' – ' + ck.score[1] + ' ' + esc(m.away.name) + '</div><div class="s">Vuelta · en vivo</div></div></div>';
-  }
+  var SEG_NAMES = { lineup: ['Alineaciones', 'las alineaciones'], h2h: ['Historial', 'el historial'], table: ['Tabla', 'la tabla de posiciones'], inj: ['Lesionados', 'los lesionados'], stats: ['Estadísticas', 'las estadísticas'] };
+  var SEG_PRE = ['lineup', 'h2h', 'table', 'inj'], SEG_LIVE = ['lineup', 'stats', 'h2h', 'table', 'inj'];
   function statBars(list) {
     var m = C.MATCH, html = '';
     for (var i = 0; i < list.length; i++) {
@@ -405,12 +398,12 @@
       html += statBars(m.stats);
     } else if (S.seg === 'h2h') {
       var rc = m.h2h.record;
-      if (rc) html += '<div class="h2h"><div><b style="color:' + m.home.color + '">' + rc[0] + '</b><span>' + esc(m.home.name) + '</span></div><div><b>' + rc[2] + '</b><span>Empates</span></div><div><b style="color:' + m.away.color + '">' + rc[1] + '</b><span>' + esc(m.away.name) + '</span></div></div>';
+      html += '<div class="h2h"><div><b style="color:' + m.home.color + '">' + rc[0] + '</b><span>' + esc(m.home.name) + '</span></div><div><b>' + rc[2] + '</b><span>Empates</span></div><div><b style="color:' + m.away.color + '">' + rc[1] + '</b><span>' + esc(m.away.name) + '</span></div></div>';
       html += '<p class="sec-h" style="margin-top:16px">Últimos 5 partidos</p>';
       for (i = 0; i < m.h2h.last.length; i++) html += '<div class="mrow"><div class="grow"><div class="t">' + esc(m.h2h.last[i][0]) + '</div><div class="s">' + esc(m.h2h.last[i][1]) + '</div></div></div>';
       html += '<div class="mfact">' + esc(m.facts[2]) + '</div>';
     } else if (S.seg === 'table') {
-      html += '<p class="sec-h" style="margin-top:4px">Marcador global de la serie</p>' + seriesHtml();
+      html += '<p class="sec-h" style="margin-top:4px">Liga de la Ciudad · antes de la jornada 12</p>' + tableHtml(m.table);
     } else if (S.seg === 'inj') {
       var tms = [['home', m.home], ['away', m.away]];
       for (var t = 0; t < 2; t++) {
@@ -449,13 +442,11 @@
       '<p class="sub">Todo lo que tienes que saber antes de verlo</p>' + matchInfoHtml(SEG_PRE) +
       '<button class="btn" data-act="closeSheet" style="margin-top:16px">Ver el partido</button>');
   }
-  var ANGLES = C.MATCH.replays ? C.MATCH.replays.map(function (x) { return x.label; }) : ['Cámara aérea', 'Detrás de la portería', 'Cámara lateral'];
+  var ANGLES = ['Cámara aérea', 'Detrás de la portería', 'Cámara lateral'];
   /* repetición simulada: vista aérea animada (SVG) o la toma desde otra cámara con acercamiento */
-  function replayHtml(ang, label, real) {
-    var h = '<div class="rp">', rp = real !== false && C.MATCH.replays && C.MATCH.replays[ang];
-    if (rp) {
-      h += '<video class="rp-vid" src="' + rp.src + '" autoplay muted loop playsinline webkit-playsinline preload="auto"></video>';
-    } else if (ang === 0) {
+  function replayHtml(ang, label) {
+    var h = '<div class="rp">';
+    if (ang === 0) {
       h += '<svg class="rp-pitch" viewBox="0 0 320 180" aria-label="Repetición vista aérea">' +
         '<rect width="320" height="180" fill="#2E7D49"/><g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5"><rect x="6" y="6" width="308" height="168"/><line x1="160" y1="6" x2="160" y2="174"/><circle cx="160" cy="90" r="22"/><rect x="262" y="48" width="52" height="84"/><rect x="296" y="72" width="18" height="36"/></g>' +
         '<rect x="314" y="78" width="5" height="24" fill="#fff"/>' +
@@ -484,7 +475,8 @@
     return { rows: rows, moves: moves };
   }
   function openGoal() {
-    var m = C.MATCH, gl = m.goal, ck = mck(), i;
+    var m = C.MATCH, gl = m.goal, ck = mck(), gt = goalTable(), pos = 0, i;
+    for (i = 0; i < gt.rows.length; i++) if (gt.rows[i][0] === m.home.name) pos = i + 1;
     var h = '<p class="eyebrow">Jugada clave · ' + gl.min + '\'</p><h2 style="margin-top:4px">¡Gol de ' + esc(m.home.name) + '!</h2><p class="sub">' + esc(m.home.name) + ' ' + ck.score[0] + ' – ' + ck.score[1] + ' ' + esc(m.away.name) + '</p>';
     h += '<p class="sec-h">Repetición desde otro ángulo</p>' + replayHtml(S.mAng || 0) + '<div class="chips rp-angs">';
     for (i = 0; i < ANGLES.length; i++) h += '<button data-act="mAng" data-i="' + i + '"' + ((S.mAng || 0) === i ? ' class="on"' : '') + '>' + ANGLES[i] + '</button>';
@@ -493,7 +485,7 @@
       '<div class="nth">⚽ ' + esc(gl.line) + '</div></div></div><div class="tiles">';
     for (i = 0; i < gl.season.length; i++) h += '<div><b>' + gl.season[i][1] + '</b><span>' + gl.season[i][0] + '</span></div>';
     h += '</div>';
-    h += '<p class="sec-h" style="margin-top:16px">Así va la serie</p>' + seriesHtml();
+    h += '<p class="sec-h" style="margin-top:16px">Así cambia la tabla</p><p class="sub" style="margin-top:-2px">Si el partido terminara así, ' + esc(m.home.name) + ' sube al ' + pos + '.º lugar</p>' + tableHtml(gt.rows, gt.moves);
     h += '<button class="btn" data-act="closeSheet" style="margin-top:16px">Seguir viendo el partido</button>';
     send({ t: 'peek', what: 'la repetición del gol' });
     openSheet('mgoal', h);
@@ -512,7 +504,7 @@
     h += '<p class="sec-h" style="margin-top:16px">Mapa de calor</p><div class="seg2 mseg2"><button data-act="mHeat" data-t="home"' + (side === 'home' ? ' class="on"' : '') + '>' + esc(m.home.name) + '</button><button data-act="mHeat" data-t="away"' + (side === 'away' ? ' class="on"' : '') + '>' + esc(m.away.name) + '</button></div>' + heatSvg(side) +
       '<p class="rp-desc">' + (side === 'home' ? esc(m.home.name) + ' atacó sobre todo por la banda derecha →' : esc(m.away.name) + ' se replegó en su campo y buscó el contragolpe por el centro') + '</p>';
     var pl = H.plays[S.mPlay || 0];
-    h += '<p class="sec-h" style="margin-top:16px">Mejores jugadas</p>' + replayHtml((S.mPlay || 0) === 0 ? 2 : (S.mPlay === 1 ? 1 : 2), pl[0] + ' ' + pl[1], (S.mPlay || 0) === 0);
+    h += '<p class="sec-h" style="margin-top:16px">Mejores jugadas</p>' + replayHtml((S.mPlay || 0) === 0 ? 0 : (S.mPlay === 1 ? 1 : 2), pl[0] + ' ' + pl[1]);
     for (i = 0; i < H.plays.length; i++) h += '<button class="mrow play' + ((S.mPlay || 0) === i ? ' on' : '') + '" data-act="mPlay" data-i="' + i + '"><span class="pm">' + H.plays[i][0] + '</span><div class="grow"><div class="t">' + esc(H.plays[i][1]) + '</div><div class="s">' + esc(H.plays[i][2]) + '</div></div><span class="pi">▶</span></button>';
     h += '<p class="sec-h" style="margin-top:16px">Encuesta · jugador del primer tiempo</p>';
     if (S.mVote == null) {

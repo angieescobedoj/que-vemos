@@ -3,43 +3,42 @@
 (function (CP) {
   'use strict';
 
-  /* v7.80 · partido real: Cruz Azul vs. León, vuelta de cuartos de final del Apertura 2026 (29 nov 2026, Estadio Banorte).
-     El video es la transmisión; el gol de Gabriel «Toro» Fernández (1-2) cae justo al 27' del reloj simulado (22.5 s).
-     Alineaciones: las titulares publicadas de la vuelta. Estadísticas, mapa de calor y encuesta son ilustrativos. */
+  /* v7.82 · mismo contenido de siempre, con los nombres de Cruz Azul y León (los equipos del video) */
   var MATCH = {
-    id: 'match', kind: 'live', title: 'Cruz Azul vs. León', sub: 'Liga MX · Cuartos de final, vuelta', tag: 'En vivo',
-    home: { name: 'Cruz Azul', short: 'CAZ', color: '#1E4FD8' },
+    id: 'match', kind: 'live', title: 'Cruz Azul vs. León', sub: 'Liga de la Ciudad · Jornada 12', tag: 'En vivo',
+    home: { name: 'Cruz Azul', short: 'CAZ', color: '#2F6FE0' },
     away: { name: 'León', short: 'LEO', color: '#0B8A4A' },
-    score: [0, 2], startMinute: 12,
-    /* video de la transmisión (sin el marcador de la TV, que pone el prototipo): 95.5 s; al terminar repite las repeticiones del final */
+    score: [1, 0], startMinute: 12,
+    /* v7.80 · video de la transmisión (sin el marcador de la TV); el gol cae justo al 27' del reloj (22.5 s) */
     video: { src: 'video/partido.mp4?v=1', len: 95.5, loopFrom: 75 },
-    /* repeticiones reales del gol para el celular (otros ángulos de la transmisión) */
-    replays: [{ label: 'Transmisión', src: 'video/gol-1.mp4?v=1' }, { label: 'A ras de cancha', src: 'video/gol-2.mp4?v=1' }, { label: 'Detrás de la portería', src: 'video/gol-3.mp4?v=1' }],
     lineups: {
-      home: [['', 'A. Gudiño', 'POR'], ['', 'J. Márquez', 'DEF'], ['', 'W. Ditta', 'DEF'], ['', 'G. Piovi', 'DEF'], ['', 'J. Orozco', 'DEF'], ['', 'O. Campos', 'DEF'],
-             ['', 'E. Lira', 'MED'], ['', 'A. Montaño', 'MED'], ['', 'C. Rodríguez', 'MED'], ['', 'C. Ebere', 'DEL'], ['', 'N. Ibáñez', 'DEL']],
-      away: [['', 'O. García', 'POR'], ['', 'J. Guevara', 'DEF'], ['', 'J. Romaña', 'DEF'], ['', 'P. Bellón', 'DEF'], ['', 'E. Guerra', 'DEF'],
-             ['', 'J. Rodríguez', 'MED'], ['', 'L. Valadez', 'MED'], ['', 'D. Arcila', 'MED'], ['', 'J. Lara', 'MED'], ['', 'J. Alvarado', 'DEL'], ['', 'D. Cambindo', 'DEL']]
+      home: [['1', 'A. Gudiño', 'POR'], ['4', 'W. Ditta', 'DEF'], ['5', 'G. Piovi', 'DEF'], ['3', 'J. Orozco', 'DEF'], ['2', 'J. Márquez', 'DEF'],
+             ['8', 'E. Lira', 'MED'], ['6', 'C. Rodríguez', 'MED'], ['10', 'A. Montaño', 'MED'], ['7', 'R. Rotondi', 'DEL'], ['9', 'C. Ebere', 'DEL'], ['21', 'G. Fernández', 'DEL']],
+      away: [['12', 'O. García', 'POR'], ['3', 'J. Guevara', 'DEF'], ['4', 'J. Romaña', 'DEF'], ['5', 'P. Bellón', 'DEF'], ['2', 'E. Guerra', 'DEF'],
+             ['8', 'J. Rodríguez', 'MED'], ['6', 'L. Valadez', 'MED'], ['10', 'D. Arcila', 'MED'], ['7', 'J. Lara', 'DEL'], ['9', 'J. Alvarado', 'DEL'], ['11', 'D. Cambindo', 'DEL']]
     },
-    stats: [['Posesión', 61, 39, '%'], ['Tiros', 9, 5, ''], ['Tiros a gol', 3, 2, ''], ['Faltas', 7, 11, '']],
-    facts: ['Se juega en el Estadio Banorte.', 'León juega con 10 desde el minuto 47 por la expulsión de P. Bellón.', 'En la fase regular del Apertura 2026, Cruz Azul le ganó 2-1 a León.'],
-    /* v7.35 · antes del partido: historial y la serie (ida) */
-    h2h: { last: [['Cruz Azul 2 – 1 León', 'Jornada 15 · Apertura 2026'], ['León 2 – 1 Cruz Azul', 'Clausura 2026'], ['Cruz Azul 4 – 1 León', 'Apertura 2025'],
-                  ['Cruz Azul 2 – 1 León', 'Cuartos de final, vuelta · Clausura 2025'], ['Cruz Azul 2 – 1 León', 'Clausura 2025']] },
-    series: { ida: [4, 0], idaLine: 'León 0 – 4 Cruz Azul', idaWhere: 'Ida · Estadio León' },
-    table: [], injuries: [],
+    stats: [['Posesión', 56, 44, '%'], ['Tiros', 7, 3, ''], ['Tiros a gol', 3, 1, ''], ['Faltas', 6, 9, '']],
+    facts: ['Cruz Azul no pierde en casa desde hace 8 partidos.', 'G. Fernández lleva 4 goles en el torneo.', 'Es el clásico número 41 entre ambos equipos.'],
+    /* v7.35 · antes del partido: historial, tabla y lesionados */
+    h2h: { record: [18, 11, 12], last: [['León 1 – 2 Cruz Azul', 'Jornada 5 · 2026'], ['Cruz Azul 0 – 0 León', 'Final · 2025'], ['León 3 – 1 Cruz Azul', 'Jornada 14 · 2025'], ['Cruz Azul 2 – 1 León', 'Jornada 3 · 2025'], ['León 0 – 2 Cruz Azul', 'Cuartos · 2024']] },
+    table: [['Águilas', 11, 25, 12], ['Pumas', 11, 23, 9], ['Cruz Azul', 11, 22, 8], ['Venados', 11, 19, 4], ['León', 11, 18, 3], ['Lobos', 11, 15, 0], ['Coyotes', 11, 12, -4], ['Jaguares', 11, 10, -7]],
+    injuries: [['home', 'R. Ortega', 'DEL', 'Desgarre en el muslo', 'Vuelve en 3 semanas'], ['home', 'S. Luna', 'DEF', 'Esguince de tobillo', 'Duda para la jornada 13'],
+               ['away', 'M. Fuentes', 'MED', 'Lesión de rodilla', 'Fuera el resto del torneo'], ['away', 'E. Vidal', 'POR', 'Conmoción', 'Protocolo · vuelve la próxima semana']],
     /* v7.35 · jugada clave (gol) y medio tiempo */
-    goal: { min: 27, team: 'home', scorer: 'G. Fernández', num: '21', pos: 'Delantero', assist: 'R. Rotondi', line: 'Su partido número 100 con Cruz Azul',
-      season: [['Partidos con Cruz Azul', 100], ['Marcador', '1–2'], ['Global', '5–2']],
-      desc: 'Rotondi gana la banda y manda el centro al área; Fernández la empuja a la red para el 1-2.' },
+    goal: { min: 27, team: 'home', scorer: 'G. Fernández', num: '21', pos: 'Delantero', assist: 'R. Rotondi', nth: 5, line: 'Su 5.º gol del torneo',
+      season: [['Goles', 5], ['Asistencias', 3], ['Tiros a gol', 14]],
+      desc: 'Pase filtrado de Rotondi por la derecha, Fernández controla dentro del área y define cruzado al segundo poste.',
+      /* posiciones en vivo: [equipo, pts antes, pts ahora] — Cruz Azul gana y pasa del 3.º al 2.º; León cae del 5.º al 6.º */
+      tableLive: [['Águilas', 25, 25], ['Cruz Azul', 22, 25], ['Pumas', 23, 23], ['Venados', 19, 19], ['Lobos', 15, 15], ['León', 18, 18]] },
     halftime: {
-      stats: [['Posesión', 63, 37, '%'], ['Tiros', 11, 6, ''], ['Tiros a gol', 4, 2, ''], ['Tiros de esquina', 6, 1, ''], ['Faltas', 8, 12, ''], ['Pases completos', 241, 128, '']],
+      stats: [['Posesión', 58, 42, '%'], ['Tiros', 9, 4, ''], ['Tiros a gol', 5, 1, ''], ['Tiros de esquina', 4, 2, ''], ['Faltas', 7, 10, ''], ['Pases completos', 212, 151, '']],
       heat: { home: [[62, 30, 1], [70, 55, .8], [50, 45, .7], [78, 70, .6], [40, 25, .5]], away: [[30, 50, 1], [22, 30, .8], [38, 70, .7], [15, 50, .6], [45, 40, .4]] },
-      plays: [['27\'', 'Gol de G. Fernández', 'Centro de Rotondi y definición dentro del área'], ['33\'', 'Llegada de León', 'Contragolpe que termina en disparo desviado'], ['41\'', 'Tiro de esquina de Cruz Azul', 'Cabezazo que pasa cerca del poste']],
-      poll: [['G. Fernández', 'Cruz Azul · 21', 46], ['R. Rotondi', 'Cruz Azul · 29', 23], ['A. Gudiño', 'Cruz Azul · 1', 17], ['J. Alvarado', 'León', 14]],
-      sponsors: [['🍕', 'Pizzería La Cancha', '2x1 en pizzas grandes durante el partido', 'Pedir ahora', '#E2552B'], ['🥤', 'Bebidas Brisa', 'Six pack con 20% de descuento · solo en el medio tiempo', 'Ver promo', '#1F8FD6'], ['👟', 'Deportes Meta', 'Jersey de Cruz Azul con envío gratis', 'Comprar', '#2E7D49']]
+      plays: [['27\'', 'Gol de G. Fernández', 'Definición cruzada tras pase de Rotondi'], ['33\'', 'Atajadón de A. Gudiño', 'Mano firme ante el remate de J. Alvarado'], ['41\'', 'Al poste', 'Disparo de C. Ebere desde fuera del área']],
+      poll: [['G. Fernández', 'Cruz Azul · 21', 46], ['A. Gudiño', 'Cruz Azul · 1', 21], ['R. Rotondi', 'Cruz Azul · 7', 19], ['D. Arcila', 'León · 10', 14]],
+      sponsors: [['🍕', 'Pizzería La Cancha', '2x1 en pizzas grandes durante el partido', 'Pedir ahora', '#E2552B'], ['🥤', 'Bebidas Brisa', 'Six pack con 20% de descuento · solo en el medio tiempo', 'Ver promo', '#1F8FD6'], ['👟', 'Deportes Meta', 'Jersey oficial de Cruz Azul con envío gratis', 'Comprar', '#2E7D49']]
     }
   };
+
   /* Reloj simulado del partido (TV y celular lo calculan igual a partir de matchStart):
      primer tiempo acelerado (1 minuto = 1.5 s) desde el minuto 12, gol al 27', medio tiempo 40 s y luego el segundo tiempo. */
   var M_SPM = 1.5, M_HT_AT = (45 - 12) * 1.5, M_HT_LEN = 40;
@@ -49,7 +48,7 @@
     else if (e < M_HT_AT + M_HT_LEN) { phase = 'MT'; min = 45; }
     else { min = 46 + Math.floor((e - M_HT_AT - M_HT_LEN) / M_SPM); phase = min >= 90 ? 'FIN' : '2T'; if (min > 90) min = 90; }
     var goal = phase !== '1T' || min >= MATCH.goal.min;
-    return { min: min, phase: phase, goal: goal, score: goal ? [MATCH.score[0] + 1, MATCH.score[1]] : MATCH.score.slice(), label: phase === 'MT' ? 'Medio tiempo' : phase === 'FIN' ? 'Final' : min + '\'' };
+    return { min: min, phase: phase, goal: goal, score: goal ? [2, 0] : [1, 0], label: phase === 'MT' ? 'Medio tiempo' : phase === 'FIN' ? 'Final' : min + '\'' };
   }
 
   /* Película real: Los Pecadores (Sinners, 2025). Las imágenes salen del catálogo de TMDB en tiempo real.

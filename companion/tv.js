@@ -377,7 +377,7 @@
    
     if (S.screen !== 'player') show('player'); else pushState();
     paintPlayer();
-    if (connected().length && fresh) setTimeout(function () { toast('📱 Alineaciones, historial y la serie en tu celular', 3500); }, 700);
+    if (connected().length && fresh) setTimeout(function () { toast('📱 Alineaciones, historial, tabla y lesionados en tu celular', 3500); }, 700);
   }
   function stepChannel(d) {
     var list = C.CHANNELS, i = 0;
