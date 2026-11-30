@@ -192,8 +192,8 @@
     $('ncT').textContent = n.title; $('ncS').textContent = n.subtitle || '';
     var img = n.image ? 'url("' + n.image + '")' : '';
     if (card._img !== img) { card._img = img; $('nhBg').style.backgroundImage = img; $('ncPo').style.backgroundImage = img; }
-    /* la franja llega 24 px debajo de la información y se funde con el fondo */
-    requestAnimationFrame(function () { var b = card.getBoundingClientRect().bottom + window.pageYOffset; if (b > 0) hero.style.height = Math.round(b + 32) + 'px'; });
+    /* la franja cubre solo la información, de borde a borde, con cortes definidos */
+    requestAnimationFrame(function () { var rc = card.getBoundingClientRect(), y = window.pageYOffset; if (rc.height) { hero.style.top = Math.round(rc.top + y) + 'px'; hero.style.height = Math.round(rc.height) + 'px'; } });
     $('ncMore').hidden = !nowDetailsKind(r);
     $('ncPo').querySelector('i').innerHTML = n.playing ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" fill="currentColor"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
   }
