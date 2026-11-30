@@ -126,7 +126,7 @@
     ], ship: 29 };
   function recipeStep(pos) { return Math.max(0, Math.min(RECIPE.steps.length - 1, Math.floor(pos / (RECIPE.dur / RECIPE.steps.length)))); }
 
-  var BUNNY = { id: 'bunny', kind: 'video', title: 'Big Buck Bunny', sub: 'Corto animado · 2008', tag: 'Seguir viendo', src: 'video/big-buck-bunny.mp4?v=1',
+  var BUNNY = { id: 'bunny', kind: 'video', title: 'Big Buck Bunny', sub: 'Corto animado · 2008', tag: 'Seguir viendo', src: 'video/big-buck-bunny.mp4?v=2',
     poster: 'video/bbb-poster.jpg', dur: 60, credit: '© Blender Foundation · bigbuckbunny.org · CC BY 3.0' };
 
   /* v7.65 · Avengers: Doomsday · el video es el tráiler oficial (lo pasó el equipo); portada de TMDB o un cuadro del tráiler */
