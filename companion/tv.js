@@ -460,6 +460,25 @@
 
   /* ================= Big Buck Bunny (video real, sin cortes comerciales) ================= */
   var V = { needSound: false, uiTimer: null, endTimer: null };
+  /* v7.81 · sonido: el navegador solo deja sonar después de un clic o una tecla en ESTA pantalla.
+     Las teclas que llegan del celular no cuentan, así que mostramos un aviso hasta la primera interacción real. */
+  var SOUND = { ok: !!(navigator.userActivation && navigator.userActivation.hasBeenActive) };
+  function unlockSound() {
+    if (SOUND.ok) return; SOUND.ok = true; $('soundGate').hidden = true;
+    var list = [['vid', 'needSound'], ['sinVid', 'sinNeedSound'], ['matchVid', 'mNeedSound']];
+    for (var i = 0; i < list.length; i++) {
+      var v = $(list[i][0]); if (!v || !V[list[i][1]]) continue;
+      V[list[i][1]] = false; v.muted = S.muted;
+      if (!v.hidden && v.paused && S.playing) { try { var pr = v.play(); if (pr && pr.then) pr.then(function () {}, function () {}); } catch (e) { /* ignore */ } }
+    }
+    if (S.screen === 'player') { syncSin(); syncMatch(); paintPlayer(); toast('🔊 Sonido activado', 1500); }
+  }
+  (function () {
+    var evs = ['keydown', 'pointerdown', 'mousedown', 'touchstart', 'click'];
+    for (var i = 0; i < evs.length; i++) document.addEventListener(evs[i], unlockSound, true);
+    if (!SOUND.ok) $('soundGate').hidden = false;
+  })();
+  function soundBlocked() { if (SOUND.ok) return false; $('soundGate').hidden = false; toast('🔇 El sonido se activa con un clic en la pantalla de la TV o con su control remoto', 4000); return true; }
   function playerEl() { return document.querySelector('[data-screen="player"]'); }
   function pokeUI() {
     var el = playerEl(); el.className = el.className.replace(/ ?ui-off/g, '');
@@ -475,7 +494,7 @@
         /* el navegador no deja sonar sin una tecla: se reproduce sin sonido y OK lo activa */
         V.needSound = true; v.muted = true;
         try { var p2 = v.play(); if (p2 && p2.then) p2.then(function () {}, function () {}); } catch (e) { /* ignore */ }
-        toast('Pulsa OK en el control para activar el sonido', 4000); paintPlayer();
+        toast(SOUND.ok ? 'Pulsa OK en el control para activar el sonido' : '🔇 Haz clic en la pantalla de la TV o pulsa una tecla de su control para activar el sonido', 4000); paintPlayer();
       });
     } catch (e) { /* ignore */ }
   }
@@ -868,7 +887,7 @@
         if (pr && pr.then) pr.then(function () {}, function () {
           V.sinNeedSound = true; v.muted = true;
           try { var p2 = v.play(); if (p2 && p2.then) p2.then(function () {}, function () {}); } catch (e) { /* ignore */ }
-          toast('Pulsa OK en el control para activar el sonido', 4000);
+          toast(SOUND.ok ? 'Pulsa OK en el control para activar el sonido' : '🔇 Haz clic en la pantalla de la TV o pulsa una tecla de su control para activar el sonido', 4000);
         });
       } catch (e) { /* ignore */ }
     } else if (!S.playing && !v.paused) { try { v.pause(); } catch (e) { /* ignore */ } }
@@ -890,7 +909,7 @@
           if (pr && pr.then) pr.then(function () {}, function () {
             V.mNeedSound = true; v.muted = true;
             try { var p2 = v.play(); if (p2 && p2.then) p2.then(function () {}, function () {}); } catch (e3) { /* ignore */ }
-            toast('Pulsa OK en el control para activar el sonido', 4000);
+            toast(SOUND.ok ? 'Pulsa OK en el control para activar el sonido' : '🔇 Haz clic en la pantalla de la TV o pulsa una tecla de su control para activar el sonido', 4000);
           });
         } catch (e4) { /* ignore */ }
       }
@@ -1085,6 +1104,7 @@
       if (k === 'OK') { TP.focus.activate(); return; }
       return;
     }
+    if (k === 'OK' && (V.mNeedSound || V.sinNeedSound) && S.screen === 'player' && (S.content === 'match' || S.content === 'series') && soundBlocked()) return;
     if (k === 'OK' && V.mNeedSound && S.screen === 'player' && S.content === 'match') { V.mNeedSound = false; $('matchVid').muted = S.muted; syncMatch(); toast('🔊 Sonido activado', 1500); return; }
     if (k === 'OK' && V.sinNeedSound && S.screen === 'player' && S.content === 'series') { V.sinNeedSound = false; $('sinVid').muted = S.muted; syncSin(); toast('🔊 Sonido activado', 1500); return; }
     if (k === 'REW') { seek(-30); return; }
@@ -1092,6 +1112,7 @@
     if (S.screen === 'player' && S.content === 'video') {
       pokeUI();
       var vv = $('vid');
+      if (k === 'OK' && V.needSound && soundBlocked()) return;
       if (k === 'OK' && V.needSound) { V.needSound = false; vv.muted = S.muted; if (vv.paused) vPlay(); toast('🔊 Sonido activado', 1500); paintPlayer(); return; }
       if (k === 'OK' || k === 'PLAY') togglePause();
       else if (k === 'LEFT') vSeek(-10);
