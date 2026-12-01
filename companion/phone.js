@@ -205,38 +205,13 @@
   function ndRow(i, th, b, sub, right) { return '<div class="nd-row" style="--i:' + i + '">' + th + '<div class="nd-tx"><b>' + b + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div>' + (right || '') + '</div>'; }
   function ndSec(i, t) { return '<p class="nd-sec" style="--i:' + i + '">' + t + '</p>'; }
   function songSaved(sg) { var l = soundtrack(); for (var i = 0; i < l.length; i++) if (l[i].t === sg.t && l[i].a === sg.a) return true; return false; }
+  /* v7.83 · la vista desplegada muestra la información con la misma estructura de las hojas de siempre */
   function ndListHtml(k, d) {
-    var r = S.room || {}, n = r.now || {}, h = '', i = 0, j;
-    if (k === 'series' || k === 'bunny' || k === 'avengers') {
-      var m = MV[k], fb = m.fallback, songs = mvSongs(k);
-      if (k === 'series') h += '<div class="nd-now" id="ndNow">' + ndNowHtml() + '</div>';
-      h += '<p class="nd-txt" style="--i:0">' + esc(d && d.overview ? d.overview : fb.overview) + '</p>'; i++;
-      if (m.facts && m.facts.length) { h += ndSec(i++, 'Datos curiosos');
-        for (j = 0; j < m.facts.length; j++) h += ndRow(i++, '<span class="nd-th round num fact" style="background:var(--violet)">' + (j + 1) + '</span>', '', '').replace('<b></b>', '<p class="nd-fact">' + esc(m.facts[j]) + '</p>'); }
-      if (songs.length) { h += ndSec(i++, 'Soundtrack');
-        for (j = 0; j < songs.length; j++) h += ndRow(i++, '<span class="nd-th">♪</span>', esc(songs[j].t), esc(songs[j].a),
-          '<button class="nd-ic' + (songSaved(songs[j]) ? ' on' : '') + '" data-ndlike="' + k + ':' + j + '" aria-label="Guardar">' + HEART + '</button><button class="nd-ic" data-mvmore="' + k + ':' + j + '" aria-label="Más opciones">' + DOTS + '</button>'); }
-      var cast = d && d.credits ? d.credits.cast.slice(0, 10) : fb.cast.map(function (c) { return { name: c[0], character: c[1] }; });
-      if (cast.length) { h += ndSec(i++, 'Reparto');
-        for (j = 0; j < cast.length; j++) h += ndRow(i++, '<span class="nd-th round"' + (cast[j].profile_path ? ' style="background-image:url(' + TP + 'w185' + cast[j].profile_path + ')"' : '') + '>' + (cast[j].profile_path ? '' : esc(cast[j].name.charAt(0))) + '</span>', esc(cast[j].name), esc(cast[j].character || '')); }
-      var recs = d && d.recommendations && d.recommendations.results && d.recommendations.results.length ? d.recommendations.results.slice(0, 5).map(function (x) { return [x.title, (x.release_date || '').substring(0, 4), x.poster_path]; }) : m.recs;
-      if (recs && recs.length) { h += ndSec(i++, 'Te puede gustar');
-        for (j = 0; j < recs.length; j++) h += ndRow(i++, '<span class="nd-th"' + (recs[j][2] ? ' style="background-image:url(' + TP + 'w185' + recs[j][2] + ')"' : '') + '>' + (recs[j][2] ? '' : '🎬') + '</span>', esc(recs[j][0]), esc(recs[j][1] || '')); }
-    } else if (k === 'match') {
-      var M = C.MATCH, tms = [[M.home, M.lineups.home], [M.away, M.lineups.away]];
-      for (var t = 0; t < 2; t++) { h += ndSec(i++, esc(tms[t][0].name) + ' · alineación');
-        for (j = 0; j < tms[t][1].length; j++) { var pl = tms[t][1][j]; h += ndRow(i++, '<span class="nd-th round num" style="background:' + tms[t][0].color + '">' + pl[0] + '</span>', esc(pl[1]), pl[2] === 'POR' ? 'Portero' : pl[2] === 'DEF' ? 'Defensa' : pl[2] === 'MED' ? 'Medio' : 'Delantero'); } }
-      h += ndSec(i++, 'Datos del partido');
-      for (j = 0; j < M.facts.length; j++) h += ndRow(i++, '<span class="nd-th">⚽</span>', esc(M.facts[j]), '');
-    } else if (k === 'recipe') {
-      var RC = C.RECIPE; h += ndSec(i++, 'Ingredientes');
-      for (j = 0; j < RC.ingredients.length; j++) h += ndRow(i++, '<span class="nd-th">' + RC.ingredients[j].ic + '</span>', esc(RC.ingredients[j].n), '', '<span class="nd-qty">' + esc(RC.ingredients[j].q) + '</span>');
-      h += ndSec(i++, 'Preparación');
-      for (j = 0; j < RC.steps.length; j++) h += ndRow(i++, '<span class="nd-th round num" style="background:var(--violet)">' + (j + 1) + '</span>', esc(RC.steps[j].t), esc(RC.steps[j].d));
-    } else {
-      h += ndRow(i++, '<span class="nd-th">📺</span>', esc(n.title || 'En la TV'), esc(n.subtitle || ''));
-    }
-    return h;
+    var r = S.room || {}, n = r.now || {}, cls = 'sheet ndsheet';
+    if (k === 'series' || k === 'bunny' || k === 'avengers') return '<div class="' + cls + '">' + mvInfoHtml(k, d) + '</div>';
+    if (k === 'match') return '<div class="' + cls + ' sport">' + matchInfoHtml(SEG_PRE) + '</div>';
+    if (k === 'recipe') return '<div class="' + cls + '">' + rcHead('') + rcIngList() + '</div>';
+    return '<div class="' + cls + '"><p class="sub">' + esc(n.subtitle || 'En la TV') + '</p></div>';
   }
   function ndMeta(k, d) {
     var n = (S.room && S.room.now) || {}, bits = [];
@@ -254,10 +229,12 @@
     var po = d && d.poster_path ? 'url(' + TP + 'w342' + d.poster_path + ')' : (n.image ? 'url("' + n.image + '")' : '');
     $('ndPo').style.backgroundImage = po; $('ndBg').style.backgroundImage = n.image ? 'url("' + n.image + '")' : po;
     $('ndList').innerHTML = ndListHtml(k, d);
+    var kids = $('ndList').firstChild ? $('ndList').firstChild.children : [];
+    for (var ki = 0; ki < kids.length; ki++) kids[ki].style.setProperty('--i', Math.min(ki, 14));
   }
   function openNowDetail() {
     var el = $('nowDetail'), card = $('nowCard'), rc = card.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, k = nowDetailsKind(S.room) || 'other';
-    S.ndKind = k; el.classList.remove('open', 'compact');
+    S.ndKind = k; el.classList.remove('open', 'compact', 'nd-still');
     el.style.setProperty('--ct', rc.top + 'px'); el.style.setProperty('--cl', rc.left + 'px');
     el.style.setProperty('--cr', (W - rc.right) + 'px'); el.style.setProperty('--cb', (H - rc.bottom) + 'px'); el.style.setProperty('--crad', '16px');
     ndFill(k, (k === 'series' || k === 'bunny' || k === 'avengers') ? MVD[k] : null);
@@ -1018,20 +995,13 @@
     if (!anyLinked) html += '<div class="dv-empty">No tienes decodificadores vinculados. Vincula uno para usar el control.</div>';
     for (i = 0; i < list.length; i++) {
       var d = list[i], st = decState(d), isCur = d.linked && d.id === cur && !S.noDec;
-      /* v7.20 · nombre + lápiz (renombrar) + estrella (principal); estado abajo; Desvincular/Vincular a la derecha */
-      var editing = S.decEdit === d.id;
-      html += '<div class="dcard' + (isCur ? ' cur' : '') + (d.linked ? '' : ' unl') + (editing ? ' editing' : '') + '">' +
-        (editing ? '<div class="dinfo">' : '<div class="dinfo" data-dpick="' + d.id + '" role="button" aria-label="Controlar ' + esc(d.name) + '">') +
-          (editing
-            ? '<div class="dline"><input class="dname-in" id="decNameIn" maxlength="20" value="' + esc(d.name) + '" autocomplete="off" aria-label="Nombre del decodificador">' +
-              '<button class="dic-b ok" data-rsave="' + d.id + '" aria-label="Guardar nombre">' + OK_IC + '</button><button class="dic-b" data-act="renCancel" aria-label="Cancelar">' + X_IC + '</button></div>'
-            : '<div class="dline"><span class="dname">' + esc(d.name) + '</span>' +
-              '<button class="dic-b" data-dren="' + d.id + '" aria-label="Editar nombre">' + PEN_IC + '</button>' +
-              '<button class="dic-b star' + (d.main ? ' on' : '') + '" data-dmain="' + d.id + '" aria-label="' + (d.main ? 'Es tu principal' : 'Hacer principal') + '"' + (d.linked ? '' : ' disabled') + '>' + STAR_IC + '</button></div>') +
-          '<span class="s"><span class="sdot ' + (st === 'on' ? '' : st === 'unlinked' ? 'off' : st) + '" id="dst-' + d.id + '"></span><span id="dsx-' + d.id + '">' + DEC_TXT[st] + '</span>' +
-          (isCur ? ' · Controlando' : '') + (d.kind === 'real' ? '' : ' · Simulado') + '</span>' +
+      /* v7.83 · solo el nombre con el círculo de estado al lado (sin texto); sin favorito, editar ni desvincular.
+         Los que aún no están vinculados conservan "Vincular" para poder agregarlos. */
+      html += '<div class="dcard' + (isCur ? ' cur' : '') + (d.linked ? '' : ' unl') + '">' +
+        '<div class="dinfo" data-dpick="' + d.id + '" role="button" aria-label="Controlar ' + esc(d.name) + ' · ' + DEC_TXT[st] + '">' +
+          '<div class="dline"><span class="dname">' + esc(d.name) + '</span><span class="sdot ' + (st === 'on' ? '' : st === 'unlinked' ? 'off' : st) + '" id="dst-' + d.id + '" title="' + DEC_TXT[st] + '"></span></div>' +
         '</div>' +
-        (d.linked ? '<button class="dcta warn" data-dunl="' + d.id + '">Desvincular</button>' : '<button class="dcta pri" data-dlink="' + d.id + '">Vincular</button>') +
+        (d.linked ? '' : '<button class="dcta pri" data-dlink="' + d.id + '">Vincular</button>') +
         '</div>';
     }
     html += S.decScan ? '<div class="dv-scan"><span class="spin"></span>Buscando decodificadores cercanos…</div>'
@@ -1044,8 +1014,8 @@
         var st = 'off';
         if (!err && room) st = (room.aliveAt && Date.now() - room.aliveAt > ALIVE_MS) ? 'off' : (room.off ? 'sleep' : 'on');
         DEC_ST[d.code] = st;
-        var sx = $('dsx-' + d.id), sd = $('dst-' + d.id); if (!sx) return;
-        sx.textContent = err ? 'Sin conexión' : (!room ? 'Ya no está disponible' : DEC_TXT[st]); sd.className = 'sdot ' + (st === 'on' ? '' : st);
+        var sd = $('dst-' + d.id); if (!sd) return;
+        sd.className = 'sdot ' + (st === 'on' ? '' : st); sd.title = err ? 'Sin conexión' : (!room ? 'Ya no está disponible' : DEC_TXT[st]);
       });
     })(list[i]);
   }
@@ -1200,6 +1170,7 @@
     else if (cmd) { send({ t: cmd }); if (cmd === 'menu' && !S.fake) toast(S.room && S.room.menu ? 'Cerrando el menú' : 'Menú abierto en la TV'); }
     else if (open) { send({ t: 'open', id: open, from: g('data-from') || '' }); toast('Abriendo en la TV…'); }
     else if (go) setTab(go);
+    else if (seg && S.ndKind === 'match' && !$('nowDetail').hidden) { S.seg = seg; var nst = $('ndList').scrollTop; $('nowDetail').classList.add('nd-still'); ndFill('match', null); $('ndList').scrollTop = nst; }
     else if (seg) { S.seg = seg; if (S.sheet === 'match') reSheet(openMatchSheet); else if (S.sheet === 'mpre') reSheet(openPre); else renderAhora(); }
     else if (act === 'mAng') { S.mAng = Number(g('data-i')); reSheet(openGoal); }
     else if (act === 'mHeat') { S.mHeat = g('data-t'); reSheet(openHT); }

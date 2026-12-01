@@ -932,6 +932,18 @@ body.light .nc-song{color:#333;text-shadow:0 1px 2px rgba(255,255,255,.6)}
 .nd-th.fact{width:32px;height:32px;font-size:14px;margin:0 8px}
 .nd-fact{margin:0;font-size:14px;line-height:20px;font-weight:500;white-space:normal}
 @keyframes ncSongIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+/* ---------- v7.83 · vista desplegada con la estructura de las hojas · decodificadores solo con nombre + círculo ---------- */
+.nd-list{padding:0;background:#fff}
+.ndsheet{position:static!important;transform:none!important;animation:none!important;max-height:none!important;overflow:visible!important;margin:0!important;max-width:none!important;
+  border-radius:0!important;box-shadow:none!important;z-index:auto!important;padding:16px 16px calc(32px + env(safe-area-inset-bottom))!important;left:auto;right:auto;bottom:auto}
+.ndsheet .mv-head,.ndsheet .rc-img,.ndsheet > .eyebrow,.ndsheet > h2{display:none!important}
+.ndsheet > *{opacity:0;transform:translateY(24px)}
+.nd.open .ndsheet > *{animation:ndUp .45s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.18s + var(--i,0) * 45ms)}
+.nd.nd-still .ndsheet > *{animation:none;opacity:1;transform:none}
+.dline{display:flex;align-items:center;gap:8px}
+.dline .sdot{flex:none;width:10px;height:10px;margin:0}
+.dcard .dinfo{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -1066,11 +1078,11 @@ body.light .nc-song{color:#333;text-shadow:0 1px 2px rgba(255,255,255,.6)}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=7.82"></script>
-<script src="../src/services/firestore-rest.js?v=7.82"></script>
-<script src="content.js?v=7.82"></script>
-<script src="logos.js?v=7.82"></script>
-<script src="store.js?v=7.82"></script>
-<script src="phone.js?v=7.82"></script>
+<script src="../src/services/http.js?v=7.83"></script>
+<script src="../src/services/firestore-rest.js?v=7.83"></script>
+<script src="content.js?v=7.83"></script>
+<script src="logos.js?v=7.83"></script>
+<script src="store.js?v=7.83"></script>
+<script src="phone.js?v=7.83"></script>
 </body>
 </html>
