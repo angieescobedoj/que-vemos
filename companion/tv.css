@@ -588,3 +588,38 @@ body{font:var(--t-body)}
 .cpb-ring svg{width:100%;height:100%}
 .home > .pair.qr-in{animation:qrIn .55s cubic-bezier(.2,1.2,.4,1) both}
 @keyframes qrIn{0%{opacity:0;transform:scale(.85)}100%{opacity:1;transform:none}}
+
+/* ---------- v7.85 · burbuja de Companion estilo vidrio: pequeña → grande con el QR ----------
+   En el decodificador (R3) es vidrio translucido sin filtros; en el navegador (.fx-glass) además desenfoca el fondo. */
+.cp-bubble{width:auto;max-width:none;gap:0;flex-direction:column;align-items:stretch;padding:var(--s3) var(--s4);border-radius:1.4rem;
+  background:linear-gradient(135deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.08) 55%,rgba(0,113,235,.22) 100%);
+  border:1px solid rgba(255,255,255,.35);box-shadow:0 .8rem 2.2rem rgba(0,0,3,.45),inset 0 1px 0 rgba(255,255,255,.45);
+  transition:padding .45s cubic-bezier(.2,.9,.3,1)}
+.fx-glass .cp-bubble{-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);background:linear-gradient(135deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,.06) 55%,rgba(0,113,235,.18) 100%)}
+.cp-bubble:before{background:rgba(255,255,255,.22);border-left:1px solid rgba(255,255,255,.35);border-top:1px solid rgba(255,255,255,.35)}
+.fx-glass .cp-bubble:before{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.cpb-glow{box-shadow:0 0 0 .16rem rgba(255,255,255,.55)}
+.cpb-row{display:flex;align-items:center;gap:var(--s3)}
+.cpb-phone{width:2.4rem;height:2.4rem}.cpb-phone svg{width:1.4rem;height:1.4rem}
+.cpb-t{white-space:nowrap}
+.cpb-ring{width:1.6rem;height:1.6rem;align-self:center;margin-left:var(--s2)}
+/* pequeña: solo el mensaje */
+.cp-bubble .cpb-big{display:grid;grid-template-columns:auto 1fr;gap:var(--s4);align-items:center;max-height:0;opacity:0;overflow:hidden;margin-top:0;
+  transition:max-height .5s cubic-bezier(.2,.9,.3,1),opacity .35s ease .1s,margin-top .4s ease}
+/* grande: aparece el QR */
+.cp-bubble.big{padding:var(--s4) var(--s5) var(--s5)}
+.cp-bubble.big .cpb-big{max-height:12rem;opacity:1;margin-top:var(--s4)}
+.cp-bubble.big .cpb-glow{animation:none;opacity:0}
+.cpb-qr{width:7.2rem;height:7.2rem;background:#fff;border-radius:.6rem;padding:.35rem;display:flex;align-items:center;justify-content:center}
+.cpb-qr .qr,.cpb-qr #qr{width:100%;height:100%}
+.cpb-qr svg,.cpb-qr canvas,.cpb-qr img{width:100%!important;height:100%!important}
+.cpb-info{max-width:11rem}
+.cpb-s{font:var(--t-bodys);margin:0}
+.cpb-s2{font:var(--t-caption);opacity:.85;margin:var(--s2) 0 0}
+.cpb-c{font:var(--t-caption);opacity:.8;margin:var(--s3) 0 0}
+.cp-bubble.big.out{animation:cpbOut .45s ease both}
+
+.cp-bubble.small{width:auto}
+.cp-bubble .cpb-t{white-space:normal;max-width:10.5rem}
+.cp-bubble.big .cpb-t{max-width:none}
+.cpb-tx{flex:none}

@@ -311,8 +311,7 @@
     $('meAv').innerHTML = on.length ? '<span style="background:' + COLORS[playerIndex(on[0].id) % COLORS.length] + '">' + esc((on[0].name || '?').charAt(0).toUpperCase()) + '</span>' + (on.length > 1 ? '<em>+' + (on.length - 1) + '</em>' : '')
       : '<span class="none"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.5" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5Z"/></svg></span>';
     /* v7.84 · el QR aparece al terminar la burbuja de Companion (20 s) y desde ahí se queda visible */
-    $('pairPanel').hidden = !S.qrShown;
-    if (on.length && !S.qrShown) qrReveal();
+    $('pairPanel').hidden = true;   /* v7.85 · el QR vive en la burbuja de Companion */
   }
 
   /* --- búsqueda (B1) --- */
@@ -1188,8 +1187,8 @@
     else if (a === 'navSearch') openSearch('');
     else if (a === 'navTab') { var tb = el.getAttribute('data-tab'); if (tb === 'canales') openContent('tv'); else if (tb !== 'parati') toast(el.textContent + ' · sección de demostración', 2200); }
     else if (a === 'navCfg') toast('Configuración de la TV · sección de demostración', 2200);
-    else if (a === 'navMe' && !S.qrShown) qrReveal();
-    else if (a === 'navMe') toast(connected().length ? 'Escanea el código para vincular otro celular' : 'Escanea el código para vincular tu celular', 2500);
+    else if (a === 'navMe') { if (S.cpbPhase === 'big') closeBubble(); else qrReveal(); }
+    else if (a === 'navMe-old') toast(connected().length ? 'Escanea el código para vincular otro celular' : 'Escanea el código para vincular tu celular', 2500);
     else if (a === 'gameAgain') startGame();
     else if (a === 'shipAgain') startShip();
     else if (a === 'rentGo') rentGo();
@@ -1313,28 +1312,34 @@
   }
   function savedCode() { try { return localStorage.getItem('cp-tv-code' + (CP.DEMO ? '-demo' : '') + (S.tvName !== 'Sala' ? '-' + S.tvName : '')); } catch (e) { return null; } }
   function keepCode(c) { try { localStorage.setItem('cp-tv-code' + (CP.DEMO ? '-demo' : '') + (S.tvName !== 'Sala' ? '-' + S.tvName : ''), c); } catch (e) { /* R4: sin localStorage, sala nueva en cada carga */ } }
-  /* ---------- v7.84 · burbuja "Utiliza la nueva función Companion": cuenta 20 s y abre el código QR ---------- */
-  var CPB_MS = 20000;
+  /* ---------- v7.85 · burbuja de Companion: pequeña 8 s → crece con el QR → se cierra al minuto ----------
+     El QR de la tarjeta lateral ya no se muestra: vive dentro de la burbuja. El avatar del menú la vuelve a abrir. */
+  var CPB_SMALL = 8000, CPB_BIG = 60000;
+  function cpbArc(frac) { $('cpbArc').setAttribute('stroke-dashoffset', (97.4 * Math.max(0, Math.min(1, frac))).toFixed(1)); }
+  function cpbTick() {
+    clearTimeout(S.cpbTimer);
+    if (S.cpbPhase === 'small') { var t = now() - S.cpbT0; cpbArc(t / CPB_SMALL); if (t >= CPB_SMALL) { qrReveal(); return; } }
+    else if (S.cpbPhase === 'big') { var left = CPB_BIG - (now() - S.cpbT1); $('cpbN').textContent = Math.max(0, Math.ceil(left / 1000)); cpbArc(1 - left / CPB_BIG); if (left <= 0) { closeBubble(); return; } }
+    else return;
+    S.cpbTimer = setTimeout(cpbTick, 200);
+  }
   function startBubble() {
-    if (S.qrShown || S.cpbT0) return;
-    S.cpbT0 = now(); $('cpBubble').hidden = false; $('cpBubble').className = 'cp-bubble in';
-    var tick = function () {
-      if (S.qrShown) return;
-      var left = Math.max(0, CPB_MS - (now() - S.cpbT0));
-      $('cpbN').textContent = Math.ceil(left / 1000);
-      $('cpbArc').setAttribute('stroke-dashoffset', (97.4 * (1 - left / CPB_MS)).toFixed(1));
-      if (left <= 0) qrReveal(); else S.cpbTimer = setTimeout(tick, 250);
-    };
-    tick();
+    S.cpbPhase = 'small'; S.cpbT0 = now();
+    var b = $('cpBubble'); b.hidden = false; b.className = 'cp-bubble small in';
+    cpbTick();
   }
   function qrReveal() {
-    if (S.qrShown) return;
-    S.qrShown = true; clearTimeout(S.cpbTimer);
-    var b = $('cpBubble'); b.className = 'cp-bubble out';
-    setTimeout(function () { b.hidden = true; }, 450);
-    $('pairPanel').hidden = false; $('pairPanel').className = 'pair qr-in';
-    renderPairing();
-    if (S.screen === 'home') toast('📱 Escanea el código con la cámara de tu celular', 3500);
+    var b = $('cpBubble');
+    S.cpbPhase = 'big'; S.cpbT1 = now(); S.qrShown = true;
+    $('cpbQr').appendChild($('qr'));                    /* el mismo QR, ahora dentro de la burbuja */
+    b.hidden = false; b.className = 'cp-bubble big';
+    $('cpbN').textContent = CPB_BIG / 1000;
+    cpbTick();
+  }
+  function closeBubble() {
+    clearTimeout(S.cpbTimer); S.cpbPhase = null;
+    var b = $('cpBubble'); b.className = 'cp-bubble big out';
+    setTimeout(function () { if (!S.cpbPhase) b.hidden = true; }, 450);
   }
   function boot() {
     show('boot'); $('bootText').textContent = 'Preparando la sala…'; $('tvName').textContent = S.tvName;
@@ -1352,6 +1357,7 @@
     }
     function ready(code) {
       S.code = code; keepCode(code); renderQR(); show('home'); renderHome(); renderPairing(); startPolling(); poll(); pushState(); loadCovers();
+      if (!TP.device.isDevice()) document.body.classList.add('fx-glass');   /* desenfoque real solo fuera del decodificador (R3) */
       setTimeout(startBubble, 900);
       /* latido: los celulares ven si esta TV está encendida, en reposo o desconectada */
       setInterval(function () { if (!S.standby) store.updateRoom(S.code, { aliveAt: now(), tvLat: S.lat, off: S.off, tvName: S.tvName }, function () {}); }, 20000);

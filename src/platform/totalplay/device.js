@@ -14,6 +14,8 @@
   };
   TP.device = {
     hasTotalplayRuntime: hasRuntime,
+    /* true solo en un decodificador Totalplay real (existe window.sagem) */
+    isDevice: function () { return hasRuntime(); },
     getModel: function () { return hasRuntime() ? get('WEBSERVICE', 'USER_AGENT') : mock.model; },
     getProductId: function () { return hasRuntime() ? get('INFO', 'PRODUCT_ID') : mock.productId; },
     getSoftwareVersion: function () { return hasRuntime() ? get('INFO', 'SOFTWARE_VERSION') : mock.softwareVersion; },
