@@ -20,6 +20,12 @@
   /* se recuerda en la sesión para que siga aplicando si el control navega (juego ¿Qué vemos? y regreso) */
   try { if (params.get('app')) sessionStorage.setItem('cp-app', '1'); } catch (e) { /* ignore */ }
   var IN_APP = !!params.get('app'); try { IN_APP = IN_APP || sessionStorage.getItem('cp-app') === '1'; } catch (e) { /* ignore */ }
+  /* v7.88 · respaldo si la app no manda ?app=1: dentro de una app iOS (WKWebView con puente nativo) el navegador
+     no se identifica como Safari ni como Chrome/Firefox/Edge y expone window.webkit.messageHandlers */
+  try {
+    var ua = navigator.userAgent || '';
+    if (!IN_APP && window.webkit && window.webkit.messageHandlers && /iPhone|iPad|iPod/.test(ua) && !/Safari\/|CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)) IN_APP = true;
+  } catch (e) { /* ignore */ }
   if (IN_APP) document.documentElement.className += ' in-app';
   var S = { code: (params.get('sala') || ls.get('cp-last-sala' + (CP.DEMO ? '-demo' : '')) || '').toUpperCase(), pid: null, name: '', room: null, tab: 'control', cmds: [], lastSeq: 0,
             writing: false, dirty: false, songSeen: null, seg: 'lineup', peeked: {}, offline: false, myIndex: 0, padDir: 0,
