@@ -17,7 +17,10 @@
 
   var params = new URLSearchParams(location.search);
   /* dentro de la app iOS de Totalplay (?app=1): la app ya muestra arriba lo que se está viendo; clase para ocultar lo que se repita */
-  if (params.get('app')) document.documentElement.className += ' in-app';
+  /* se recuerda en la sesión para que siga aplicando si el control navega (juego ¿Qué vemos? y regreso) */
+  try { if (params.get('app')) sessionStorage.setItem('cp-app', '1'); } catch (e) { /* ignore */ }
+  var IN_APP = !!params.get('app'); try { IN_APP = IN_APP || sessionStorage.getItem('cp-app') === '1'; } catch (e) { /* ignore */ }
+  if (IN_APP) document.documentElement.className += ' in-app';
   var S = { code: (params.get('sala') || ls.get('cp-last-sala' + (CP.DEMO ? '-demo' : '')) || '').toUpperCase(), pid: null, name: '', room: null, tab: 'control', cmds: [], lastSeq: 0,
             writing: false, dirty: false, songSeen: null, seg: 'lineup', peeked: {}, offline: false, myIndex: 0, padDir: 0,
             fake: null, sheet: null, polling: false, hb: null };
