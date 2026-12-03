@@ -1,0 +1,3 @@
+{
+  "functions": [{ "source": ".", "codebase": "tmdb-proxy", "runtime": "nodejs20" }]
+}

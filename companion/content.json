@@ -1,0 +1,1863 @@
+{
+  "version": 1,
+  "note": "Contenido del prototipo Companion (TV y celulares). Fuente única: la TV, el control web y la app iOS leen este archivo. Los bloques con \"id\" son los que puede señalar moment.ref.",
+  "match": {
+    "id": "match",
+    "kind": "live",
+    "title": "Cruz Azul vs. León",
+    "sub": "Liga de la Ciudad · Jornada 12",
+    "tag": "En vivo",
+    "home": {
+      "name": "Cruz Azul",
+      "short": "CAZ",
+      "color": "#2F6FE0"
+    },
+    "away": {
+      "name": "León",
+      "short": "LEO",
+      "color": "#0B8A4A"
+    },
+    "score": [
+      1,
+      0
+    ],
+    "startMinute": 12,
+    "video": {
+      "src": "video/partido.mp4?v=1",
+      "len": 95.5,
+      "loopFrom": 75
+    },
+    "lineups": {
+      "home": [
+        [
+          "1",
+          "A. Gudiño",
+          "POR"
+        ],
+        [
+          "4",
+          "W. Ditta",
+          "DEF"
+        ],
+        [
+          "5",
+          "G. Piovi",
+          "DEF"
+        ],
+        [
+          "3",
+          "J. Orozco",
+          "DEF"
+        ],
+        [
+          "2",
+          "J. Márquez",
+          "DEF"
+        ],
+        [
+          "8",
+          "E. Lira",
+          "MED"
+        ],
+        [
+          "6",
+          "C. Rodríguez",
+          "MED"
+        ],
+        [
+          "10",
+          "A. Montaño",
+          "MED"
+        ],
+        [
+          "7",
+          "R. Rotondi",
+          "DEL"
+        ],
+        [
+          "9",
+          "C. Ebere",
+          "DEL"
+        ],
+        [
+          "21",
+          "G. Fernández",
+          "DEL"
+        ]
+      ],
+      "away": [
+        [
+          "12",
+          "O. García",
+          "POR"
+        ],
+        [
+          "3",
+          "J. Guevara",
+          "DEF"
+        ],
+        [
+          "4",
+          "J. Romaña",
+          "DEF"
+        ],
+        [
+          "5",
+          "P. Bellón",
+          "DEF"
+        ],
+        [
+          "2",
+          "E. Guerra",
+          "DEF"
+        ],
+        [
+          "8",
+          "J. Rodríguez",
+          "MED"
+        ],
+        [
+          "6",
+          "L. Valadez",
+          "MED"
+        ],
+        [
+          "10",
+          "D. Arcila",
+          "MED"
+        ],
+        [
+          "7",
+          "J. Lara",
+          "DEL"
+        ],
+        [
+          "9",
+          "J. Alvarado",
+          "DEL"
+        ],
+        [
+          "11",
+          "D. Cambindo",
+          "DEL"
+        ]
+      ]
+    },
+    "stats": [
+      [
+        "Posesión",
+        56,
+        44,
+        "%"
+      ],
+      [
+        "Tiros",
+        7,
+        3,
+        ""
+      ],
+      [
+        "Tiros a gol",
+        3,
+        1,
+        ""
+      ],
+      [
+        "Faltas",
+        6,
+        9,
+        ""
+      ]
+    ],
+    "facts": [
+      "Cruz Azul no pierde en casa desde hace 8 partidos.",
+      "G. Fernández lleva 4 goles en el torneo.",
+      "Es el clásico número 41 entre ambos equipos."
+    ],
+    "h2h": {
+      "record": [
+        18,
+        11,
+        12
+      ],
+      "last": [
+        [
+          "León 1 – 2 Cruz Azul",
+          "Jornada 5 · 2026"
+        ],
+        [
+          "Cruz Azul 0 – 0 León",
+          "Final · 2025"
+        ],
+        [
+          "León 3 – 1 Cruz Azul",
+          "Jornada 14 · 2025"
+        ],
+        [
+          "Cruz Azul 2 – 1 León",
+          "Jornada 3 · 2025"
+        ],
+        [
+          "León 0 – 2 Cruz Azul",
+          "Cuartos · 2024"
+        ]
+      ]
+    },
+    "table": [
+      [
+        "Águilas",
+        11,
+        25,
+        12
+      ],
+      [
+        "Pumas",
+        11,
+        23,
+        9
+      ],
+      [
+        "Cruz Azul",
+        11,
+        22,
+        8
+      ],
+      [
+        "Venados",
+        11,
+        19,
+        4
+      ],
+      [
+        "León",
+        11,
+        18,
+        3
+      ],
+      [
+        "Lobos",
+        11,
+        15,
+        0
+      ],
+      [
+        "Coyotes",
+        11,
+        12,
+        -4
+      ],
+      [
+        "Jaguares",
+        11,
+        10,
+        -7
+      ]
+    ],
+    "injuries": [
+      [
+        "home",
+        "R. Ortega",
+        "DEL",
+        "Desgarre en el muslo",
+        "Vuelve en 3 semanas"
+      ],
+      [
+        "home",
+        "S. Luna",
+        "DEF",
+        "Esguince de tobillo",
+        "Duda para la jornada 13"
+      ],
+      [
+        "away",
+        "M. Fuentes",
+        "MED",
+        "Lesión de rodilla",
+        "Fuera el resto del torneo"
+      ],
+      [
+        "away",
+        "E. Vidal",
+        "POR",
+        "Conmoción",
+        "Protocolo · vuelve la próxima semana"
+      ]
+    ],
+    "goal": {
+      "min": 27,
+      "team": "home",
+      "scorer": "G. Fernández",
+      "num": "21",
+      "pos": "Delantero",
+      "assist": "R. Rotondi",
+      "nth": 5,
+      "line": "Su 5.º gol del torneo",
+      "season": [
+        [
+          "Goles",
+          5
+        ],
+        [
+          "Asistencias",
+          3
+        ],
+        [
+          "Tiros a gol",
+          14
+        ]
+      ],
+      "desc": "Pase filtrado de Rotondi por la derecha, Fernández controla dentro del área y define cruzado al segundo poste.",
+      "tableLive": [
+        [
+          "Águilas",
+          25,
+          25
+        ],
+        [
+          "Cruz Azul",
+          22,
+          25
+        ],
+        [
+          "Pumas",
+          23,
+          23
+        ],
+        [
+          "Venados",
+          19,
+          19
+        ],
+        [
+          "Lobos",
+          15,
+          15
+        ],
+        [
+          "León",
+          18,
+          18
+        ]
+      ],
+      "id": "goal-27"
+    },
+    "halftime": {
+      "stats": [
+        [
+          "Posesión",
+          58,
+          42,
+          "%"
+        ],
+        [
+          "Tiros",
+          9,
+          4,
+          ""
+        ],
+        [
+          "Tiros a gol",
+          5,
+          1,
+          ""
+        ],
+        [
+          "Tiros de esquina",
+          4,
+          2,
+          ""
+        ],
+        [
+          "Faltas",
+          7,
+          10,
+          ""
+        ],
+        [
+          "Pases completos",
+          212,
+          151,
+          ""
+        ]
+      ],
+      "heat": {
+        "home": [
+          [
+            62,
+            30,
+            1
+          ],
+          [
+            70,
+            55,
+            0.8
+          ],
+          [
+            50,
+            45,
+            0.7
+          ],
+          [
+            78,
+            70,
+            0.6
+          ],
+          [
+            40,
+            25,
+            0.5
+          ]
+        ],
+        "away": [
+          [
+            30,
+            50,
+            1
+          ],
+          [
+            22,
+            30,
+            0.8
+          ],
+          [
+            38,
+            70,
+            0.7
+          ],
+          [
+            15,
+            50,
+            0.6
+          ],
+          [
+            45,
+            40,
+            0.4
+          ]
+        ]
+      },
+      "plays": [
+        [
+          "27'",
+          "Gol de G. Fernández",
+          "Definición cruzada tras pase de Rotondi"
+        ],
+        [
+          "33'",
+          "Atajadón de A. Gudiño",
+          "Mano firme ante el remate de J. Alvarado"
+        ],
+        [
+          "41'",
+          "Al poste",
+          "Disparo de C. Ebere desde fuera del área"
+        ]
+      ],
+      "poll": [
+        [
+          "G. Fernández",
+          "Cruz Azul · 21",
+          46
+        ],
+        [
+          "A. Gudiño",
+          "Cruz Azul · 1",
+          21
+        ],
+        [
+          "R. Rotondi",
+          "Cruz Azul · 7",
+          19
+        ],
+        [
+          "D. Arcila",
+          "León · 10",
+          14
+        ]
+      ],
+      "sponsors": [
+        [
+          "🍕",
+          "Pizzería La Cancha",
+          "2x1 en pizzas grandes durante el partido",
+          "Pedir ahora",
+          "#E2552B"
+        ],
+        [
+          "🥤",
+          "Bebidas Brisa",
+          "Six pack con 20% de descuento · solo en el medio tiempo",
+          "Ver promo",
+          "#1F8FD6"
+        ],
+        [
+          "👟",
+          "Deportes Meta",
+          "Jersey oficial de Cruz Azul con envío gratis",
+          "Comprar",
+          "#2E7D49"
+        ]
+      ],
+      "id": "halftime"
+    }
+  },
+  "matchSrc": {
+    "n": "match",
+    "name": "En vivo",
+    "show": "Cruz Azul vs. León",
+    "art": [
+      "#2E7D49",
+      "#123A22"
+    ],
+    "offer": {
+      "kind": "anytime",
+      "title": "Cruz Azul vs. León",
+      "min": 110,
+      "line": "La repetición completa del partido",
+      "id": "offer-anytime-match"
+    },
+    "id": "ch-match"
+  },
+  "series": {
+    "id": "series",
+    "kind": "vod",
+    "title": "Los Pecadores",
+    "sub": "Película · 2025 · Ryan Coogler",
+    "tag": "Película",
+    "tmdbQuery": "Sinners",
+    "tmdbYear": 2025,
+    "duration": 40,
+    "video": "video/pecadores.mp4?v=2",
+    "liveSong": {
+      "from": 16,
+      "to": 40,
+      "i": 1,
+      "id": "song-scene-2"
+    },
+    "scenes": [
+      {
+        "from": 0,
+        "to": 14,
+        "place": "Clarksdale, Mississippi · 1932",
+        "cast": [
+          [
+            "Smoke y Stack",
+            "Michael B. Jordan"
+          ],
+          [
+            "Pearline",
+            "Jayme Lawson"
+          ]
+        ],
+        "song": {
+          "t": "Pale, Pale Moon",
+          "a": "Jayme Lawson"
+        },
+        "products": [
+          [
+            "Sombrero fedora de fieltro",
+            "$899"
+          ],
+          [
+            "Traje de tres piezas",
+            "$3,450"
+          ]
+        ],
+        "art": [
+          "#B07A4A",
+          "#4A2A1A",
+          "#140A06"
+        ],
+        "id": "scene-1"
+      },
+      {
+        "from": 14,
+        "to": 30,
+        "place": "El juke joint, noche de apertura",
+        "cast": [
+          [
+            "Sammie",
+            "Miles Caton"
+          ],
+          [
+            "Delta Slim",
+            "Delroy Lindo"
+          ],
+          [
+            "Annie",
+            "Wunmi Mosaku"
+          ]
+        ],
+        "song": {
+          "t": "I Lied to You",
+          "a": "Miles Caton"
+        },
+        "products": [
+          [
+            "Guitarra acústica de acero",
+            "$4,290"
+          ],
+          [
+            "Armónica en Do",
+            "$399"
+          ]
+        ],
+        "art": [
+          "#C9873A",
+          "#5A2A12",
+          "#1A0A06"
+        ],
+        "id": "scene-2"
+      },
+      {
+        "from": 30,
+        "to": 40,
+        "place": "Los visitantes de la noche",
+        "cast": [
+          [
+            "Remmick",
+            "Jack O'Connell"
+          ],
+          [
+            "Mary",
+            "Hailee Steinfeld"
+          ],
+          [
+            "Smoke y Stack",
+            "Michael B. Jordan"
+          ]
+        ],
+        "song": {
+          "t": "Rocky Road to Dublin",
+          "a": "Jack O'Connell y elenco"
+        },
+        "products": [
+          [
+            "Chamarra de cuero café",
+            "$2,199"
+          ],
+          [
+            "Botas de trabajo",
+            "$1,599"
+          ]
+        ],
+        "art": [
+          "#5A6A8A",
+          "#1A2238",
+          "#06080E"
+        ],
+        "id": "scene-3"
+      }
+    ]
+  },
+  "game": {
+    "id": "game",
+    "kind": "game",
+    "title": "Atrapa estrellas",
+    "sub": "Juego · 1 a 4 jugadores con tu celular",
+    "tag": "Juego",
+    "seconds": 45
+  },
+  "ship": {
+    "id": "ship",
+    "kind": "game",
+    "title": "Nave espacial",
+    "sub": "Juego · tu celular se vuelve control clásico",
+    "tag": "Juego",
+    "seconds": 60
+  },
+  "swipe": {
+    "id": "swipe",
+    "kind": "game",
+    "title": "¿Qué vemos?",
+    "sub": "Match de películas · 2 o más",
+    "tag": "Juego"
+  },
+  "photos": {
+    "recipe": "https://images.unsplash.com/photo-1556911073-a517e752729c?fm=jpg&q=70&fit=crop&w=",
+    "match": "https://images.unsplash.com/photo-1762013315117-1c8005ad2b41?fm=jpg&q=70&fit=crop&w="
+  },
+  "recipe": {
+    "id": "recipe",
+    "kind": "recipe",
+    "title": "Recetas para ti",
+    "dish": "Enchiladas verdes",
+    "sub": "Hoy: enchiladas verdes",
+    "tag": "Cocina en casa",
+    "dur": 150,
+    "sendAt": 1,
+    "portions": "4 personas",
+    "time": "25 min",
+    "level": "Fácil",
+    "steps": [
+      {
+        "t": "Cuece los tomates y el chile",
+        "d": "Hierve el tomate verde y los chiles serranos unos 10 minutos.",
+        "ic": "🍅"
+      },
+      {
+        "t": "Licúa la salsa",
+        "d": "Licúa con cebolla, ajo, cilantro y un poco del agua de cocción.",
+        "ic": "🥣"
+      },
+      {
+        "t": "Sazona la salsa",
+        "d": "Fríela 5 minutos en una cacerola con un poco de aceite y sal.",
+        "ic": "🍲"
+      },
+      {
+        "t": "Calienta las tortillas",
+        "d": "Pásalas por aceite caliente para que no se rompan al enrollar.",
+        "ic": "🔥"
+      },
+      {
+        "t": "Rellena y enrolla",
+        "d": "Rellena con queso fresco desmoronado y báñalas con la salsa.",
+        "ic": "🧀"
+      },
+      {
+        "t": "Sirve",
+        "d": "Decora con crema, cebolla en aros y cilantro. ¡Buen provecho!",
+        "ic": "🍽️"
+      }
+    ],
+    "shots": [
+      "https://images.unsplash.com/photo-1786317205533-035605b303d5",
+      "https://images.unsplash.com/photo-1771013151504-10519ebdb8cd",
+      "https://images.unsplash.com/photo-1567306181708-17c7a7457192",
+      "https://images.unsplash.com/photo-1512203864638-f6cbb3cca374",
+      "https://images.unsplash.com/photo-1758524151953-d87150127c63",
+      "https://images.unsplash.com/photo-1750677637369-7fae4d9e361b",
+      "https://images.unsplash.com/photo-1693193433392-da83457dff20",
+      "https://images.unsplash.com/photo-1621494547944-5ddbc84514b2",
+      "https://images.unsplash.com/photo-1722239312666-84328fce4c6f",
+      "https://images.unsplash.com/photo-1512058533999-106ee01bf777",
+      "https://images.unsplash.com/photo-1556911073-a517e752729c",
+      "https://cdn.pixabay.com/photo/2014/01/14/22/08/enchilada-245236_1280.jpg"
+    ],
+    "ingredients": [
+      {
+        "n": "Tortillas de maíz",
+        "q": "1 kg",
+        "p": 28,
+        "ic": "🌽"
+      },
+      {
+        "n": "Tomate verde",
+        "q": "1 kg",
+        "p": 32,
+        "ic": "🍅"
+      },
+      {
+        "n": "Chile serrano",
+        "q": "250 g",
+        "p": 14,
+        "ic": "🌶️"
+      },
+      {
+        "n": "Cebolla blanca",
+        "q": "2 piezas",
+        "p": 16,
+        "ic": "🧅"
+      },
+      {
+        "n": "Ajo",
+        "q": "1 cabeza",
+        "p": 10,
+        "ic": "🧄"
+      },
+      {
+        "n": "Cilantro",
+        "q": "1 manojo",
+        "p": 9,
+        "ic": "🌿"
+      },
+      {
+        "n": "Queso fresco",
+        "q": "400 g",
+        "p": 68,
+        "ic": "🧀"
+      },
+      {
+        "n": "Crema",
+        "q": "250 ml",
+        "p": 32,
+        "ic": "🥛"
+      }
+    ],
+    "stores": [
+      {
+        "id": "valle",
+        "n": "Súper Del Valle",
+        "eta": "45 min",
+        "f": 1
+      },
+      {
+        "id": "express",
+        "n": "Mercado Express",
+        "eta": "30 min",
+        "f": 1.08
+      },
+      {
+        "id": "ahorro",
+        "n": "Súper Ahorro",
+        "eta": "1 h 30 min",
+        "f": 0.92
+      }
+    ],
+    "ship": 29
+  },
+  "bunny": {
+    "id": "bunny",
+    "kind": "video",
+    "title": "Big Buck Bunny",
+    "sub": "Corto animado · 2008",
+    "tag": "Seguir viendo",
+    "src": "video/big-buck-bunny.mp4?v=2",
+    "poster": "video/bbb-poster.jpg",
+    "dur": 60,
+    "credit": "© Blender Foundation · bigbuckbunny.org · CC BY 3.0"
+  },
+  "avengers": {
+    "id": "avengers",
+    "kind": "video",
+    "title": "Avengers: Doomsday",
+    "sub": "Película · 2026",
+    "tag": "Estreno",
+    "src": "video/avengers.mp4?v=1",
+    "poster": "video/avengers-poster.jpg",
+    "dur": 195,
+    "credit": "Tráiler oficial · Marvel Studios",
+    "tmdbQuery": "Avengers: Doomsday",
+    "tmdbYear": 2026
+  },
+  "channels": [
+    {
+      "n": 2,
+      "name": "Cine 2",
+      "show": "Beetlejuice",
+      "tmdb": 4011,
+      "next": "Función de medianoche",
+      "art": [
+        "#C792C9",
+        "#3A2160"
+      ],
+      "id": "ch-2"
+    },
+    {
+      "n": 5,
+      "name": "Familia 5",
+      "show": "Mi pobre angelito",
+      "tmdb": 771,
+      "next": "Caricaturas clásicas",
+      "art": [
+        "#E5484D",
+        "#4A1420"
+      ],
+      "offer": {
+        "kind": "delivery",
+        "place": "Pizzería Rayo",
+        "eta": 35,
+        "menu": [
+          {
+            "id": "queso",
+            "n": "Pizza de queso",
+            "d": "Grande · como la de Kevin",
+            "p": 199,
+            "ic": "🍕"
+          },
+          {
+            "id": "pep",
+            "n": "Pizza de pepperoni",
+            "d": "Grande · 8 rebanadas",
+            "p": 229,
+            "ic": "🍕"
+          },
+          {
+            "id": "veg",
+            "n": "Pizza vegetariana",
+            "d": "Grande · pimiento, champiñón y aceituna",
+            "p": 219,
+            "ic": "🥗"
+          },
+          {
+            "id": "ref",
+            "n": "Refresco 2 L",
+            "d": "Bien frío",
+            "p": 45,
+            "ic": "🥤"
+          }
+        ],
+        "id": "offer-delivery-5"
+      },
+      "id": "ch-5"
+    },
+    {
+      "n": 7,
+      "name": "Clásicos 7",
+      "show": "Volver al futuro",
+      "tmdb": 105,
+      "next": "Concierto en vivo",
+      "art": [
+        "#7CC7A8",
+        "#174536"
+      ],
+      "offer": {
+        "kind": "facts",
+        "facts": [
+          "Eric Stoltz fue el primer Marty McFly: filmó varias semanas antes de que lo reemplazara Michael J. Fox.",
+          "En los primeros borradores del guion, la máquina del tiempo era un refrigerador, no un DeLorean.",
+          "Michael J. Fox grababa la serie Family Ties de día y la película de noche.",
+          "El DeLorean tiene que llegar a 88 millas por hora (unos 141 km/h) para viajar en el tiempo.",
+          "El condensador de flujo necesita 1.21 gigawatts para funcionar.",
+          "Fue la película más taquillera de 1985 en Estados Unidos."
+        ],
+        "id": "offer-facts-7"
+      },
+      "id": "ch-7"
+    },
+    {
+      "n": 9,
+      "name": "Estilo 9",
+      "show": "El diablo viste a la moda",
+      "tmdb": 350,
+      "next": "Desfile de temporada",
+      "art": [
+        "#F0A6C8",
+        "#5A2440"
+      ],
+      "offer": {
+        "kind": "shop",
+        "who": "Andy",
+        "products": [
+          {
+            "n": "Abrigo largo color camel",
+            "d": "Tallas CH a G",
+            "p": 1899,
+            "ic": "🧥",
+            "c": [
+              "#C8A27A",
+              "#7A5A3A"
+            ]
+          },
+          {
+            "n": "Botas altas negras",
+            "d": "Piel sintética · del 23 al 27",
+            "p": 1499,
+            "ic": "👢",
+            "c": [
+              "#3A3440",
+              "#141018"
+            ]
+          },
+          {
+            "n": "Bolso estructurado",
+            "d": "Color vino",
+            "p": 1299,
+            "ic": "👜",
+            "c": [
+              "#9A2A4A",
+              "#4A1020"
+            ]
+          }
+        ],
+        "id": "offer-shop-9"
+      },
+      "id": "ch-9"
+    }
+  ],
+  "apps": [
+    {
+      "id": "netflix",
+      "kind": "app",
+      "title": "Netflix",
+      "sub": "App",
+      "tag": "App",
+      "color": "#E50914"
+    },
+    {
+      "id": "ondemand",
+      "kind": "app",
+      "title": "On Demand",
+      "sub": "App",
+      "tag": "App",
+      "color": "#6B2BD9"
+    },
+    {
+      "id": "disney",
+      "kind": "app",
+      "title": "Disney+",
+      "sub": "App",
+      "tag": "App",
+      "color": "#113CCF"
+    },
+    {
+      "id": "youtube",
+      "kind": "app",
+      "title": "YouTube",
+      "sub": "App",
+      "tag": "App",
+      "color": "#FF0033"
+    },
+    {
+      "id": "prime",
+      "kind": "app",
+      "title": "Prime Video",
+      "sub": "App",
+      "tag": "App",
+      "color": "#1A98FF"
+    },
+    {
+      "id": "max",
+      "kind": "app",
+      "title": "HBO Max",
+      "sub": "App",
+      "tag": "App",
+      "color": "#002BE7"
+    },
+    {
+      "id": "appletv",
+      "kind": "app",
+      "title": "Apple TV+",
+      "sub": "App",
+      "tag": "App",
+      "color": "#1C1C1E"
+    },
+    {
+      "id": "paramount",
+      "kind": "app",
+      "title": "Paramount+",
+      "sub": "App",
+      "tag": "App",
+      "color": "#0064FF"
+    },
+    {
+      "id": "universal",
+      "kind": "app",
+      "title": "Universal+",
+      "sub": "App",
+      "tag": "App",
+      "color": "#2A2A2A"
+    }
+  ],
+  "live": {
+    "id": "tv",
+    "kind": "live",
+    "title": "TV en vivo",
+    "sub": "Canales 2 · 5 · 7 · 9",
+    "tag": "Canales"
+  },
+  "genreNames": {
+    "12": "Aventura",
+    "16": "Animación",
+    "18": "Drama",
+    "27": "Terror",
+    "28": "Acción",
+    "35": "Comedia",
+    "53": "Suspenso",
+    "80": "Crimen",
+    "99": "Documental",
+    "878": "Ciencia ficción",
+    "10749": "Romance",
+    "10751": "Familia"
+  },
+  "movies": [
+    {
+      "id": "m0",
+      "title": "La última función",
+      "year": 2016,
+      "genres": [
+        35,
+        27
+      ],
+      "min": 103,
+      "score": 6.3,
+      "app": "netflix",
+      "art": [
+        "hsl(0,48%,48%)",
+        "hsl(50,45%,14%)",
+        "hsla(180,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m1",
+      "title": "El silencio del lago",
+      "year": 2015,
+      "genres": [
+        28,
+        12
+      ],
+      "min": 113,
+      "score": 7.3,
+      "app": "prime",
+      "art": [
+        "hsl(309,48%,48%)",
+        "hsl(359,45%,14%)",
+        "hsla(129,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m2",
+      "title": "Noches en Coyoacán",
+      "year": 2013,
+      "genres": [
+        18,
+        28
+      ],
+      "min": 98,
+      "score": 7.9,
+      "app": "youtube",
+      "art": [
+        "hsl(170,48%,48%)",
+        "hsl(220,45%,14%)",
+        "hsla(350,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m3",
+      "title": "Lo que queda de octubre",
+      "year": 2014,
+      "genres": [
+        27,
+        16
+      ],
+      "min": 117,
+      "score": 8.2,
+      "app": "netflix",
+      "art": [
+        "hsl(50,48%,48%)",
+        "hsl(100,45%,14%)",
+        "hsla(230,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m4",
+      "title": "El club de los martes",
+      "year": 2009,
+      "genres": [
+        10749,
+        80
+      ],
+      "min": 98,
+      "score": 8,
+      "app": "prime",
+      "art": [
+        "hsl(137,48%,48%)",
+        "hsl(187,45%,14%)",
+        "hsla(317,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m5",
+      "title": "Sombras sobre Marte",
+      "year": 2017,
+      "genres": [
+        878,
+        10749
+      ],
+      "min": 111,
+      "score": 6.8,
+      "app": "youtube",
+      "art": [
+        "hsl(213,48%,48%)",
+        "hsl(263,45%,14%)",
+        "hsla(33,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m6",
+      "title": "Un verano en Valparaíso",
+      "year": 2022,
+      "genres": [
+        16,
+        10751
+      ],
+      "min": 88,
+      "score": 6.7,
+      "app": "netflix",
+      "art": [
+        "hsl(110,48%,48%)",
+        "hsl(160,45%,14%)",
+        "hsla(290,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m7",
+      "title": "La casa de los espejos",
+      "year": 2020,
+      "genres": [
+        53,
+        18
+      ],
+      "min": 88,
+      "score": 7.1,
+      "app": "prime",
+      "art": [
+        "hsl(207,48%,48%)",
+        "hsl(257,45%,14%)",
+        "hsla(27,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m8",
+      "title": "Regreso a la montaña",
+      "year": 2017,
+      "genres": [
+        12,
+        53
+      ],
+      "min": 92,
+      "score": 7.7,
+      "app": "youtube",
+      "art": [
+        "hsl(319,48%,48%)",
+        "hsl(9,45%,14%)",
+        "hsla(139,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m9",
+      "title": "Cartas para Elena",
+      "year": 2013,
+      "genres": [
+        10751,
+        35
+      ],
+      "min": 133,
+      "score": 6.2,
+      "app": "netflix",
+      "art": [
+        "hsl(345,48%,48%)",
+        "hsl(35,45%,14%)",
+        "hsla(165,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m10",
+      "title": "El secreto de Lucía",
+      "year": 2022,
+      "genres": [
+        99,
+        878
+      ],
+      "min": 135,
+      "score": 6.9,
+      "app": "prime",
+      "art": [
+        "hsl(258,48%,48%)",
+        "hsl(308,45%,14%)",
+        "hsla(78,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m11",
+      "title": "Fuego en la niebla",
+      "year": 2022,
+      "genres": [
+        80,
+        99
+      ],
+      "min": 135,
+      "score": 8,
+      "app": "youtube",
+      "art": [
+        "hsl(60,48%,48%)",
+        "hsl(110,45%,14%)",
+        "hsla(240,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m12",
+      "title": "Tres bodas y un perro",
+      "year": 2022,
+      "genres": [
+        35,
+        27
+      ],
+      "min": 109,
+      "score": 6.8,
+      "app": "prime",
+      "art": [
+        "hsl(359,48%,48%)",
+        "hsl(49,45%,14%)",
+        "hsla(179,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m13",
+      "title": "Código Tormenta",
+      "year": 2008,
+      "genres": [
+        28,
+        12
+      ],
+      "min": 135,
+      "score": 8.2,
+      "app": "youtube",
+      "art": [
+        "hsl(221,48%,48%)",
+        "hsl(271,45%,14%)",
+        "hsla(41,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m14",
+      "title": "La herencia del faro",
+      "year": 2023,
+      "genres": [
+        18,
+        28
+      ],
+      "min": 88,
+      "score": 7.8,
+      "app": "netflix",
+      "art": [
+        "hsl(126,48%,48%)",
+        "hsl(176,45%,14%)",
+        "hsla(306,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m15",
+      "title": "Pasillo 9",
+      "year": 2017,
+      "genres": [
+        27,
+        16
+      ],
+      "min": 121,
+      "score": 7.4,
+      "app": "prime",
+      "art": [
+        "hsl(342,48%,48%)",
+        "hsl(32,45%,14%)",
+        "hsla(162,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m16",
+      "title": "Amor a destiempo",
+      "year": 2015,
+      "genres": [
+        10749,
+        80
+      ],
+      "min": 134,
+      "score": 8.6,
+      "app": "youtube",
+      "art": [
+        "hsl(307,48%,48%)",
+        "hsl(357,45%,14%)",
+        "hsla(127,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m17",
+      "title": "Órbita cero",
+      "year": 2022,
+      "genres": [
+        878,
+        10749
+      ],
+      "min": 113,
+      "score": 6.7,
+      "app": "netflix",
+      "art": [
+        "hsl(153,48%,48%)",
+        "hsl(203,45%,14%)",
+        "hsla(333,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m18",
+      "title": "Pequeño dragón azul",
+      "year": 2008,
+      "genres": [
+        16,
+        10751
+      ],
+      "min": 129,
+      "score": 6.5,
+      "app": "prime",
+      "art": [
+        "hsl(17,48%,48%)",
+        "hsl(67,45%,14%)",
+        "hsla(197,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m19",
+      "title": "Doble filo",
+      "year": 2017,
+      "genres": [
+        53,
+        18
+      ],
+      "min": 106,
+      "score": 7.3,
+      "app": "youtube",
+      "art": [
+        "hsl(126,48%,48%)",
+        "hsl(176,45%,14%)",
+        "hsla(306,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m20",
+      "title": "Expedición Amazonas",
+      "year": 2014,
+      "genres": [
+        12,
+        53
+      ],
+      "min": 96,
+      "score": 7.6,
+      "app": "netflix",
+      "art": [
+        "hsl(38,48%,48%)",
+        "hsl(88,45%,14%)",
+        "hsla(218,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m21",
+      "title": "Mi familia en apuros",
+      "year": 2024,
+      "genres": [
+        10751,
+        35
+      ],
+      "min": 92,
+      "score": 8.6,
+      "app": "prime",
+      "art": [
+        "hsl(198,48%,48%)",
+        "hsl(248,45%,14%)",
+        "hsla(18,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m22",
+      "title": "Planeta océano",
+      "year": 2021,
+      "genres": [
+        99,
+        878
+      ],
+      "min": 116,
+      "score": 7.1,
+      "app": "youtube",
+      "art": [
+        "hsl(357,48%,48%)",
+        "hsl(47,45%,14%)",
+        "hsla(177,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m23",
+      "title": "El robo del siglo",
+      "year": 2019,
+      "genres": [
+        80,
+        99
+      ],
+      "min": 113,
+      "score": 6.9,
+      "app": "netflix",
+      "art": [
+        "hsl(310,48%,48%)",
+        "hsl(0,45%,14%)",
+        "hsla(130,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m24",
+      "title": "Vecinos de terror",
+      "year": 2012,
+      "genres": [
+        35,
+        27
+      ],
+      "min": 136,
+      "score": 7.6,
+      "app": "youtube",
+      "art": [
+        "hsl(191,48%,48%)",
+        "hsl(241,45%,14%)",
+        "hsla(11,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m25",
+      "title": "La carrera final",
+      "year": 2010,
+      "genres": [
+        28,
+        12
+      ],
+      "min": 95,
+      "score": 8.5,
+      "app": "netflix",
+      "art": [
+        "hsl(327,48%,48%)",
+        "hsl(17,45%,14%)",
+        "hsla(147,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m26",
+      "title": "Mientras dormías",
+      "year": 2013,
+      "genres": [
+        18,
+        28
+      ],
+      "min": 129,
+      "score": 7.1,
+      "app": "prime",
+      "art": [
+        "hsl(248,48%,48%)",
+        "hsl(298,45%,14%)",
+        "hsla(68,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m27",
+      "title": "Café para dos",
+      "year": 2016,
+      "genres": [
+        27,
+        16
+      ],
+      "min": 113,
+      "score": 6.8,
+      "app": "youtube",
+      "art": [
+        "hsl(316,48%,48%)",
+        "hsl(6,45%,14%)",
+        "hsla(136,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m28",
+      "title": "Línea de fuego",
+      "year": 2022,
+      "genres": [
+        10749,
+        80
+      ],
+      "min": 131,
+      "score": 6.8,
+      "app": "netflix",
+      "art": [
+        "hsl(36,48%,48%)",
+        "hsl(86,45%,14%)",
+        "hsla(216,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m29",
+      "title": "El jardín de Nora",
+      "year": 2014,
+      "genres": [
+        878,
+        10749
+      ],
+      "min": 131,
+      "score": 7.2,
+      "app": "prime",
+      "art": [
+        "hsl(272,48%,48%)",
+        "hsl(322,45%,14%)",
+        "hsla(92,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m30",
+      "title": "Ciudad sin luz",
+      "year": 2008,
+      "genres": [
+        16,
+        10751
+      ],
+      "min": 89,
+      "score": 7.5,
+      "app": "youtube",
+      "art": [
+        "hsl(0,48%,48%)",
+        "hsl(50,45%,14%)",
+        "hsla(180,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m31",
+      "title": "La isla de los gatos",
+      "year": 2022,
+      "genres": [
+        53,
+        18
+      ],
+      "min": 103,
+      "score": 7.7,
+      "app": "netflix",
+      "art": [
+        "hsl(106,48%,48%)",
+        "hsl(156,45%,14%)",
+        "hsla(286,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m32",
+      "title": "Profundo",
+      "year": 2016,
+      "genres": [
+        12,
+        53
+      ],
+      "min": 125,
+      "score": 6.6,
+      "app": "prime",
+      "art": [
+        "hsl(356,48%,48%)",
+        "hsl(46,45%,14%)",
+        "hsla(176,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m33",
+      "title": "Cuarenta y ocho horas",
+      "year": 2016,
+      "genres": [
+        10751,
+        35
+      ],
+      "min": 100,
+      "score": 6.8,
+      "app": "youtube",
+      "art": [
+        "hsl(235,48%,48%)",
+        "hsl(285,45%,14%)",
+        "hsla(55,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m34",
+      "title": "Tierra de gigantes",
+      "year": 2019,
+      "genres": [
+        99,
+        878
+      ],
+      "min": 110,
+      "score": 6.9,
+      "app": "netflix",
+      "art": [
+        "hsl(178,48%,48%)",
+        "hsl(228,45%,14%)",
+        "hsla(358,70%,75%,.45)"
+      ]
+    },
+    {
+      "id": "m35",
+      "title": "El último tren",
+      "year": 2017,
+      "genres": [
+        80,
+        99
+      ],
+      "min": 93,
+      "score": 7.7,
+      "app": "prime",
+      "art": [
+        "hsl(176,48%,48%)",
+        "hsl(226,45%,14%)",
+        "hsla(356,70%,75%,.45)"
+      ]
+    }
+  ],
+  "movieInfo": {
+    "series": {
+      "title": "Los Pecadores",
+      "search": [
+        "Sinners",
+        2025
+      ],
+      "fallback": {
+        "overview": "Mississippi, 1932. Los gemelos Smoke y Stack regresan a su pueblo para abrir un juke joint y empezar de nuevo, pero algo más oscuro los espera esa noche.",
+        "year": "2025",
+        "genres": "Terror, Drama, Música",
+        "runtime": 137,
+        "director": "Ryan Coogler",
+        "cast": [
+          [
+            "Michael B. Jordan",
+            "Smoke y Stack"
+          ],
+          [
+            "Hailee Steinfeld",
+            "Mary"
+          ],
+          [
+            "Miles Caton",
+            "Sammie"
+          ],
+          [
+            "Jack O'Connell",
+            "Remmick"
+          ],
+          [
+            "Wunmi Mosaku",
+            "Annie"
+          ],
+          [
+            "Delroy Lindo",
+            "Delta Slim"
+          ]
+        ]
+      },
+      "extra": [
+        [
+          "Música original",
+          "Ludwig Göransson"
+        ],
+        [
+          "Formato",
+          "Filmada en IMAX 65 mm y Ultra Panavision 70"
+        ]
+      ],
+      "facts": [
+        "Michael B. Jordan interpreta a los dos gemelos, Smoke y Stack.",
+        "Es el debut en el cine de Miles Caton, quien da vida a Sammie y canta «I Lied to You».",
+        "La música es de Ludwig Göransson, ganador del Oscar por Black Panther y Oppenheimer.",
+        "Se filmó en IMAX de 65 mm y Ultra Panavision 70, formatos de cine poco comunes.",
+        "Ryan Coogler, director de Creed y Black Panther, la escribió y la dirigió."
+      ],
+      "recs": [
+        [
+          "Nosferatu",
+          "2024"
+        ],
+        [
+          "Huye",
+          "2017"
+        ],
+        [
+          "Pantera Negra",
+          "2018"
+        ]
+      ],
+      "id": "info-series"
+    },
+    "bunny": {
+      "title": "Big Buck Bunny",
+      "id": "info-bunny",
+      "fallback": {
+        "overview": "Un conejo gigante y bonachón disfruta del bosque hasta que tres roedores empiezan a molestarlo. Es hora de darles una lección.",
+        "year": "2008",
+        "genres": "Animación, Comedia, Familia",
+        "runtime": 10,
+        "director": "Sacha Goedegebure",
+        "cast": []
+      },
+      "facts": [
+        "Lo hizo en 2008 el Blender Institute, en Ámsterdam, como proyecto de la Blender Foundation.",
+        "Se creó completo con software libre: el programa de animación es Blender.",
+        "Su nombre clave durante la producción fue «Proyecto Peach».",
+        "Tiene licencia Creative Commons: cualquiera puede usarlo y compartirlo, como en esta demo.",
+        "Los tres roedores que molestan al conejo se llaman Frank, Rinky y Gimera."
+      ],
+      "songs": [
+        {
+          "t": "Big Buck Bunny (música original)",
+          "a": "Jan Morgenstern"
+        }
+      ],
+      "recs": [
+        [
+          "Sintel",
+          "2010"
+        ],
+        [
+          "Elephants Dream",
+          "2006"
+        ],
+        [
+          "Spring",
+          "2019"
+        ]
+      ],
+      "tmdbId": 10378
+    },
+    "avengers": {
+      "title": "Avengers: Doomsday",
+      "search": [
+        "Avengers: Doomsday",
+        2026
+      ],
+      "fallback": {
+        "overview": "Los Vengadores y otros héroes del universo Marvel tendrán que unirse contra su enemigo más poderoso: Victor von Doom.",
+        "year": "2026",
+        "genres": "Acción, Aventura, Ciencia ficción",
+        "runtime": 0,
+        "director": "Anthony Russo, Joe Russo",
+        "cast": [
+          [
+            "Robert Downey Jr.",
+            "Victor von Doom"
+          ],
+          [
+            "Chris Hemsworth",
+            "Thor"
+          ],
+          [
+            "Anthony Mackie",
+            "Sam Wilson / Capitán América"
+          ],
+          [
+            "Florence Pugh",
+            "Yelena Belova"
+          ],
+          [
+            "Pedro Pascal",
+            "Reed Richards"
+          ],
+          [
+            "Vanessa Kirby",
+            "Sue Storm"
+          ]
+        ]
+      },
+      "facts": [
+        "Robert Downey Jr., que fue Iron Man, regresa al universo Marvel, ahora como el villano Doctor Doom.",
+        "La dirigen Anthony y Joe Russo, los mismos de Avengers: Infinity War y Avengers: Endgame.",
+        "Es la quinta película de los Avengers.",
+        "Según el tráiler, llega a los cines el 16 de diciembre."
+      ],
+      "songs": [
+        {
+          "t": "The Avengers (tema principal)",
+          "a": "Alan Silvestri"
+        },
+        {
+          "t": "Portals",
+          "a": "Alan Silvestri"
+        }
+      ],
+      "recs": [
+        [
+          "Avengers: Endgame",
+          "2019"
+        ],
+        [
+          "Avengers: Infinity War",
+          "2018"
+        ],
+        [
+          "Los 4 Fantásticos: Primeros pasos",
+          "2025"
+        ]
+      ],
+      "id": "info-avengers"
+    }
+  }
+}

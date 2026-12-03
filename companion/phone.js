@@ -556,7 +556,7 @@
   var SINP = { b: '', p: '', loading: false };
   function loadSin() {
     if (SINP.b || SINP.loading) return; SINP.loading = true;
-    QV.http.get('https://api.themoviedb.org/3/search/movie?api_key=' + KEY + '&language=es-MX&query=' + encodeURIComponent(C.SERIES.tmdbQuery) + '&year=' + C.SERIES.tmdbYear, function (err, d) {
+    QV.http.get(CP.tmdb('/search/movie', 'language=es-MX&query=' + encodeURIComponent(C.SERIES.tmdbQuery) + '&year=' + C.SERIES.tmdbYear), function (err, d) {
       var m = !err && d && d.results && d.results[0]; SINP.loading = false;
       if (m) { SINP.b = m.backdrop_path || ''; SINP.p = m.poster_path || ''; if (S.room) render(); }
     });
@@ -575,40 +575,16 @@
      1) al elegirla: la misma ficha del juego ¿Qué vemos? (título, sinopsis, duración, director, calificación, plataformas, reparto)
      2) al pausarla: información extra (datos de la película y, en Los Pecadores, lo que hay en la escena)
      3) al terminar: el soundtrack y películas recomendadas. Los datos salen de TMDB; si no hay internet, se usa lo local. */
-  var MV = {
-    series: { title: 'Los Pecadores', search: [C.SERIES.tmdbQuery, C.SERIES.tmdbYear],
-      fallback: { overview: 'Mississippi, 1932. Los gemelos Smoke y Stack regresan a su pueblo para abrir un juke joint y empezar de nuevo, pero algo más oscuro los espera esa noche.', year: '2025', genres: 'Terror, Drama, Música', runtime: 137, director: 'Ryan Coogler',
-        cast: [['Michael B. Jordan', 'Smoke y Stack'], ['Hailee Steinfeld', 'Mary'], ['Miles Caton', 'Sammie'], ["Jack O'Connell", 'Remmick'], ['Wunmi Mosaku', 'Annie'], ['Delroy Lindo', 'Delta Slim']] },
-      extra: [['Música original', 'Ludwig Göransson'], ['Formato', 'Filmada en IMAX 65 mm y Ultra Panavision 70']],
-      /* v7.77 · datos curiosos: se ven en todo momento (al empezar, durante la canción, en pausa y al terminar) */
-      facts: ['Michael B. Jordan interpreta a los dos gemelos, Smoke y Stack.',
-        'Es el debut en el cine de Miles Caton, quien da vida a Sammie y canta «I Lied to You».',
-        'La música es de Ludwig Göransson, ganador del Oscar por Black Panther y Oppenheimer.',
-        'Se filmó en IMAX de 65 mm y Ultra Panavision 70, formatos de cine poco comunes.',
-        'Ryan Coogler, director de Creed y Black Panther, la escribió y la dirigió.'],
-      recs: [['Nosferatu', '2024'], ['Huye', '2017'], ['Pantera Negra', '2018']] },
-    bunny: { title: 'Big Buck Bunny', id: 10378,
-      fallback: { overview: 'Un conejo gigante y bonachón disfruta del bosque hasta que tres roedores empiezan a molestarlo. Es hora de darles una lección.', year: '2008', genres: 'Animación, Comedia, Familia', runtime: 10, director: 'Sacha Goedegebure', cast: [] },
-      facts: ['Lo hizo en 2008 el Blender Institute, en Ámsterdam, como proyecto de la Blender Foundation.', 'Se creó completo con software libre: el programa de animación es Blender.', 'Su nombre clave durante la producción fue «Proyecto Peach».',
-        'Tiene licencia Creative Commons: cualquiera puede usarlo y compartirlo, como en esta demo.', 'Los tres roedores que molestan al conejo se llaman Frank, Rinky y Gimera.'],
-      songs: [{ t: 'Big Buck Bunny (música original)', a: 'Jan Morgenstern' }],
-      recs: [['Sintel', '2010'], ['Elephants Dream', '2006'], ['Spring', '2019']] },
-    avengers: { title: 'Avengers: Doomsday', search: [C.AVENGERS.tmdbQuery, C.AVENGERS.tmdbYear],
-      fallback: { overview: 'Los Vengadores y otros héroes del universo Marvel tendrán que unirse contra su enemigo más poderoso: Victor von Doom.', year: '2026', genres: 'Acción, Aventura, Ciencia ficción', runtime: 0, director: 'Anthony Russo, Joe Russo',
-        cast: [['Robert Downey Jr.', 'Victor von Doom'], ['Chris Hemsworth', 'Thor'], ['Anthony Mackie', 'Sam Wilson / Capitán América'], ['Florence Pugh', 'Yelena Belova'], ['Pedro Pascal', 'Reed Richards'], ['Vanessa Kirby', 'Sue Storm']] },
-      facts: ['Robert Downey Jr., que fue Iron Man, regresa al universo Marvel, ahora como el villano Doctor Doom.', 'La dirigen Anthony y Joe Russo, los mismos de Avengers: Infinity War y Avengers: Endgame.',
-        'Es la quinta película de los Avengers.', 'Según el tráiler, llega a los cines el 16 de diciembre.'],
-      songs: [{ t: 'The Avengers (tema principal)', a: 'Alan Silvestri' }, { t: 'Portals', a: 'Alan Silvestri' }],
-      recs: [['Avengers: Endgame', '2019'], ['Avengers: Infinity War', '2018'], ['Los 4 Fantásticos: Primeros pasos', '2025']] }
-  };
+  /* v7.89 · la ficha de cada película (sinopsis de respaldo, datos curiosos, soundtrack y recomendadas) vive en content.json → movieInfo */
+  var MV = C.MOVIE_INFO;
   var MVD = {};   /* detalles de TMDB por película */
   function mvLoad(k, cb) {
     if (MVD[k]) return cb(MVD[k]);
-    var m = MV[k], url = function (id) { return 'https://api.themoviedb.org/3/movie/' + id + '?api_key=' + KEY + '&language=es-MX&append_to_response=credits,watch/providers,recommendations'; };
+    var m = MV[k], url = function (id) { return CP.tmdb('/movie/' + id, 'language=es-MX&append_to_response=credits,watch/providers,recommendations'); };
     var got = function (err, d) { if (!err && d && d.id) MVD[k] = d; cb(MVD[k] || null); };
-    if (m.id) return QV.http.get(url(m.id), got);
-    QV.http.get('https://api.themoviedb.org/3/search/movie?api_key=' + KEY + '&language=es-MX&query=' + encodeURIComponent(m.search[0]) + '&year=' + m.search[1], function (err, d) {
-      var r = !err && d && d.results && d.results[0]; if (!r) return cb(null); m.id = r.id; QV.http.get(url(r.id), got);
+    if (m.tmdbId) return QV.http.get(url(m.tmdbId), got);
+    QV.http.get(CP.tmdb('/search/movie', 'language=es-MX&query=' + encodeURIComponent(m.search[0]) + '&year=' + m.search[1]), function (err, d) {
+      var r = !err && d && d.results && d.results[0]; if (!r) return cb(null); m.tmdbId = r.id; QV.http.get(url(r.id), got);
     });
   }
   var TP = 'https://image.tmdb.org/t/p/';
@@ -763,10 +739,10 @@
   }
 
   /* ---------- sugerencia al pausar un canal ---------- */
-  var KEY = 'a7795e812c110c40515e414ceb379fac';
+  /* v7.89 · la llave de TMDB vive solo en tmdb.js (CP.tmdb) */
   function money(n) { return '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function tmdbPoster(id, cb) {
-    QV.http.get('https://api.themoviedb.org/3/movie/' + id + '?api_key=' + KEY + '&language=es-MX', function (err, d) { if (!err && d) cb(d); });
+    QV.http.get(CP.tmdb('/movie/' + id, 'language=es-MX'), function (err, d) { if (!err && d) cb(d); });
   }
   /* Al pausar en la TV llega una sugerencia distinta según lo que se está viendo */
   function showOffer(o) {

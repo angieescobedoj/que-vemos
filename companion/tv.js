@@ -3,6 +3,7 @@
    Los celulares escriben comandos en rooms/{code}/players/{pid}; la TV los lee por polling y publica su estado en rooms/{code}. */
 (function (CP, TP) {
   'use strict';
+  var PROTO = 1;   /* versión del protocolo TV ↔ celulares (ver companion/PROTOCOL.md) */
 
   var C = CP.content, store = CP.store;
   var COLORS = ['#7A4CC4', '#E58AC3', '#2F6FE0', '#2F9E62', '#E0A93A'];
@@ -80,18 +81,71 @@
       } else if (S.content === 'movie' && S.movie) {
         n = { title: S.movie.title, subtitle: S.movie.label || ('En ' + appTitle(S.movie.app)), channel: null, image: (S.movie.bg || '').replace('/w1280/', '/w780/'), pos: p, dur: S.movie.min * 60 };
       }
-      if (n) n.playing = !!S.playing;
+      /* proto 1 · siempre hay now mientras screen === 'player' (aunque falte el dato, va lo mínimo) */
+      if (!n) n = { title: '', subtitle: '', channel: null, image: '', pos: p, dur: 0 };
+      n.playing = !!S.playing;
     } else if (S.screen === 'game' || S.screen === 'ship') {
       n = { title: S.screen === 'ship' ? 'Nave espacial' : 'Atrapa estrellas', subtitle: 'Juego · Sala TV', channel: null, image: absUrl(S.screen === 'ship' ? 'img/nave.jpg' : 'img/atrapa.jpg'), pos: 0, dur: 0, playing: true };
     } else if (S.screen === 'app' && S.app) {
       n = { title: appTitle(S.app), subtitle: 'App', channel: null, image: '', pos: 0, dur: 0, playing: true };
     }
+    if (n) { n.kind = nowKind(); n.id = contentId(); n.posAt = now(); n.live = n.kind === 'live' || n.kind === 'match'; if (n.channel === undefined) n.channel = null; }
     return n;
+  }
+  /* ---- proto 1 · tipo e id del contenido, y "momentos" para clientes nativos (ver PROTOCOL.md) ---- */
+  function nowKind() {
+    if (S.screen === 'game' || S.screen === 'ship') return 'game';
+    if (S.screen === 'app') return 'app';
+    return S.content === 'live' ? 'live' : S.content === 'match' ? 'match' : S.content === 'series' ? 'series' :
+      S.content === 'video' ? 'video' : S.content === 'recipe' ? 'recipe' : S.content === 'movie' ? 'movie' : (S.content || '');
+  }
+  function contentId() {
+    if (S.screen === 'game' || S.screen === 'ship') return S.screen;
+    if (S.screen === 'app') return S.app || '';
+    if (S.content === 'live') return 'ch-' + S.channel;
+    if (S.content === 'video') return S.vid || 'bunny';
+    if (S.content === 'movie') return S.movie && S.movie.ref ? S.movie.ref : 'movie';
+    return S.content || '';
+  }
+  function moment(phase, ref) { S.moment = { seq: now(), phase: phase, kind: nowKind(), id: contentId(), ref: ref || '' }; }
+  var MT = { key: '', playing: null };
+  function startRef() {
+    var k = nowKind(), id = contentId();
+    if (k === 'series' || k === 'video') return 'info-' + id;
+    if (k === 'live' || k === 'match' || k === 'recipe' || k === 'game') return id;
+    if (k === 'movie') return S.movie && S.movie.ref ? S.movie.ref : '';
+    return '';
+  }
+  function pauseRef() {
+    var k = nowKind();
+    if (k === 'series') return 'scene-' + (C.sceneAt(curPos()) + 1);
+    if (k === 'video') return 'info-' + contentId();
+    if (k === 'match') return 'offer-anytime-match';
+    if (k === 'live') { var ch = C.channel(S.channel); return ch && ch.offer ? ch.offer.id : 'ch-' + S.channel; }
+    return startRef();
+  }
+  function nearEnd() {
+    var k = nowKind();
+    if (k === 'series') return curPos() >= C.SERIES.duration - 3;
+    if (k === 'recipe') return curPos() >= C.RECIPE.dur - 3;
+    if (k === 'video') { var v = $('vid'); return (v.currentTime || 0) >= vItem().dur - 3; }
+    return false;
+  }
+  /* se llama antes de publicar: detecta el inicio de un contenido y las pausas (no cerca del final) */
+  function trackMoments() {
+    var inP = S.screen === 'player' && !!S.content && !S.off, inG = (S.screen === 'game' || S.screen === 'ship') && !S.off;
+    var key = inP || inG ? nowKind() + ':' + contentId() : '';
+    if (!key) { MT.key = ''; MT.playing = null; return; }
+    if (key !== MT.key) { MT.key = key; MT.playing = S.playing; S.songMoment = false; moment('start', startRef()); return; }
+    var justEnded = S.moment && S.moment.phase === 'end' && now() - S.moment.seq < 3000;
+    if (inP && MT.playing === true && S.playing === false && !nearEnd() && !justEnded) moment('pause', pauseRef());
+    MT.playing = S.playing;
   }
   function snapshot() {
     var g = S.game, scores = {};
     for (var k in g.scores) if (g.scores.hasOwnProperty(k)) scores[k] = g.scores[k];
     return {
+      proto: PROTO, moment: S.moment || null, ack: S.ack || null,
       kind: 'companion', screen: S.screen, content: S.content, playing: S.playing, pos: Math.round(curPos()), posAt: now(),
       saved: Math.round(S.saved), sceneIdx: S.sceneIdx, songSeq: S.songSeq, query: S.query, dialog: S.dialog || '',
       matchStart: S.matchStart, mev: S.mev || null, game: { state: g.state, endsAt: g.endsAt, scores: scores, colors: gameColors() },
@@ -103,13 +157,15 @@
   }
   function pushState() {
     if (!S.code) return;
+    trackMoments();
     if (pushing) { pushAgain = true; return; }
     if (pushTimer) return;
     pushTimer = setTimeout(function () {
       pushTimer = null;
       var snap = snapshot(), cmp = JSON.stringify([snap.screen, snap.content, snap.playing, Math.round(snap.pos / 5), snap.saved, snap.sceneIdx, snap.songSeq, snap.query, snap.dialog, snap.game,
         snap.vol, snap.muted, snap.movie && snap.movie.t, snap.off, snap.app, snap.channel, snap.menu, snap.offer && snap.offer.seq, snap.fin && snap.fin.seq, snap.ship, snap.recipeSeq, snap.recipeStep, snap.mev && snap.mev.seq,
-        snap.now && [snap.now.title, snap.now.subtitle, snap.now.image], snap.vid]);
+        snap.now && [snap.now.title, snap.now.subtitle, snap.now.image], snap.vid,
+        snap.moment && snap.moment.seq, snap.ack && snap.ack.seq]);
       if (cmp === lastPushed) return;
       pushing = true;
       store.updateRoom(S.code, snap, function (err) {
@@ -161,7 +217,7 @@
     if (SW.loading || SW.posters.length) return; SW.loading = true;
     for (var i = 0; i < SW.films.length; i++) (function (i) {
       var f = SW.films[i];
-      QV.http.get('https://api.themoviedb.org/3/search/movie?api_key=' + KEY + '&language=es-MX&query=' + encodeURIComponent(f.q) + '&year=' + f.y, function (err, d) {
+      QV.http.get(CP.tmdb('/search/movie', 'language=es-MX&query=' + encodeURIComponent(f.q) + '&year=' + f.y), function (err, d) {
         var m = !err && d && d.results && d.results[0];
         if (m && m.poster_path) { SW.posters[i] = m.poster_path; if (cb) cb(); }
       });
@@ -506,7 +562,7 @@
   var AVG = { backdrop: '', loading: false };
   function loadAvengers(cb) {
     if (AVG.backdrop || AVG.loading) return; AVG.loading = true;
-    QV.http.get('https://api.themoviedb.org/3/search/movie?api_key=' + KEY + '&language=es-MX&query=' + encodeURIComponent(C.AVENGERS.tmdbQuery) + '&year=' + C.AVENGERS.tmdbYear, function (err, d) {
+    QV.http.get(CP.tmdb('/search/movie', 'language=es-MX&query=' + encodeURIComponent(C.AVENGERS.tmdbQuery) + '&year=' + C.AVENGERS.tmdbYear), function (err, d) {
       var m = !err && d && d.results && d.results[0];
       if (m && m.backdrop_path) { AVG.backdrop = m.backdrop_path; if (cb) cb(); }
     });
@@ -621,7 +677,7 @@
     if (S.content !== 'recipe' || S.screen !== 'player' || S.off) { if (S.rsSaid >= 0) { hush(); S.rsSaid = -1; } return; }
     var p = curPos();
     if (!S.recipeSeq && p >= C.RECIPE.sendAt) {
-      S.recipeSeq = now(); pushState();
+      S.recipeSeq = now(); moment('during', 'recipe'); pushState();
       toast(connected().length ? '📱 Ingredientes, porciones y tiempo en tu celular' : '📱 Escanea el QR para recibir la receta en tu celular', 4500);
     }
     var st = C.recipeStep(p); if (st !== S.recipeStepIdx) { S.recipeStepIdx = st; pushState(); }
@@ -630,11 +686,11 @@
   }
 
   /* ================= Pausa en un canal → sugerencia en el celular (On Demand renta / Anytime) ================= */
-  var KEY = 'a7795e812c110c40515e414ceb379fac', TMDB = {};
+  var TMDB = {};   /* la llave de TMDB vive solo en tmdb.js (CP.tmdb) */
   function tmdbMovie(id, cb) {
     if (TMDB[id]) { if (TMDB[id].title) cb(TMDB[id]); else TMDB[id].wait.push(cb); return; }
     TMDB[id] = { wait: [cb] };
-    QV.http.get('https://api.themoviedb.org/3/movie/' + id + '?api_key=' + KEY + '&language=es-MX', function (err, d) {
+    QV.http.get(CP.tmdb('/movie/' + id, 'language=es-MX'), function (err, d) {
       var w = TMDB[id].wait;
       if (err || !d) { delete TMDB[id]; return; }
       TMDB[id] = { title: d.title, overview: d.overview, poster: d.poster_path, backdrop: d.backdrop_path, year: (d.release_date || '').substring(0, 4), runtime: d.runtime, vote: d.vote_average };
@@ -645,10 +701,10 @@
   var SIN = { backdrops: [], loading: false };
   function loadSinners(cb) {
     if (SIN.backdrops.length || SIN.loading) return; SIN.loading = true;
-    QV.http.get('https://api.themoviedb.org/3/search/movie?api_key=' + KEY + '&language=es-MX&query=' + encodeURIComponent(C.SERIES.tmdbQuery) + '&year=' + C.SERIES.tmdbYear, function (err, d) {
+    QV.http.get(CP.tmdb('/search/movie', 'language=es-MX&query=' + encodeURIComponent(C.SERIES.tmdbQuery) + '&year=' + C.SERIES.tmdbYear), function (err, d) {
       var m = !err && d && d.results && d.results[0];
       if (!m) { SIN.loading = false; return; }
-      QV.http.get('https://api.themoviedb.org/3/movie/' + m.id + '/images?api_key=' + KEY + '&include_image_language=null', function (e2, im) {
+      QV.http.get(CP.tmdb('/movie/' + m.id + '/images', 'include_image_language=null'), function (e2, im) {
         var list = (!e2 && im && im.backdrops) || [], out = [];
         for (var i = 0; i < list.length && out.length < 3; i++) if (list[i].file_path) out.push(list[i].file_path);
         if (!out.length && m.backdrop_path) out.push(m.backdrop_path);
@@ -666,7 +722,7 @@
   }
   function sendOffer() {
     var ch = S.content === 'match' ? C.offerSource('match') : C.channel(S.channel); if (!ch || !ch.offer) return;
-    S.offer = { seq: now(), ch: ch.n }; pushState();
+    S.offer = { seq: now(), ch: ch.n }; moment('pause', ch.offer.id); MT.playing = false; pushState();
     if (connected().length) setTimeout(function () { toast('📱 Te enviamos una sugerencia a tu celular', 3500); }, 700);
   }
   var R = { ch: null, info: null };
@@ -699,6 +755,7 @@
     var m = R.info || {};
     S.movie = { title: m.title || ch.offer.title, min: m.runtime || 100, art: ch.art, genres: [], label: 'On Demand · rentada', sub: (m.year ? m.year + ' · ' : '') + 'la tienes 48 horas',
       bg: m.backdrop ? QV.catalog.img(m.backdrop, 'w1280') : '' };
+    S.movie.ref = ch.offer && ch.offer.id ? ch.offer.id : '';
     S.content = 'movie'; setPos(0, true);
     show('player'); paintPlayer();
     toast('✓ Rentada · ' + S.movie.title, 3000);
@@ -709,6 +766,7 @@
     var bg = '';
     if (ch.tmdb && TMDB[ch.tmdb] && TMDB[ch.tmdb].backdrop) bg = QV.catalog.img(TMDB[ch.tmdb].backdrop, 'w1280');
     S.movie = { title: ch.offer.title, min: ch.offer.min, art: ch.art, genres: [], label: 'Anytime · desde el inicio', sub: ch.n === 'match' ? 'Se transmitió en vivo' : 'Se transmitió en ' + ch.name, bg: bg };
+    S.movie.ref = ch.offer && ch.offer.id ? ch.offer.id : '';
     S.content = 'movie'; setPos(0, true);
     if (S.screen !== 'player') show('player'); else pushState();
     paintPlayer();
@@ -846,11 +904,11 @@
     if (S.content !== 'match' || !S.matchStart) return;
     var ck = mClock(); S.mFired = S.mFired || {};
     if (ck.goal && !S.mFired.goal) {
-      S.mFired.goal = true; S.mev = { k: 'goal', seq: now() }; S.mShow = { k: 'goal', until: now() + 8000 }; pushState();
+      S.mFired.goal = true; S.mev = { k: 'goal', seq: now() }; moment('key', C.MATCH.goal.id); S.mShow = { k: 'goal', until: now() + 8000 }; pushState();
       if (connected().length) toast('📱 Repetición desde otro ángulo en tu celular', 4000);
     }
     if (ck.phase === 'MT' && !S.mFired.ht) {
-      S.mFired.ht = true; S.mev = { k: 'ht', seq: now() }; pushState();
+      S.mFired.ht = true; S.mev = { k: 'ht', seq: now() }; moment('key', C.MATCH.halftime.id); pushState();
       if (connected().length) toast('📱 Resumen del primer tiempo en tu celular', 4000);
     }
     if (ck.phase === '2T' && !S.mFired.st) { S.mFired.st = true; toast('Arranca el segundo tiempo', 2500); }
@@ -1006,7 +1064,7 @@
   }
   /* Los Pecadores: se lleva la escena actual (sin aviso de canción en pantalla). */
   /* v7.31 · al terminar una película el celular recibe el soundtrack y las recomendadas */
-  function finished(id) { S.fin = { seq: now(), id: id }; pushState(); }
+  function finished(id) { S.fin = { seq: now(), id: id }; moment('end', id === 'recipe' ? 'recipe' : 'info-' + id); MT.playing = false; pushState(); }
   function tickSeries() {
     if (S.screen !== 'player' || S.content !== 'series') return;
     if (S.playing && curPos() >= C.SERIES.duration) {
@@ -1017,6 +1075,8 @@
     }
     var idx = C.sceneAt(curPos());
     if (idx !== S.sceneIdx) { S.sceneIdx = idx; pushState(); }
+    var LS = C.SERIES.liveSong;   /* proto 1 · empieza a sonar la canción: momento 'during' (la TV no muestra nada) */
+    if (LS && !S.songMoment && S.playing && curPos() >= LS.from && curPos() < LS.to) { S.songMoment = true; moment('during', LS.id); pushState(); }
   }
   /* --- ¿Qué vemos? (juego de match de películas, tv.html del mismo repo) ---
      La TV abre el juego; el juego muestra su propio QR y ahí se unen los demás jugadores. */
@@ -1246,7 +1306,11 @@
       }
       var cmds = p.cmds || [];
       for (var j = 0; j < cmds.length; j++) {
-        if (cmds[j] && cmds[j].seq > (S.lastSeq[p.id] || 0)) { S.lastSeq[p.id] = cmds[j].seq; applyCommand(p, cmds[j]); }
+        if (cmds[j] && cmds[j].seq > (S.lastSeq[p.id] || 0)) {
+          S.lastSeq[p.id] = cmds[j].seq;
+          var ok = true; try { applyCommand(p, cmds[j]); } catch (e) { ok = false; TP.debug.log('cmd ' + cmds[j].t + ': ' + e.message); }
+          if (cmds[j].t !== 'pad' && cmds[j].t !== 'ship') { S.ack = { seq: cmds[j].seq, player: p.id, t: cmds[j].t, ok: ok }; pushState(); }
+        }
       }
     }
     renderPairing();
@@ -1349,7 +1413,7 @@
       store.getRoom(code, function (err, existing) {
         if (err) { $('bootText').textContent = 'No se pudo crear la sala. Revisa la conexión.'; setTimeout(boot, 4000); return; }
         if (existing && tries < 6) return create(tries + 1);
-        store.createRoom(code, { kind: 'companion', status: 'companion', createdAt: now(), screen: 'home', tvName: S.tvName, aliveAt: now() }, function (err2) {
+        store.createRoom(code, { proto: PROTO, kind: 'companion', status: 'companion', createdAt: now(), screen: 'home', tvName: S.tvName, aliveAt: now() }, function (err2) {
           if (err2) { $('bootText').textContent = 'No se pudo crear la sala. Revisa la conexión.'; setTimeout(boot, 4000); return; }
           ready(code);
         });
