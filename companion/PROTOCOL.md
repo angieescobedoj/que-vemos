@@ -196,13 +196,9 @@ Reglas: JSON puro; **todo bloque al que apunte `moment.ref` tiene un `id` único
 ## 7. Seguridad
 
 - **Firebase**: la llave web de Firebase va en el código del cliente (es normal en Firebase); lo que protege son las **reglas de Firestore**, que hoy están **abiertas para el prototipo**: cualquiera con el código de sala puede escribir. Antes de usuarios reales: reglas + autenticación, y códigos más largos o con caducidad.
-- **TMDB** (catálogo de películas): la llave ahora vive en **un solo lugar**, `companion/tmdb.js`, y todas las peticiones pasan por `CP.tmdb()`. Está listo el proxy `functions/tmdb-proxy` (Cloud Function con la llave como secreto). Para dejar de publicarla, alguien con acceso al proyecto de Firebase:
-  1. `cd functions/tmdb-proxy && npm install`
-  2. `firebase functions:secrets:set TMDB_KEY --project peliculas-c5d08`
-  3. `firebase deploy --only functions --project peliculas-c5d08`
-  4. Poner la URL de la función en `PROXY` de `companion/tmdb.js`, borrar `KEY` de ese archivo y **rotar la llave** en TMDB.
-  
-  El juego de matches (`index.html` de la raíz y `src/services/catalog.js`) todavía tiene su propia copia de la llave; no se tocó.
+- **TMDB** (catálogo de películas): desde v7.90 el companion pide todo a un **proxy** (`https://companion-tmdb.angieescobedoj.workers.dev`, Cloudflare Worker; código en `functions/tmdb-worker/worker.js`). La llave vive ahí como secreto `TMDB_KEY` y **ya no está en el código del companion**. El proxy solo acepta GET a `/search/movie`, `/movie/{id}`, `/movie/{id}/images` y `/watch/providers/{movie|tv}`; los parámetros son los mismos que en TMDB, sin `api_key`. Todas las URLs se arman en `companion/tmdb.js` (`CP.tmdb(path, query)`).
+  - Queda pendiente: el juego de matches (`index.html` de la raíz y `src/services/catalog.js`) todavía usa la llave directa, y la llave sigue en el historial del repo. Antes de **rotarla** en TMDB hay que pasar también el juego al proxy; si no, el juego deja de cargar películas.
+  - Alternativa preparada (no desplegada): `functions/tmdb-proxy`, la misma idea como Cloud Function de Firebase.
 
 ---
 
@@ -210,4 +206,5 @@ Reglas: JSON puro; **todo bloque al que apunte `moment.ref` tiene un `id` único
 
 | Versión | Fecha | Cambios |
 |---|---|---|
+| — (v7.90) | 3 dic 2026 | El companion pide el catálogo de TMDB por el proxy de Cloudflare; la llave salió del código del companion. Sin cambios en el protocolo. |
 | proto 1 (v7.89) | 3 dic 2026 | Nuevo: `proto`, `now` completo (`kind`, `id`, `posAt`, `live`, `channel`, y siempre presente en `player`), `moment`, `ack`. Contenido movido a `content.json` (misma API en `CP.content`; la ficha de películas pasó de `phone.js` a `movieInfo`, con el id de TMDB en `tmdbId`). Llave de TMDB centralizada en `tmdb.js` y proxy preparado. Nada de lo anterior cambió de forma ni de significado. |
