@@ -948,6 +948,32 @@ body.light .nc-song{color:#333;text-shadow:0 1px 2px rgba(255,255,255,.6)}
 /* v7.86 · dentro de la app iOS de Totalplay (?app=1): la app ya muestra arriba lo que se está viendo,
    así que solo se oculta la tarjeta "Siguiendo en TV" (el encabezado se queda). Con el QR normal no cambia nada. */
 .in-app #nowCard { display: none !important; }
+
+/* ---------- v7.91 · modo película: el control solo deja reproducción, volumen, audio inteligente y títulos/subtítulos ---------- */
+.mvfeat{display:none}
+body.mv-mode .pwrrow,body.mv-mode .bh,body.mv-mode .midc,body.mv-mode .chpill,body.mv-mode #appsRow{display:none!important}
+body.mv-mode .mvfeat{display:flex;flex:1;flex-direction:column;gap:8px}
+body.mv-mode .nowcard{order:-2}
+body.mv-mode .keypad{order:-1}
+body.mv-mode .keypad .keys3.trans button{height:88px;border-radius:24px}
+body.mv-mode .keypad .keys3.trans button svg{width:32px;height:32px}
+.mvf{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:16px;border-radius:20px;text-align:left;color:#fff}
+.mvf-ic{width:40px;height:40px;border-radius:12px;background:rgba(0,113,235,.2);color:#0071EB;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.mvf-ic svg{width:22px;height:22px}
+.mvf b{font-size:16px;line-height:24px;font-weight:600}
+.mvf small{font-size:12px;line-height:20px;color:var(--ink-2)}
+.mvf.on small{color:#0071EB;font-weight:600}
+body.light .mvf{color:#333333}
+.opt.radio{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.opt.radio .rd{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #BDC0C3;display:flex;align-items:center;justify-content:center}
+.opt.radio.on .rd{border-color:#006ADB}.opt.radio.on .rd:after{content:'';width:12px;height:12px;border-radius:50%;background:#006ADB}
+.opt.radio .grow{flex:1;min-width:0}
+
+.opt.radio .t,.opt.radio .s{display:block}
+.opt.radio .s{margin-top:2px}
+body.mv-mode #main > [data-tab="control"]:not([hidden]){justify-content:flex-start;gap:24px}
+body.mv-mode .midrow{flex:1;max-height:340px}
+body.mv-mode .vpill{min-height:0}
 </style>
 </head>
 <body>
@@ -1013,6 +1039,11 @@ body.light .nc-song{color:#333;text-shadow:0 1px 2px rgba(255,255,255,.6)}
           <button class="d" data-key="DOWN" aria-label="Abajo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.5L12 15l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
       </div>
+        </div>
+        <!-- v7.91 · modo película (Los Pecadores): audio inteligente y títulos/subtítulos -->
+        <div class="mvfeat" id="mvFeat">
+          <button class="mvf gl" data-act="openAudio"><span class="mvf-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><b>Audio inteligente</b><small id="mvfA">Estándar</small></button>
+          <button class="mvf gl" data-act="openSubs"><span class="mvf-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><b>Títulos y subtítulos</b><small id="mvfS">Desactivados</small></button>
         </div>
         <div class="chpill gl" aria-label="Canales">
           <button class="vp-btn" data-ch="1" aria-label="Canal siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 14.5L12 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -1082,12 +1113,12 @@ body.light .nc-song{color:#333;text-shadow:0 1px 2px rgba(255,255,255,.6)}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=7.90"></script>
-<script src="../src/services/firestore-rest.js?v=7.90"></script>
-<script src="tmdb.js?v=7.90"></script>
-<script src="content.js?v=7.90"></script>
-<script src="logos.js?v=7.90"></script>
-<script src="store.js?v=7.90"></script>
-<script src="phone.js?v=7.90"></script>
+<script src="../src/services/http.js?v=7.91"></script>
+<script src="../src/services/firestore-rest.js?v=7.91"></script>
+<script src="tmdb.js?v=7.91"></script>
+<script src="content.js?v=7.91"></script>
+<script src="logos.js?v=7.91"></script>
+<script src="store.js?v=7.91"></script>
+<script src="phone.js?v=7.91"></script>
 </body>
 </html>

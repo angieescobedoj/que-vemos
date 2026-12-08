@@ -623,3 +623,10 @@ body{font:var(--t-body)}
 .cp-bubble .cpb-t{white-space:normal;max-width:10.5rem}
 .cp-bubble.big .cpb-t{max-width:none}
 .cpb-tx{flex:none}
+
+/* ---------- v7.91 · subtítulos (CC) y aviso de audio en el reproductor ---------- */
+.sub-line{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);max-width:70%;z-index:5;text-align:center;
+  font:var(--t-h2s);color:#fff;background:rgba(0,0,3,.72);padding:var(--s2) var(--s4);border-radius:.3rem;pointer-events:none}
+.sub-line[hidden],.am-badge[hidden]{display:none}
+.am-badge{position:absolute;right:4vw;top:6vh;z-index:5;font:var(--t-caption);font-weight:600;color:#fff;background:rgba(0,0,3,.65);border:1px solid rgba(255,255,255,.25);
+  padding:var(--s1) var(--s3);border-radius:999px;pointer-events:none}

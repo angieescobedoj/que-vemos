@@ -146,7 +146,7 @@
     for (var k in g.scores) if (g.scores.hasOwnProperty(k)) scores[k] = g.scores[k];
     return {
       proto: PROTO, moment: S.moment || null, ack: S.ack || null,
-      kind: 'companion', screen: S.screen, content: S.content, playing: S.playing, pos: Math.round(curPos()), posAt: now(),
+      kind: 'companion', screen: S.screen, content: S.content, playing: S.playing, subs: S.subs || 'off', amode: S.amode || 'std', alang: S.alang || 'es', pos: Math.round(curPos()), posAt: now(),
       saved: Math.round(S.saved), sceneIdx: S.sceneIdx, songSeq: S.songSeq, query: S.query, dialog: S.dialog || '',
       matchStart: S.matchStart, mev: S.mev || null, game: { state: g.state, endsAt: g.endsAt, scores: scores, colors: gameColors() },
       vid: S.vid || 'bunny', tvName: S.tvName, vol: S.vol, muted: S.muted, off: S.off, app: S.app || '', channel: S.channel,
@@ -162,7 +162,7 @@
     if (pushTimer) return;
     pushTimer = setTimeout(function () {
       pushTimer = null;
-      var snap = snapshot(), cmp = JSON.stringify([snap.screen, snap.content, snap.playing, Math.round(snap.pos / 5), snap.saved, snap.sceneIdx, snap.songSeq, snap.query, snap.dialog, snap.game,
+      var snap = snapshot(), cmp = JSON.stringify([snap.subs, snap.amode, snap.alang, snap.screen, snap.content, snap.playing, Math.round(snap.pos / 5), snap.saved, snap.sceneIdx, snap.songSeq, snap.query, snap.dialog, snap.game,
         snap.vol, snap.muted, snap.movie && snap.movie.t, snap.off, snap.app, snap.channel, snap.menu, snap.offer && snap.offer.seq, snap.fin && snap.fin.seq, snap.ship, snap.recipeSeq, snap.recipeStep, snap.mev && snap.mev.seq,
         snap.now && [snap.now.title, snap.now.subtitle, snap.now.image], snap.vid,
         snap.moment && snap.moment.seq, snap.ack && snap.ack.seq]);
@@ -931,13 +931,33 @@
   }
   /* v7.75 · Los Pecadores con la escena real: el video sigue al tiempo de la película (pausa, adelantar, ir al final)
      y se esconde en cuanto sales; la portada y los fondos del inicio no cambian. */
+  /* ---------- v7.91 · Títulos y subtítulos + audio inteligente (Los Pecadores) ----------
+     Subtítulos descriptivos (CC): describen lo que se escucha en la escena del juke joint, sin diálogos ni letras. */
+  var SUBS = {
+    es: [[0, 5, '[Murmullo de la gente en el juke joint]'], [5, 14, '[Suena una guitarra de blues]'], [14, 16, '[El público guarda silencio]'],
+         [16, 24, '♪ Sammie empieza a cantar un blues ♪'], [24, 32, '♪ La guitarra acompaña la voz ♪'], [32, 40, '[El público escucha, conmovido]']],
+    en: [[0, 5, '[Crowd murmuring in the juke joint]'], [5, 14, '[Blues guitar playing]'], [14, 16, '[The crowd falls silent]'],
+         [16, 24, '♪ Sammie starts singing the blues ♪'], [24, 32, '♪ Guitar accompanies the voice ♪'], [32, 40, '[The crowd listens, moved]']]
+  };
+  var AMODE = { std: 'Estándar', dialog: 'Diálogos claros', night: 'Modo noche' };
+  var SUBN = { off: 'Desactivados', es: 'Español (CC)', en: 'English (CC)' };
+  function paintSubs() {
+    var el = $('subLine'), on = S.screen === 'player' && S.content === 'series' && !S.off && S.subs && S.subs !== 'off', txt = '';
+    if (on) { var p = curPos(), L = SUBS[S.subs] || []; for (var i = 0; i < L.length; i++) if (p >= L[i][0] && p < L[i][1]) txt = L[i][2]; }
+    if (el._t !== txt) { el._t = txt; el.textContent = txt; }
+    el.hidden = !txt;
+    var b = $('amBadge'), showB = S.screen === 'player' && S.content === 'series' && !S.off && S.amode && S.amode !== 'std';
+    b.hidden = !showB; if (showB) b.textContent = (S.amode === 'night' ? '🌙 ' : '🗣️ ') + AMODE[S.amode];
+  }
   function syncSin() {
     var v = $('sinVid'), on = S.screen === 'player' && S.content === 'series' && !S.off && !!C.SERIES.video;
     if (!on) { if (!v.hidden) { try { v.pause(); } catch (e) { /* ignore */ } v.hidden = true; } return; }
     if (v.getAttribute('src') !== C.SERIES.video) v.setAttribute('src', C.SERIES.video);
     v.hidden = false; $('vidShade').hidden = false;
-    try { v.volume = Math.max(0, Math.min(1, S.vol / 100)); } catch (e) { /* ignore */ }
+    /* v7.91 · audio inteligente: Modo noche baja el volumen de la película; Diálogos claros es simulado (una sola pista) */
+    try { v.volume = Math.max(0, Math.min(1, S.vol / 100 * (S.amode === 'night' ? 0.6 : 1))); } catch (e) { /* ignore */ }
     if (!V.sinNeedSound) v.muted = S.muted;
+    paintSubs();
     var p = Math.min(curPos(), C.SERIES.duration - 0.2);
     try { if (v.readyState >= 1 && Math.abs((v.currentTime || 0) - p) > 1) v.currentTime = p; } catch (e) { /* ignore */ }
     if (S.playing && v.paused) {
@@ -1066,6 +1086,7 @@
   /* v7.31 · al terminar una película el celular recibe el soundtrack y las recomendadas */
   function finished(id) { S.fin = { seq: now(), id: id }; moment('end', id === 'recipe' ? 'recipe' : 'info-' + id); MT.playing = false; pushState(); }
   function tickSeries() {
+    paintSubs();
     if (S.screen !== 'player' || S.content !== 'series') return;
     if (S.playing && curPos() >= C.SERIES.duration) {
       setPos(0, false); S.saved = 0; finished('series');
@@ -1275,6 +1296,9 @@
     else if (c.t === 'play') { if (S.screen === 'player' && !S.playing) togglePause(); }
     else if (c.t === 'home') goHome();
     else if (c.t === 'menu') { if (S.menu) closeMenu(); else openMenu(); }
+    else if (c.t === 'subs' && SUBN[c.v]) { S.subs = c.v; paintSubs(); pushState(); toast('Subtítulos: ' + SUBN[c.v], 2200); }
+    else if (c.t === 'amode' && AMODE[c.v]) { S.amode = c.v; syncSin(); pushState(); toast('Audio inteligente: ' + AMODE[c.v] + (c.v === 'dialog' ? ' (simulado)' : ''), 2400); }
+    else if (c.t === 'alang' && (c.v === 'es' || c.v === 'en')) { S.alang = c.v; pushState(); toast(c.v === 'es' ? 'Audio: Español (latino)' : 'Audio: Inglés (original) · simulado', 2400); }
     else if (c.t === 'vol') { if (typeof c.v === 'number') setVol(c.v); else setVol((S.muted ? S.vol : S.vol) + (c.d || 0)); }
     else if (c.t === 'mute') { S.muted = typeof c.on === 'boolean' ? c.on : !S.muted; showVol(); pushState(); }
     else if (c.t === 'pad') { var b = S.game.baskets[p.id]; if (b) b.dir = c.dir || 0; }

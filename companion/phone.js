@@ -267,6 +267,30 @@
     else if (k === 'match') { S.seg = 'lineup'; openPre(); }
     else if (k === 'recipe') openRecipeStart();
   }
+  /* ---------- v7.91 · modo película (Los Pecadores): audio inteligente y títulos/subtítulos ---------- */
+  var AMODES = [['std', 'Estándar', 'El sonido tal como viene en la película'], ['dialog', 'Diálogos claros', 'Resalta las voces sobre la música y los efectos'], ['night', 'Modo noche', 'Baja los sonidos fuertes para no despertar a nadie']];
+  var ALANGS = [['es', 'Español (latino)', 'Doblaje'], ['en', 'Inglés', 'Audio original']];
+  var SUBSL = [['off', 'Desactivados', ''], ['es', 'Español (CC)', 'Describe lo que se escucha'], ['en', 'English (CC)', 'Describes what you hear']];
+  function lbl(list, v) { for (var i = 0; i < list.length; i++) if (list[i][0] === v) return list[i][1]; return list[0][1]; }
+  function radios(list, cur, attr) {
+    var h = '';
+    for (var i = 0; i < list.length; i++) h += '<button class="opt radio' + (list[i][0] === cur ? ' on' : '') + '" ' + attr + '="' + list[i][0] + '"><span class="rd"></span><span class="grow"><span class="t">' + esc(list[i][1]) + '</span>' + (list[i][2] ? '<span class="s">' + esc(list[i][2]) + '</span>' : '') + '</span></button>';
+    return h;
+  }
+  function openAudio() {
+    openSheet('maudio', '<p class="eyebrow">Los Pecadores</p><h2 style="margin-top:4px">Audio inteligente</h2><p class="sub">Ajusta cómo se escucha la película en la TV</p>' + radios(AMODES, S.room.amode || 'std', 'data-amode'));
+  }
+  function openSubs() {
+    openSheet('msubs', '<p class="eyebrow">Los Pecadores</p><h2 style="margin-top:4px">Títulos y subtítulos</h2>' +
+      '<p class="lf">Audio</p>' + radios(ALANGS, S.room.alang || 'es', 'data-alang') + '<p class="lf">Subtítulos</p>' + radios(SUBSL, S.room.subs || 'off', 'data-subs'));
+  }
+  function paintMvMode(r) {
+    var on = !S.fake && r && r.screen === 'player' && r.content === 'series';
+    document.body.classList.toggle('mv-mode', !!on);
+    if (!on) { if (S.sheet === 'maudio' || S.sheet === 'msubs') closeSheet(); return; }
+    $('mvfA').textContent = lbl(AMODES, r.amode || 'std'); $('mvfA').parentNode.classList.toggle('on', (r.amode || 'std') !== 'std');
+    $('mvfS').textContent = (r.subs && r.subs !== 'off') ? lbl(SUBSL, r.subs) : 'Desactivados · ' + lbl(ALANGS, r.alang || 'es'); $('mvfS').parentNode.classList.toggle('on', !!r.subs && r.subs !== 'off');
+  }
   function fakeCommand(cmd) {
     var f = S.fake, n = f.name;
     if (cmd.t === 'peek' || cmd.t === 'vote') return;
@@ -296,8 +320,8 @@
   /* ---------- render ---------- */
   function render() {
     var r = S.room; if (!r) return;
-    if (S.fake) { renderHeader(); renderNow(null); return; }
-    renderHeader(); renderGame(); renderPad2(); renderNow(r);
+    if (S.fake) { renderHeader(); renderNow(null); paintMvMode(null); return; }
+    renderHeader(); renderGame(); renderPad2(); renderNow(r); paintMvMode(r);
     /* v7.35 · momentos del partido: al elegirlo (previa), jugada clave (gol) y medio tiempo llegan como hojas */
     /* v7.63 · un solo QR: la TV abrió ¿Qué vemos? y anunció su sala → este celular entra solo al juego */
     if (S.skipSwipe === undefined) S.skipSwipe = params.get('stay') && r.swipe ? r.swipe.seq : 0;   /* volvió del juego con "Volver al control": no lo regreses a esa misma partida */
@@ -728,7 +752,7 @@
   function mvWatch(r) {
     var k = r.screen === 'player' && r.content === 'series' ? 'series' : r.screen === 'player' && r.content === 'video' ? (r.vid === 'avengers' ? 'avengers' : 'bunny') : '';
     if (S.mvK === undefined) { S.mvK = k; S.mvPlay = r.playing; S.finSeen = r.fin ? r.fin.seq : 0; return; }
-    if (k && k !== S.mvK) mvOpen('info', k);
+    if (k && k !== S.mvK && k !== 'series') mvOpen('info', k);   /* v7.91 · Los Pecadores ya no abre la hoja al iniciar */
     else if (k && S.mvPlay && !r.playing) {
       var nearEnd = k === 'bunny' ? pos() >= C.BUNNY.dur - 1.5 : k === 'avengers' ? pos() >= C.AVENGERS.dur - 1.5 : pos() >= C.SERIES.duration - 2;
       if (!nearEnd) mvOpen('extra', k);
@@ -1163,6 +1187,11 @@
     else if (act === 'mVote') { S.mVote = Number(g('data-i')); send({ t: 'vote', who: C.MATCH.halftime.poll[S.mVote][0] }); toast('¡Gracias por votar!'); reSheet(openHT); }
     else if (act === 'mPromo') { toast(C.MATCH.halftime.sponsors[Number(g('data-i'))][1] + ' · promoción simulada'); }
     else if (act === 'power') { send({ t: 'power' }); if (!S.fake) toast(S.room && S.room.off ? 'Encendiendo la TV' : 'Apagando la TV'); }
+    else if (act === 'openAudio') openAudio();
+    else if (act === 'openSubs') openSubs();
+    else if (g('data-amode')) { S.room.amode = g('data-amode'); send({ t: 'amode', v: S.room.amode }); var st1 = $('sheet').scrollTop; openAudio(); $('sheet').scrollTop = st1; paintMvMode(S.room); }
+    else if (g('data-alang')) { S.room.alang = g('data-alang'); send({ t: 'alang', v: S.room.alang }); var st2 = $('sheet').scrollTop; openSubs(); $('sheet').scrollTop = st2; paintMvMode(S.room); }
+    else if (g('data-subs')) { S.room.subs = g('data-subs'); send({ t: 'subs', v: S.room.subs }); var st3 = $('sheet').scrollTop; openSubs(); $('sheet').scrollTop = st3; paintMvMode(S.room); }
     else if (act === 'nowInfo') openNowDetail();
     else if (act === 'ndClose') closeNowDetail();
     else if (g('data-ndlike')) { var nl = g('data-ndlike').split(':'), sgl = mvSongs(nl[0])[Number(nl[1])]; if (!songSaved(sgl)) saveSong(sgl); el.classList.add('on'); }
