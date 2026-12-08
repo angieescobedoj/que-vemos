@@ -269,7 +269,8 @@
     el.style.setProperty('--crad', '16px');
     if (rc.height) { el.style.setProperty('--ct', rc.top + 'px'); el.style.setProperty('--cl', rc.left + 'px'); el.style.setProperty('--cr', (window.innerWidth - rc.right) + 'px'); el.style.setProperty('--cb', (window.innerHeight - rc.bottom) + 'px'); }
     el.classList.remove('open'); S.ndKind = null;
-    for (var ni = 0; ni < S.news.length; ni++) S.news[ni].hot = false;
+    for (var ni = 0; ni < S.news.length; ni++) { S.news[ni].hot = false; if (S.news[ni].late) { S.news[ni].late = false; S.news[ni].unread = true; } }
+    paintNews();
     /* ya se leyó lo que dejó al terminar: la tarjeta se va si en la TV ya no hay nada */
     if (!(S.room && S.room.now && S.room.now.title) && !newsUnread()) { S.news = []; setTimeout(function () { if (!S.ndKind) renderNow(S.room); }, 500); }
     setTimeout(function () { if (!el.classList.contains('open')) el.hidden = true; }, 480);
@@ -766,7 +767,7 @@
   function mvWatch(r) {
     var k = r.screen === 'player' && r.content === 'series' ? 'series' : r.screen === 'player' && r.content === 'video' ? (r.vid === 'avengers' ? 'avengers' : 'bunny') : '';
     if (S.mvK === undefined) { S.mvK = k; S.mvPlay = r.playing; S.finSeen = r.fin ? r.fin.seq : 0; return; }
-    if (k && k !== S.mvK && k !== 'series') mvOpen('info', k);   /* v7.91 · Los Pecadores ya no abre la hoja al iniciar */
+    if (k && k !== S.mvK && (k !== 'series' || newsMode())) mvOpen('info', k);   /* v7.91 · Los Pecadores ya no abre la hoja al iniciar */
     else if (k && S.mvPlay && !r.playing) {
       var nearEnd = k === 'bunny' ? pos() >= C.BUNNY.dur - 1.5 : k === 'avengers' ? pos() >= C.AVENGERS.dur - 1.5 : pos() >= C.SERIES.duration - 2;
       if (!nearEnd) mvOpen('extra', k);
@@ -984,10 +985,15 @@
     var i = newsFind(name), it = i >= 0 ? S.news[i] : null, fresh = !S.newsQuiet && !S.newsEdit;
     if (it) { it.html = html; if (label) it.label = label; if (fresh) { S.news.splice(i, 1); S.news.unshift(it); } }
     else { it = { name: name, html: html, label: label || NEWS_LBL[name] }; S.news.unshift(it); }
-    if (fresh) { it.unread = !ndOpenNow(); it.hot = true; if (name === 'offer') { buzz(); setTimeout(buzz, 180); } }
+    if (fresh) { it.late = ndOpenNow(); it.unread = true; it.hot = true; newsPing(); }
     if (S.news.length > 6) S.news.length = 6;
     paintNews();
     if (ndOpenNow() && !S.newsQuiet) { var l = $('ndList'), st = fresh ? 0 : l.scrollTop; $('nowDetail').classList.add('nd-still'); ndFill(S.ndKind, MVD[S.ndKind] || null); l.scrollTop = st; }
+  }
+  /* v7.93 · cada momento ilumina y sacude la tarjeta, y vibra el celular */
+  function newsPing() {
+    var c = $('nowCard'); if (c) { c.classList.remove('ping'); void c.offsetWidth; c.classList.add('ping'); clearTimeout(c._pt); c._pt = setTimeout(function () { c.classList.remove('ping'); }, 2600); }
+    try { if (navigator.vibrate) navigator.vibrate([90, 80, 90, 80, 160]); } catch (e) { /* ignore */ }
   }
   function ndOpenNow() { return !!S.ndKind && !$('nowDetail').hidden; }
   function newsUnread() { for (var i = 0; i < S.news.length; i++) if (S.news[i].unread) return S.news[i]; return null; }
