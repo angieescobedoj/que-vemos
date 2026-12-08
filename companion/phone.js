@@ -265,8 +265,21 @@
     el.classList.add('open'); buzz();
     if (k === 'series' || k === 'bunny' || k === 'avengers') mvLoad(k, function (d) { if (!el.hidden && S.ndKind === k && d) ndFill(k, d); });
   }
+  /* v7.96 · al entrar a Los Pecadores el celular va directo al módulo de información, que trae los botones de la película:
+     el control intermedio ya no se muestra. Al salir de la película se regresa al control (si terminó, se queda abierto con el final). */
+  function mvAutoDetail(r) {
+    var el = $('nowDetail'), inMv = !!(r && r.screen === 'player' && r.content === 'series') && newsMode();
+    if (inMv) {
+      el.classList.add('nd-lock');
+      if (S.ndKind !== 'series' && !$('nowCard').hidden) openNowDetail();
+    } else if (el.classList.contains('nd-lock')) {
+      el.classList.remove('nd-lock');
+      if (!(S.news[0] && S.news[0].name === 'mv-end')) { S.news = []; if (S.ndKind === 'series') closeNowDetail(); renderNow(r); }
+    }
+  }
   function closeNowDetail() {
     var el = $('nowDetail'); if (el.hidden) return;
+    if (el.classList.contains('nd-lock') && S.room && S.room.screen === 'player' && S.room.content === 'series') return;
     var rc = $('nowCard').getBoundingClientRect();
     el.style.setProperty('--crad', '16px');
     if (rc.height) { el.style.setProperty('--ct', rc.top + 'px'); el.style.setProperty('--cl', rc.left + 'px'); el.style.setProperty('--cr', (window.innerWidth - rc.right) + 'px'); el.style.setProperty('--cb', (window.innerHeight - rc.bottom) + 'px'); }
@@ -394,7 +407,7 @@
   function render() {
     var r = S.room; if (!r) return;
     if (S.fake) { renderHeader(); renderNow(null); paintMvMode(null); return; }
-    renderHeader(); renderGame(); renderPad2(); renderNow(r); paintMvMode(r);
+    renderHeader(); renderGame(); renderPad2(); renderNow(r); paintMvMode(r); mvAutoDetail(r);
     /* v7.35 · momentos del partido: al elegirlo (previa), jugada clave (gol) y medio tiempo llegan como hojas */
     /* v7.63 · un solo QR: la TV abrió ¿Qué vemos? y anunció su sala → este celular entra solo al juego */
     if (S.skipSwipe === undefined) S.skipSwipe = params.get('stay') && r.swipe ? r.swipe.seq : 0;   /* volvió del juego con "Volver al control": no lo regreses a esa misma partida */
