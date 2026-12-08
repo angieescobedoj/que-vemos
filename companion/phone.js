@@ -194,18 +194,22 @@
     return '';
   }
   function renderNow(r) {
-    var n = !S.fake && r && r.now, card = $('nowCard');
+    var n = !S.fake && r && r.now, card = $('nowCard'), kind = nowDetailsKind(r);
     var hero = $('nowHero'), onCtl = S.tab === 'control' || !S.tab;
+    /* v7.92 · si terminó y dejó información nueva (soundtrack, receta completa…), la tarjeta se queda con lo último que se vio */
+    if ((!n || !n.title) && !S.fake && S.cardNow && S.news.length) { n = { title: S.cardNow.title, image: S.cardNow.image, subtitle: 'Terminó en la TV', playing: false }; kind = S.cardKind; }
     if ((!n || !n.title) && S.ndKind) closeNowDetail();
-    else if (S.ndKind && nowDetailsKind(r) !== S.ndKind && S.ndKind !== 'other') closeNowDetail();
-    if (!n || !n.title) { card.hidden = true; hero.hidden = true; document.body.classList.remove('has-now'); return; }
+    else if (S.ndKind && kind !== S.ndKind && S.ndKind !== 'other') closeNowDetail();
+    if (!n || !n.title) { card.hidden = true; hero.hidden = true; document.body.classList.remove('has-now'); S.cardNow = null; return; }
+    S.cardNow = n; S.cardKind = kind;
     card.hidden = false; hero.hidden = true; document.body.classList.remove('has-now');
+    var nk = kind + '|' + n.title; if (S.newsKey !== nk) { S.newsKey = nk; S.news = []; }
     $('ncT').textContent = n.title; $('ncS').textContent = n.subtitle || '';
     var img = n.image ? 'url("' + n.image + '")' : '';
     if (card._img !== img) { card._img = img; $('ncBg').style.backgroundImage = img; $('ncPo').style.backgroundImage = img; }
     /* la franja cubre solo la información, de borde a borde, con cortes definidos */
     requestAnimationFrame(function () { var rc = card.getBoundingClientRect(), y = window.pageYOffset; if (rc.height) { hero.style.top = Math.round(rc.top + y) + 'px'; hero.style.height = Math.round(rc.height) + 'px'; } });
-    $('ncMore').hidden = !nowDetailsKind(r);
+    $('ncMore').hidden = !kind; paintNews();
     $('ncPo').querySelector('i').innerHTML = n.playing ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" fill="currentColor"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
   }
   /* ---------- v7.74 · la tarjeta se despliega a pantalla completa (recorte animado desde su posición) ---------- */
@@ -216,14 +220,18 @@
   function songSaved(sg) { var l = soundtrack(); for (var i = 0; i < l.length; i++) if (l[i].t === sg.t && l[i].a === sg.a) return true; return false; }
   /* v7.83 · la vista desplegada muestra la información con la misma estructura de las hojas de siempre */
   function ndListHtml(k, d) {
-    var r = S.room || {}, n = r.now || {}, cls = 'sheet ndsheet';
+    var nh = newsHtml();
+    return nh ? nh + ndBaseHtml(k, d).replace('ndsheet', 'ndsheet nd-base') : ndBaseHtml(k, d);
+  }
+  function ndBaseHtml(k, d) {
+    var n = S.cardNow || {}, cls = 'sheet ndsheet';
     if (k === 'series' || k === 'bunny' || k === 'avengers') return '<div class="' + cls + '">' + mvInfoHtml(k, d) + '</div>';
     if (k === 'match') return '<div class="' + cls + ' sport">' + matchInfoHtml(SEG_PRE) + '</div>';
-    if (k === 'recipe') return '<div class="' + cls + '">' + rcHead('') + rcIngList() + '</div>';
+    if (k === 'recipe') return '<div class="' + cls + '">' + rcHead('') + rcIngList() + '<button class="mv-end" data-act="mvToEnd">Ir al final (demo)</button></div>';
     return '<div class="' + cls + '"><p class="sub">' + esc(n.subtitle || 'En la TV') + '</p></div>';
   }
   function ndMeta(k, d) {
-    var n = (S.room && S.room.now) || {}, bits = [];
+    var n = S.cardNow || {}, bits = [];
     if (k === 'series' || k === 'bunny' || k === 'avengers') {
       var fb = MV[k].fallback, y = d ? (d.release_date || '').substring(0, 4) : fb.year, rt = d ? d.runtime : fb.runtime, g = d ? (d.genres || []).map(function (x) { return x.name; }).slice(0, 2).join(', ') : fb.genres;
       if (y) bits.push(y); if (rt) bits.push(rt >= 60 ? Math.floor(rt / 60) + ' h ' + (rt % 60) + ' min' : rt + ' min'); if (g) bits.push(g);
@@ -232,18 +240,21 @@
     return bits.map(function (b) { return '<span>' + esc(b) + '</span>'; }).join('');
   }
   function ndFill(k, d) {
-    var n = (S.room && S.room.now) || {};
+    var n = S.cardNow || {};
     $('ndT').textContent = d && d.title ? d.title : n.title || '';
     $('ndM').innerHTML = ndMeta(k, d);
     var po = d && d.poster_path ? 'url(' + TP + 'w342' + d.poster_path + ')' : (n.image ? 'url("' + n.image + '")' : '');
     $('ndPo').style.backgroundImage = po; $('ndBg').style.backgroundImage = n.image ? 'url("' + n.image + '")' : po;
+    newsRefresh();
     $('ndList').innerHTML = ndListHtml(k, d);
-    var kids = $('ndList').firstChild ? $('ndList').firstChild.children : [];
+    var kids = $('ndList').querySelectorAll('.ndsheet > *');
     for (var ki = 0; ki < kids.length; ki++) kids[ki].style.setProperty('--i', Math.min(ki, 14));
   }
   function openNowDetail() {
-    var el = $('nowDetail'), card = $('nowCard'), rc = card.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, k = nowDetailsKind(S.room) || 'other';
+    var el = $('nowDetail'), card = $('nowCard'), rc = card.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, k = S.cardKind || 'other';
     S.ndKind = k; el.classList.remove('open', 'compact', 'nd-still');
+    for (var ni = 0; ni < S.news.length; ni++) { S.news[ni].hot = !!S.news[ni].unread; S.news[ni].unread = false; }
+    paintNews();
     el.style.setProperty('--ct', rc.top + 'px'); el.style.setProperty('--cl', rc.left + 'px');
     el.style.setProperty('--cr', (W - rc.right) + 'px'); el.style.setProperty('--cb', (H - rc.bottom) + 'px'); el.style.setProperty('--crad', '16px');
     ndFill(k, (k === 'series' || k === 'bunny' || k === 'avengers') ? MVD[k] : null);
@@ -258,6 +269,9 @@
     el.style.setProperty('--crad', '16px');
     if (rc.height) { el.style.setProperty('--ct', rc.top + 'px'); el.style.setProperty('--cl', rc.left + 'px'); el.style.setProperty('--cr', (window.innerWidth - rc.right) + 'px'); el.style.setProperty('--cb', (window.innerHeight - rc.bottom) + 'px'); }
     el.classList.remove('open'); S.ndKind = null;
+    for (var ni = 0; ni < S.news.length; ni++) S.news[ni].hot = false;
+    /* ya se leyó lo que dejó al terminar: la tarjeta se va si en la TV ya no hay nada */
+    if (!(S.room && S.room.now && S.room.now.title) && !newsUnread()) { S.news = []; setTimeout(function () { if (!S.ndKind) renderNow(S.room); }, 500); }
     setTimeout(function () { if (!el.classList.contains('open')) el.hidden = true; }, 480);
   }
   $('ndList').addEventListener('scroll', function () { $('nowDetail').classList.toggle('compact', $('ndList').scrollTop > 24); });
@@ -445,7 +459,7 @@
     else if (k === 'goal') openGoal();
     else if (k === 'ht') openHT();
   }
-  function reSheet(fn) { var st = $('sheet').scrollTop; fn(); $('sheet').scrollTop = st; }
+  function reSheet(fn) { var st = $('sheet').scrollTop; S.newsEdit = true; try { fn(); } finally { S.newsEdit = false; } $('sheet').scrollTop = st; }
   function openPre() {
     var m = C.MATCH;
     openSheet('mpre', '<p class="eyebrow">Empieza el partido · ' + esc(m.sub) + '</p><h2 style="margin-top:4px">' + esc(m.home.name) + ' vs. ' + esc(m.away.name) + '</h2>' +
@@ -710,8 +724,8 @@
   function closeMusicMenu() { var el = $('actMenu'); if (el) el.hidden = true; }
   function mvOpen(kind, k) {
     var build = kind === 'info' ? mvInfoHtml : kind === 'extra' ? mvExtraHtml : mvEndHtml, name = 'mv-' + kind;
-    openSheet(name, build(k, MVD[k] || null)); S.mvK2 = k; buzz();
-    if (!MVD[k]) mvLoad(k, function (d) { if (d && S.sheet === name) { var t = $('sheet').scrollTop; openSheet(name, build(k, d)); $('sheet').scrollTop = t; } });
+    var nm = newsMode(); openSheet(name, build(k, MVD[k] || null)); S.mvK2 = k; buzz(); if (nm) setTimeout(buzz, 180);
+    if (!MVD[k]) mvLoad(k, function (d) { if (d && newsFind(name) >= 0 && newsMode()) { S.newsEdit = true; try { openSheet(name, build(k, d)); } finally { S.newsEdit = false; } } else if (d && S.sheet === name) { var t = $('sheet').scrollTop; openSheet(name, build(k, d)); $('sheet').scrollTop = t; } });
   }
   /* v7.47 · "Está sonando" en vivo dentro de la ficha: cuando suena la canción en la TV aparece arriba de la sinopsis,
      con los tres puntos para abrirla en tu app de música; al terminar queda como "Sonó hace un momento". */
@@ -770,7 +784,7 @@
   }
   /* Al pausar en la TV llega una sugerencia distinta según lo que se está viendo */
   function showOffer(o) {
-    if (o.ch === 'match') { openMatchSheet(); buzz(); setTimeout(buzz, 180); return; }
+    if (o.ch === 'match') { var nm = newsMode(); openMatchSheet(); if (!nm) { buzz(); setTimeout(buzz, 180); } return; }
     var ch = C.offerSource(o.ch); if (!ch || !ch.offer) return;
     var of = ch.offer, b = $('banner'), k, t, s, btn;
     if (of.kind === 'rent') { k = 'Estabas viendo ' + ch.show; t = of.title + ' ya está en On Demand'; s = 'Renta por 48 horas · $' + of.price + ' MXN'; btn = 'Rentar y ver en la TV'; }
@@ -778,6 +792,10 @@
     else if (of.kind === 'delivery') { k = 'Estabas viendo ' + ch.show; t = '¿Se antoja una pizza como la de Kevin?'; s = 'Pídela desde aquí sin dejar la película · ' + of.place; btn = 'Pedir pizza'; }
     else if (of.kind === 'facts') { k = 'Pausaste ' + ch.show; t = of.facts.length + ' datos curiosos de la película'; s = 'Para leer mientras está en pausa'; btn = 'Ver datos'; }
     else { k = 'Estabas viendo ' + ch.show; t = 'Compra el look de ' + of.who; s = of.products.length + ' prendas de la película en Shop'; btn = 'Ver en Shop'; }
+    if (newsMode()) {
+      putNews('offer', '<p class="eyebrow">' + esc(k) + '</p><h2 style="margin-top:4px">' + esc(t) + '</h2><p class="sub">' + esc(s) + '</p><button class="btn" data-act="offerGo" data-ch="' + ch.n + '" style="margin-top:12px">' + esc(btn) + '</button>', ch.show);
+      return;
+    }
     b.className = 'banner offer';
     b.innerHTML = '<span class="poster" id="ofPoster"></span><div class="grow"><div class="k">' + esc(k) + '</div><div class="t">' + esc(t) + '</div><div class="s">' + esc(s) + '</div></div>' +
       '<div class="row"><button data-act="offerGo" data-ch="' + ch.n + '">' + esc(btn) + '</button><button class="g" data-act="closeBanner">Ahora no</button></div>';
@@ -951,8 +969,52 @@
     if (sh.state === 'over' && (P2.a || P2.b || P2.up || P2.down || P2.left || P2.right)) p2Reset();
   }
 
+  /* ---------- v7.92 · lo que antes llegaba como hoja automática ahora vive en la tarjeta "Siguiendo en TV" ----------
+     La tarjeta avisa "Nuevo · …" con un punto que late; al tocarla, la vista desplegada muestra lo nuevo arriba
+     y debajo la información de siempre. Dentro de la app iOS (sin tarjeta) siguen saliendo como hojas. */
+  var NEWS_LBL = { mpre: 'Previa del partido', mgoal: 'Jugada clave', mht: 'Medio tiempo', match: 'Datos del partido',
+    'mv-info': 'Información', 'mv-extra': 'Datos extra', 'mv-end': 'Soundtrack y más', rstart: 'Ingredientes', rend: 'Receta completa', offer: 'Sugerencia' };
+  var NEWS_BASE = { 'mv-info': 1, mpre: 1, rstart: 1 };   /* ya es la información de siempre: solo se avisa, no se repite */
+  var NEWS_RE = { match: function () { openMatchSheet(); }, mgoal: function () { openGoal(); }, mht: function () { openHT(); }, rend: function () { openRecipeEnd(); } };
+  S.news = [];
+  function newsMode() { return !IN_APP && !S.fake && $('nowCard') && !$('nowCard').hidden; }
+  function newsFind(name) { for (var i = 0; i < S.news.length; i++) if (S.news[i].name === name) return i; return -1; }
+  function putNews(name, html, label) {
+    html = html.replace(/<button[^>]*data-act="closeSheet"[^>]*>[\s\S]*?<\/button>/g, '');
+    var i = newsFind(name), it = i >= 0 ? S.news[i] : null, fresh = !S.newsQuiet && !S.newsEdit;
+    if (it) { it.html = html; if (label) it.label = label; if (fresh) { S.news.splice(i, 1); S.news.unshift(it); } }
+    else { it = { name: name, html: html, label: label || NEWS_LBL[name] }; S.news.unshift(it); }
+    if (fresh) { it.unread = !ndOpenNow(); it.hot = true; if (name === 'offer') { buzz(); setTimeout(buzz, 180); } }
+    if (S.news.length > 6) S.news.length = 6;
+    paintNews();
+    if (ndOpenNow() && !S.newsQuiet) { var l = $('ndList'), st = fresh ? 0 : l.scrollTop; $('nowDetail').classList.add('nd-still'); ndFill(S.ndKind, MVD[S.ndKind] || null); l.scrollTop = st; }
+  }
+  function ndOpenNow() { return !!S.ndKind && !$('nowDetail').hidden; }
+  function newsUnread() { for (var i = 0; i < S.news.length; i++) if (S.news[i].unread) return S.news[i]; return null; }
+  function paintNews() {
+    var card = $('nowCard'), u = newsUnread(), more = $('ncMore'); if (!card || !more) return;
+    card.classList.toggle('has-new', !!u);
+    var t = u ? 'Nuevo · ' + u.label : 'Ver detalles';
+    if (more._t !== t) { more._t = t; more.firstChild.nodeValue = t + ' '; }
+    if (u) more.hidden = false;
+  }
+  /* al refrescar la vista desplegada, las piezas con selección (ángulo, mapa de calor, encuesta…) se vuelven a armar */
+  function newsRefresh() {
+    S.newsQuiet = true;
+    try { for (var i = 0; i < S.news.length; i++) if (NEWS_RE[S.news[i].name]) NEWS_RE[S.news[i].name](); } finally { S.newsQuiet = false; }
+  }
+  function newsHtml() {
+    var h = '';
+    for (var i = 0; i < S.news.length; i++) {
+      var it = S.news[i]; if (NEWS_BASE[it.name]) continue;
+      h += '<div class="sheet ndsheet nd-news' + (/^(match|mgoal|mht)$/.test(it.name) ? ' sport' : '') + '"><p class="nd-tag">' + (it.hot ? '<span>Nuevo</span>' : '') + esc(it.label) + '</p>' + it.html + '</div>';
+    }
+    return h;
+  }
+
   /* ---------- hojas (modales): no tapan el control, se cierran deslizando al fondo o con ✕ ---------- */
   function openSheet(name, html) {
+    if (NEWS_LBL[name] && newsMode()) { putNews(name, html); return; }
     S.sheet = name;
     $('sheet').className = 'sheet' + (name === 'unlink' ? ' dark' : /^(match|mpre|mgoal|mht)$/.test(name) ? ' sport' : '');
     $('sheet').innerHTML = '<button class="x" data-act="closeSheet" aria-label="Cerrar">✕</button>' + html;
@@ -1207,7 +1269,7 @@
     else if (act === 'settings') openSettings();
     else if (act === 'ahoraGo') { closeSheet(); setTab('ahora'); }
     else if (act === 'cfgClose') setTab('control');
-    else if (act === 'mvToEnd') { closeSheet(); send({ t: 'toEnd' }); }
+    else if (act === 'mvToEnd') { closeSheet(); closeNowDetail(); send({ t: 'toEnd' }); }
     else if (g('data-mvmore')) { var mm = g('data-mvmore').split(':'); openMusicMenu(mvSongs(mm[0])[Number(mm[1])]); }
     else if (g('data-music')) { var mu = MUSIC[Number(g('data-music'))], sg = S.mSong; ls.set('cp-music-app', mu[0]); closeMusicMenu(); toast('Abriendo «' + sg.t + '» en ' + mu[1]); window.open(mu[3](sg.t + ' ' + sg.a), '_blank'); }
     else if (act === 'amSave') { closeMusicMenu(); saveSong(S.mSong); }
@@ -1215,14 +1277,14 @@
     else if (g('data-mvsong')) { var ms = g('data-mvsong').split(':'); saveSong(ms[1] === 's' ? sceneNow().song : mvSongs(ms[0])[Number(ms[1])]); }
     else if (g('data-mvrec')) toast('Agregada a tu lista: ' + g('data-mvrec'));
     else if (act === 'pause') { send({ t: 'pause' }); toast('Pausado: mira la TV'); }
-    else if (act === 'play') send({ t: 'play' });
+    else if (act === 'play') { send({ t: 'play' }); if (el.closest && el.closest('#nowDetail')) closeNowDetail(); }
     else if (act === 'saveSong') saveSong(sceneNow().song);
     else if (act === 'product') openProduct(sceneNow().products[Number(g('data-i'))]);
     else if (act === 'saveBanner') { saveSong($('banner')._song); $('banner').hidden = true; }
     else if (act === 'closeBanner') $('banner').hidden = true;
     else if (act === 'offerGo') offerGo(g('data-ch') === 'match' ? 'match' : Number(g('data-ch')));
     else if (act === 'factNext' || act === 'factPrev') openFactsList(C.channel(Number(g('data-ch'))), Number(g('data-i')) + (act === 'factNext' ? 1 : -1));
-    else if (act === 'rcSave') { var sv = !rcSaved(); ls.set('qv-recipe-saved', sv ? '1' : '0'); toast(sv ? 'Receta guardada en tu celular' : 'Quitaste la receta de tus guardados'); var kt2 = $('sheet').scrollTop; openRecipeEnd(); $('sheet').scrollTop = kt2; }
+    else if (act === 'rcSave') { var sv = !rcSaved(); ls.set('qv-recipe-saved', sv ? '1' : '0'); toast(sv ? 'Receta guardada en tu celular' : 'Quitaste la receta de tus guardados'); var kt2 = $('sheet').scrollTop; S.newsEdit = true; try { openRecipeEnd(); } finally { S.newsEdit = false; } $('sheet').scrollTop = kt2; }
     else if (act === 'recipe') { $('banner').hidden = true; S.rcTab = 'ing'; openRecipe(); }
     else if (g('data-rctab')) { S.rcTab = g('data-rctab'); openRecipe(); }
     else if (g('data-ing') !== null && el.hasAttribute('data-ing')) { var ii = Number(g('data-ing')); S.rcSel[ii] = !S.rcSel[ii]; var keepTop = $('sheet').scrollTop; openRecipe(); $('sheet').scrollTop = keepTop; }

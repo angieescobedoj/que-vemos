@@ -974,6 +974,21 @@ body.light .mvf{color:#333333}
 body.mv-mode #main > [data-tab="control"]:not([hidden]){justify-content:flex-start;gap:24px}
 body.mv-mode .midrow{flex:1;max-height:340px}
 body.mv-mode .vpill{min-height:0}
+
+/* v7.92 · avisos de información nueva en la tarjeta "Siguiendo en TV" y en su vista desplegada */
+.nowcard{position:relative}
+.nowcard.has-new #ncMore:before{content:'';flex:none;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#fff;animation:ncPing 1.6s ease-out infinite}
+@keyframes ncPing{0%{box-shadow:0 0 0 0 rgba(255,255,255,.9)}70%{box-shadow:0 0 0 7px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.nowcard.has-new #ncMore{box-shadow:0 0 0 0 rgba(245,130,31,.6);animation:ncGlow 1.6s ease-out infinite}
+@keyframes ncGlow{0%{box-shadow:0 0 0 0 rgba(245,130,31,.6)}70%{box-shadow:0 0 0 8px rgba(245,130,31,0)}100%{box-shadow:0 0 0 0 rgba(245,130,31,0)}}
+.nowcard.has-new #ncMore{align-self:flex-start;margin-top:4px;padding:2px 8px 2px 10px;border-radius:999px;background:#F5821F;color:#fff!important;text-shadow:none!important;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nowcard.has-new{animation:ncNew .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes ncNew{0%{transform:scale(1)}40%{transform:scale(1.02)}100%{transform:scale(1)}}
+.ndsheet.nd-news > h2{display:block!important}
+.ndsheet.nd-news{padding-bottom:20px!important;margin-bottom:16px!important;border-bottom:1px solid var(--line,rgba(127,127,127,.25))!important}
+.nd-tag{display:flex;align-items:center;gap:8px;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg2,#8a8a8a);margin:4px 0 8px}
+.nd-tag span{padding:2px 8px;border-radius:999px;background:#F5821F;color:#fff;letter-spacing:.04em}
+.ndsheet.nd-base:before{content:'Sobre lo que estás viendo';display:block;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg2,#8a8a8a);margin:4px 0 8px}
 </style>
 </head>
 <body>
@@ -1113,12 +1128,12 @@ body.mv-mode .vpill{min-height:0}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=7.91"></script>
-<script src="../src/services/firestore-rest.js?v=7.91"></script>
-<script src="tmdb.js?v=7.91"></script>
-<script src="content.js?v=7.91"></script>
-<script src="logos.js?v=7.91"></script>
-<script src="store.js?v=7.91"></script>
-<script src="phone.js?v=7.91"></script>
+<script src="../src/services/http.js?v=7.92"></script>
+<script src="../src/services/firestore-rest.js?v=7.92"></script>
+<script src="tmdb.js?v=7.92"></script>
+<script src="content.js?v=7.92"></script>
+<script src="logos.js?v=7.92"></script>
+<script src="store.js?v=7.92"></script>
+<script src="phone.js?v=7.92"></script>
 </body>
 </html>
