@@ -568,7 +568,16 @@
           "#4A2A1A",
           "#140A06"
         ],
-        "id": "scene-1"
+        "id": "scene-1",
+        "loc": {
+          "name": "Clarksdale, Mississippi",
+          "when": "Estados Unidos · 1932",
+          "facts": [
+            "Clarksdale está en el corazón del Delta del Mississippi, considerado la cuna del blues.",
+            "Ahí se cruzan las carreteras 61 y 49: el famoso «cruce» de la leyenda del bluesista Robert Johnson.",
+            "La película no se filmó en Mississippi: se rodó en Luisiana, en los alrededores de Nueva Orleans."
+          ]
+        }
       },
       {
         "from": 14,
@@ -607,7 +616,16 @@
           "#5A2A12",
           "#1A0A06"
         ],
-        "id": "scene-2"
+        "id": "scene-2",
+        "loc": {
+          "name": "El juke joint de Smoke y Stack",
+          "when": "A las afueras de Clarksdale · noche de apertura",
+          "facts": [
+            "Los juke joints eran salones de música y baile de la comunidad afroamericana en el sur de Estados Unidos.",
+            "En lugares así se tocó y se popularizó buena parte del blues del Delta.",
+            "En esta escena la música de Sammie mezcla épocas: del blues y los ritmos africanos al rock y el hip hop."
+          ]
+        }
       },
       {
         "from": 30,
@@ -646,7 +664,16 @@
           "#1A2238",
           "#06080E"
         ],
-        "id": "scene-3"
+        "id": "scene-3",
+        "loc": {
+          "name": "Afuera del juke joint",
+          "when": "Esa misma noche",
+          "facts": [
+            "Remmick y sus acompañantes cantan «Rocky Road to Dublin», una canción folclórica irlandesa.",
+            "La escena contrasta la música irlandesa de los visitantes con el blues que suena adentro.",
+            "Coogler filmó la película en IMAX de 65 mm y Ultra Panavision 70, formatos de cine poco comunes."
+          ]
+        }
       }
     ]
   },
@@ -1713,7 +1740,8 @@
             "Delroy Lindo",
             "Delta Slim"
           ]
-        ]
+        ],
+        "rating": 7.5
       },
       "extra": [
         [
@@ -1746,7 +1774,115 @@
           "2018"
         ]
       ],
-      "id": "info-series"
+      "id": "info-series",
+      "people": {
+        "Michael B. Jordan": [
+          [
+            "Creed III",
+            "2023"
+          ],
+          [
+            "Pantera Negra",
+            "2018"
+          ],
+          [
+            "Creed",
+            "2015"
+          ],
+          [
+            "Fruitvale Station",
+            "2013"
+          ]
+        ],
+        "Jayme Lawson": [
+          [
+            "Till",
+            "2022"
+          ],
+          [
+            "The Batman",
+            "2022"
+          ],
+          [
+            "Farewell Amor",
+            "2020"
+          ]
+        ],
+        "Miles Caton": [],
+        "Delroy Lindo": [
+          [
+            "Da 5 Bloods",
+            "2020"
+          ],
+          [
+            "Up: Una aventura de altura (voz)",
+            "2009"
+          ],
+          [
+            "Get Shorty",
+            "1995"
+          ],
+          [
+            "Malcolm X",
+            "1992"
+          ]
+        ],
+        "Wunmi Mosaku": [
+          [
+            "Deadpool & Wolverine",
+            "2024"
+          ],
+          [
+            "Loki (serie)",
+            "2021"
+          ],
+          [
+            "His House",
+            "2020"
+          ]
+        ],
+        "Jack O'Connell": [
+          [
+            "Ferrari",
+            "2023"
+          ],
+          [
+            "Inquebrantable",
+            "2014"
+          ],
+          [
+            "'71",
+            "2014"
+          ],
+          [
+            "Starred Up",
+            "2013"
+          ]
+        ],
+        "Hailee Steinfeld": [
+          [
+            "Spider-Man: A través del Spider-Verso (voz)",
+            "2023"
+          ],
+          [
+            "Hawkeye (serie)",
+            "2021"
+          ],
+          [
+            "Bumblebee",
+            "2018"
+          ],
+          [
+            "Temple de acero",
+            "2010"
+          ]
+        ]
+      },
+      "moreFacts": [
+        "Es la quinta película en la que trabajan juntos Ryan Coogler y Michael B. Jordan.",
+        "Coogler se inspiró en su tío, que le contaba historias de Mississippi y escuchaba blues.",
+        "Se estrenó en cines en abril de 2025."
+      ]
     },
     "bunny": {
       "title": "Big Buck Bunny",
