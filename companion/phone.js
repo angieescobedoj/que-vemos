@@ -302,10 +302,63 @@
   function paintMvMode(r) {
     var on = !S.fake && r && r.screen === 'player' && r.content === 'series';
     document.body.classList.toggle('mv-mode', !!on);
-    if (!on) { if (S.sheet === 'maudio' || S.sheet === 'msubs') closeSheet(); return; }
-    $('mvfA').textContent = lbl(AMODES, r.amode || 'std'); $('mvfA').parentNode.classList.toggle('on', (r.amode || 'std') !== 'std');
+    if (!on) { if (S.sheet === 'maudio' || S.sheet === 'msubs') closeSheet(); if ($('voiceOv') && !$('voiceOv').hidden) voClose(); return; }
     $('mvfS').textContent = (r.subs && r.subs !== 'off') ? lbl(SUBSL, r.subs) : 'Desactivados · ' + lbl(ALANGS, r.alang || 'es'); $('mvfS').parentNode.classList.toggle('on', !!r.subs && r.subs !== 'off');
   }
+  /* ---------- v7.94 · control por voz (modo película): reconocimiento del navegador si existe; si no, frases de ejemplo ---------- */
+  var VO_CHIPS = ['Pausa', 'Continúa', 'Adelanta', 'Regresa 30 segundos', 'Sube el volumen', 'Baja el volumen', 'Subtítulos en español', 'Quita los subtítulos', 'Ir al inicio'];
+  function voNorm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[¿?¡!.,]/g, '').trim(); }
+  /* interpreta la frase y regresa [texto para mostrar, acción] */
+  function voParse(raw) {
+    var t = voNorm(raw), r = S.room || {}, playing = !!(r.now ? r.now.playing : r.playing);
+    if (/\b(inicio|home|menu principal|pantalla principal)\b/.test(t)) return ['Ir al inicio', function () { send({ t: 'home' }); }];
+    if (/\b(atras|regresar|volver)\b/.test(t) && !/segundo|minuto/.test(t)) return ['Regresar', function () { send({ t: 'key', k: 'BACK' }); }];
+    if (/(quita|apaga|desactiva|sin).*subtitulo/.test(t)) return ['Subtítulos desactivados', function () { send({ t: 'subs', v: 'off' }); }];
+    if (/subtitulo.*(ingles|english)/.test(t)) return ['Subtítulos en inglés', function () { send({ t: 'subs', v: 'en' }); }];
+    if (/subtitulo/.test(t)) return ['Subtítulos en español', function () { send({ t: 'subs', v: 'es' }); }];
+    if (/audio.*(ingles|original)/.test(t)) return ['Audio en inglés', function () { send({ t: 'alang', v: 'en' }); }];
+    if (/audio.*(espanol|latino|doblad)/.test(t)) return ['Audio en español', function () { send({ t: 'alang', v: 'es' }); }];
+    if (/(silencio|silencia|mute|calla)/.test(t)) return ['Silencio', function () { send({ t: 'mute' }); }];
+    if (/(sube|subir|mas fuerte|aumenta).*(volumen)?/.test(t) && /(volumen|fuerte|sube)/.test(t)) return ['Subir volumen', function () { send({ t: 'vol', d: 10 }); }];
+    if (/(baja|bajar|mas bajo|disminuye)/.test(t)) return ['Bajar volumen', function () { send({ t: 'vol', d: -10 }); }];
+    if (/(adelanta|avanza|siguiente)/.test(t)) return ['Adelantar 30 segundos', function () { send({ t: 'key', k: 'FF' }); }];
+    if (/(regresa|retrocede|atrasa|repite)/.test(t)) return ['Regresar 30 segundos', function () { send({ t: 'key', k: 'REW' }); }];
+    if (/(pausa|pausar|deten|para\b|alto)/.test(t)) return ['Pausa', function () { if (playing) send({ t: 'key', k: 'PLAY' }); }];
+    if (/(continua|reproduce|play|sigue|reanuda|dale)/.test(t)) return ['Reproducir', function () { if (!playing) send({ t: 'key', k: 'PLAY' }); }];
+    return null;
+  }
+  function voEl() {
+    var el = $('voiceOv'); if (el) return el;
+    el = document.createElement('div'); el.id = 'voiceOv'; el.hidden = true;
+    var h = '<div class="vo-card"><button class="vo-mic" data-act="voMic" aria-label="Hablar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>' +
+      '<p class="vo-st" id="voSt">Te escucho…</p><p class="vo-tx" id="voTx"></p><p class="vo-hint">Prueba diciendo</p><div class="vo-chips">';
+    for (var i = 0; i < VO_CHIPS.length; i++) h += '<button data-vosay="' + esc(VO_CHIPS[i]) + '">«' + esc(VO_CHIPS[i]) + '»</button>';
+    el.innerHTML = h + '</div><button class="vo-x" data-act="voClose">Cerrar</button></div>';
+    el.addEventListener('click', function (e) { if (e.target === el) voClose(); });
+    document.body.appendChild(el); return el;
+  }
+  function voSet(st, tx, on) { $('voSt').textContent = st; $('voTx').textContent = tx || ''; $('voiceOv').querySelector('.vo-mic').classList.toggle('on', !!on); }
+  function voRun(raw) {
+    var p = voParse(raw);
+    if (!p) { voSet('No entendí, intenta otra vez', '«' + raw + '»', false); return; }
+    voSet('Listo: ' + p[0], '«' + raw + '»', false); buzz(); p[1]();
+    send({ t: 'notice', text: '🎙 ' + (S.name || 'Celular') + ': «' + raw + '»' });
+    clearTimeout(S.voT); S.voT = setTimeout(voClose, 1600);
+  }
+  function voListen() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (S.voRec) { try { S.voRec.abort(); } catch (e) { /* ignore */ } S.voRec = null; }
+    if (!SR) { voSet('Elige una frase para probar', 'El dictado no está disponible en este navegador', false); return; }
+    var rec; try { rec = new SR(); } catch (e) { voSet('Elige una frase para probar', '', false); return; }
+    S.voRec = rec; rec.lang = 'es-MX'; rec.interimResults = true; rec.maxAlternatives = 1;
+    var done = false;
+    rec.onresult = function (e) { var r = e.results[e.results.length - 1], t = r[0].transcript; $('voTx').textContent = '«' + t + '»'; if (r.isFinal && !done) { done = true; voRun(t); } };
+    rec.onerror = function () { if (!done) voSet('No pude escucharte', 'Toca el micrófono o elige una frase', false); };
+    rec.onend = function () { S.voRec = null; if (!done && !$('voiceOv').hidden) $('voiceOv').querySelector('.vo-mic').classList.remove('on'); };
+    try { rec.start(); voSet('Te escucho…', '', true); } catch (e) { voSet('Elige una frase para probar', '', false); }
+  }
+  function openVoice() { clearTimeout(S.voT); voEl().hidden = false; buzz(); voListen(); }
+  function voClose() { clearTimeout(S.voT); if (S.voRec) { try { S.voRec.abort(); } catch (e) { /* ignore */ } S.voRec = null; } var el = $('voiceOv'); if (el) el.hidden = true; }
   function fakeCommand(cmd) {
     var f = S.fake, n = f.name;
     if (cmd.t === 'peek' || cmd.t === 'vote') return;
@@ -1256,6 +1309,10 @@
     else if (act === 'mPromo') { toast(C.MATCH.halftime.sponsors[Number(g('data-i'))][1] + ' · promoción simulada'); }
     else if (act === 'power') { send({ t: 'power' }); if (!S.fake) toast(S.room && S.room.off ? 'Encendiendo la TV' : 'Apagando la TV'); }
     else if (act === 'openAudio') openAudio();
+    else if (act === 'voice') openVoice();
+    else if (act === 'voMic') voListen();
+    else if (act === 'voClose') voClose();
+    else if (g('data-vosay')) voRun(g('data-vosay'));
     else if (act === 'openSubs') openSubs();
     else if (g('data-amode')) { S.room.amode = g('data-amode'); send({ t: 'amode', v: S.room.amode }); var st1 = $('sheet').scrollTop; openAudio(); $('sheet').scrollTop = st1; paintMvMode(S.room); }
     else if (g('data-alang')) { S.room.alang = g('data-alang'); send({ t: 'alang', v: S.room.alang }); var st2 = $('sheet').scrollTop; openSubs(); $('sheet').scrollTop = st2; paintMvMode(S.room); }
