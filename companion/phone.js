@@ -786,12 +786,17 @@
     setTimeout(function () { if (!ndOpenNow() && S.cardKind === 'series') openNowDetail(); else if (ndOpenNow()) ndToNewest(); }, 900);
   }
   /* al terminar: más datos curiosos y todo el soundtrack */
-  function mvEndSeriesHtml() {
-    var m = MV.series, songs = mvSongs('series'), facts = (m.facts || []).concat(m.moreFacts || []), h = '<h2>Terminó Los Pecadores</h2>';
-    h += '<p class="mvx-also">Todo el soundtrack</p><div class="mv-list">';
-    for (var i = 0; i < songs.length; i++) h += '<div class="opt"><span class="ic">♪</span><span class="grow"><span class="t">' + esc(songs[i].t) + '</span><span class="s">' + esc(songs[i].a) + '</span></span><button class="dots" data-mvmore="series:' + i + '" aria-label="Más opciones">⋮</button></div>';
-    h += '</div><p class="sub" style="margin-top:8px">Música original de Ludwig Göransson.</p><p class="mvx-also">Más datos curiosos</p><div class="mv-list">';
+  /* v8.00 · al terminar: datos curiosos, películas recomendadas y calificar (sin soundtrack) */
+  function mvEndSeriesHtml(d) {
+    var m = MV.series, facts = (m.facts || []).concat(m.moreFacts || []), h = '<h2>Terminó Los Pecadores</h2>', rate = +(ls.get('cp-rate-series') || 0);
+    h += '<p class="mvx-also">Califica la película</p><div class="mvx-rate">';
+    for (var st = 1; st <= 5; st++) h += '<button class="' + (st <= rate ? 'on' : '') + '" data-mvstar="' + st + '" aria-label="' + st + ' de 5">★</button>';
+    h += '<span>' + (rate ? ['', 'No me gustó', 'Regular', 'Buena', 'Muy buena', '¡Me encantó!'][rate] : 'Toca una estrella') + '</span></div>';
+    h += '<p class="mvx-also">Datos curiosos</p><div class="mv-list">';
     for (var f = 0; f < facts.length; f++) h += '<div class="opt"><span class="ic">' + (f + 1) + '</span><span class="grow"><span class="t" style="font-weight:600">' + esc(facts[f]) + '</span></span></div>';
+    var recs = d && d.recommendations && d.recommendations.results && d.recommendations.results.length ? d.recommendations.results.slice(0, 8).map(function (x) { return [x.title, (x.release_date || '').substring(0, 4), x.poster_path]; }) : m.recs;
+    h += '</div><p class="mvx-also">Películas recomendadas</p><div class="mv-recs">';
+    for (var r = 0; r < recs.length; r++) h += '<button class="mv-rec" data-mvrec="' + esc(recs[r][0]) + '">' + (recs[r][2] ? '<img src="' + TP + 'w185' + recs[r][2] + '" alt="" loading="lazy">' : '<span class="ph">🎬</span>') + '<b>' + esc(recs[r][0]) + '</b>' + (recs[r][1] ? '<small>' + esc(recs[r][1]) + '</small>' : '') + '</button>';
     return h + '</div>';
   }
   /* 1) al elegir la película: la ficha del juego ¿Qué vemos? */
@@ -851,7 +856,7 @@
   /* 3) al terminar: soundtrack y recomendadas */
   function mvSongs(k) { if (MV[k] && MV[k].songs) return MV[k].songs; var l = [], sc = C.SERIES.scenes; for (var i = 0; i < sc.length; i++) l.push(sc[i].song); return l; }
   function mvEndHtml(k, d) {
-    if (k === 'series') return mvEndSeriesHtml() + '<button class="btn" data-act="closeSheet" style="margin-top:16px">Listo</button>';
+    if (k === 'series') return mvEndSeriesHtml(d) + '<button class="btn" data-act="closeSheet" style="margin-top:16px">Listo</button>';
     var m = MV[k], h = mvHead(k, d, 'Terminó en la TV'), songs = mvSongs(k);
     h += '<p class="lf">Soundtrack</p><div class="mv-list">';
     for (var i = 0; i < songs.length; i++) h += '<div class="opt"><span class="ic">♪</span><span class="grow"><span class="t">' + esc(songs[i].t) + '</span><span class="s">' + esc(songs[i].a) + '</span></span><button class="dots" data-mvmore="' + k + ':' + i + '" aria-label="Más opciones">⋮</button></div>';
@@ -1131,7 +1136,7 @@
      La tarjeta avisa "Nuevo · …" con un punto que late; al tocarla, la vista desplegada muestra lo nuevo arriba
      y debajo la información de siempre. Dentro de la app iOS (sin tarjeta) siguen saliendo como hojas. */
   var NEWS_LBL = { mpre: 'Previa del partido', mgoal: 'Jugada clave', mht: 'Medio tiempo', match: 'Datos del partido',
-    'mv-info': 'Información', 'mv-extra': 'Datos extra', 'mv-end': 'Datos curiosos y soundtrack', rstart: 'Ingredientes', rend: 'Receta completa', offer: 'Sugerencia' };
+    'mv-info': 'Información', 'mv-extra': 'Datos extra', 'mv-end': 'Terminó · califica y descubre más', rstart: 'Ingredientes', rend: 'Receta completa', offer: 'Sugerencia' };
   var NEWS_BASE = { 'mv-info': 1, mpre: 1, rstart: 1 };   /* ya es la información de siempre: solo se avisa, no se repite */
   var NEWS_RE = { match: function () { openMatchSheet(); }, mgoal: function () { openGoal(); }, mht: function () { openHT(); }, rend: function () { openRecipeEnd(); } };
   S.news = [];
@@ -1449,6 +1454,7 @@
     else if (act === 'amSave') { closeMusicMenu(); saveSong(S.mSong); }
     else if (act === 'amClose') closeMusicMenu();
     else if (g('data-mvsong')) { var ms = g('data-mvsong').split(':'); saveSong(ms[1] === 's' ? sceneNow().song : mvSongs(ms[0])[Number(ms[1])]); }
+    else if (g('data-mvstar')) { ls.set('cp-rate-series', g('data-mvstar')); buzz(); reSheet(function () { openSheet('mv-end', mvEndHtml('series', MVD.series || null)); }); toast('¡Gracias por calificar Los Pecadores!'); }
     else if (g('data-mvrec')) toast('Agregada a tu lista: ' + g('data-mvrec'));
     else if (act === 'pause') { send({ t: 'pause' }); toast('Pausado: mira la TV'); }
     else if (act === 'play') { send({ t: 'play' }); if (el.closest && el.closest('#nowDetail')) closeNowDetail(); }
