@@ -199,7 +199,7 @@
     if (item.id === 'swipe') return 'background:radial-gradient(30% 55% at 50% 35%,rgba(243,139,201,.5) 0%,rgba(243,139,201,0) 100%),linear-gradient(135deg,#2A1450 0%,#5A2A78 55%,#1A2A6A 100%)';
     if (item.id === 'bunny') return 'background:#000 url(' + C.BUNNY.poster + ') center/cover no-repeat';
     if (item.id === 'avengers') return 'background:url(' + (AVG.backdrop ? QV.catalog.img(AVG.backdrop, 'w780') : C.AVENGERS.poster) + ') center/cover no-repeat,#000 url(' + C.AVENGERS.poster + ') center/cover no-repeat';
-    if (item.id === 'friends') { var fi = frnImg(0), fa = C.FRIENDS.art; return (fi ? 'background:#000 url(' + QV.catalog.img(fi, 'w780') + ') center/cover no-repeat,' : 'background:') + 'linear-gradient(150deg,' + fa[0] + ',' + fa[1] + ' 60%,' + fa[2] + ')'; }
+    if (item.id === 'friends') { var fi = frnImg(0), fa = C.FRIENDS.art; return 'background:' + (fi ? 'url(' + QV.catalog.img(fi, 'w780') + ') center/cover no-repeat,' : '') + 'linear-gradient(150deg,' + fa[0] + ',' + fa[1] + ' 60%,' + fa[2] + ')'; }
     if (item.id === 'ship') return 'background:url(img/nave.jpg?v=7.8) center/cover no-repeat,radial-gradient(1.5px 1.5px at 25% 30%,#fff 50%,rgba(255,255,255,0) 51%),radial-gradient(1.5px 1.5px at 70% 25%,#fff 50%,rgba(255,255,255,0) 51%),radial-gradient(35% 35% at 70% 75%,rgba(127,214,255,.45) 0%,rgba(127,214,255,0) 70%),linear-gradient(180deg,#070512,#2A1E60)';
     if (item.id === 'recipe') return 'background:url(' + C.PHOTOS.recipe + '640) center/cover no-repeat,radial-gradient(40% 45% at 72% 40%,rgba(255,196,92,.55) 0%,rgba(255,196,92,0) 70%),linear-gradient(150deg,#3E7A3A 0%,#1E3A1C 100%)';
     if (item.id === 'tv') return 'background:linear-gradient(150deg,#3D7BE8,#2E7D49 55%,#3A2160)';
