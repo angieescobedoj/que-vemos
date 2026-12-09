@@ -1,6 +1,6 @@
 // Proxy del catálogo de películas (TMDB) para el prototipo Companion · Cloudflare Worker
 // La llave va como secreto TMDB_KEY en Cloudflare (Settings → Variables and Secrets), nunca en el código.
-const ALLOWED = /^\/(search\/movie|movie\/\d+(\/images)?|watch\/providers\/(movie|tv))$/;
+const ALLOWED = /^\/(search\/movie|movie\/\d+(\/images)?|tv\/\d+(\/season\/\d+(\/episode\/\d+)?)?(\/images)?|watch\/providers\/(movie|tv))$/;
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Access-Control-Allow-Headers': '*' };
 
 export default {

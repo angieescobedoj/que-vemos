@@ -29,7 +29,7 @@
   var D = load();
 
   var MATCH = D.match, SERIES = D.series, GAME = D.game, SHIP = D.ship, SWIPE = D.swipe, PHOTOS = D.photos, RECIPE = D.recipe,
-    BUNNY = D.bunny, AVENGERS = D.avengers, CHANNELS = D.channels, MATCH_SRC = D.matchSrc, APPS = D.apps, LIVE = D.live,
+    BUNNY = D.bunny, AVENGERS = D.avengers, FRIENDS = D.friends, CHANNELS = D.channels, MATCH_SRC = D.matchSrc, APPS = D.apps, LIVE = D.live,
     GENRE_NAMES = D.genreNames, MOVIES = D.movies;
 
   /* Reloj simulado del partido (TV y celular lo calculan igual a partir de matchStart):
@@ -74,13 +74,14 @@
     if (id === 'tv') return LIVE;
     if (id === 'bunny') return BUNNY;
     if (id === 'avengers') return AVENGERS;
+    if (id === 'friends') return FRIENDS;
     if (id === 'recipe') return RECIPE;
     if (id === 'ship') return SHIP;
     for (var i = 0; i < APPS.length; i++) if (APPS[i].id === id) return APPS[i];
     return null;
   }
-  function all() { return [SERIES, BUNNY, RECIPE, AVENGERS, MATCH, LIVE].concat(APPS).concat([GAME, SHIP, SWIPE]); }
+  function all() { return [SERIES, BUNNY, RECIPE, AVENGERS, FRIENDS, MATCH, LIVE].concat(APPS).concat([GAME, SHIP, SWIPE]); }
 
   CP.content = { DATA: D, MOVIE_INFO: D.movieInfo, MATCH_SRC: MATCH_SRC,
-    MATCH: MATCH, matchClock: matchClock, SERIES: SERIES, GAME: GAME, SWIPE: SWIPE, SHIP: SHIP, offerSource: offerSource, BUNNY: BUNNY, AVENGERS: AVENGERS, RECIPE: RECIPE, PHOTOS: PHOTOS, recipeStep: recipeStep, MOVIES: MOVIES, recommend: recommend, movieById: movieById, GENRE_NAMES: GENRE_NAMES, CHANNELS: CHANNELS, channel: channel, APPS: APPS, LIVE: LIVE, sceneAt: sceneAt, fmt: fmt, byId: byId, all: all };
+    MATCH: MATCH, matchClock: matchClock, SERIES: SERIES, GAME: GAME, SWIPE: SWIPE, SHIP: SHIP, offerSource: offerSource, BUNNY: BUNNY, AVENGERS: AVENGERS, FRIENDS: FRIENDS, RECIPE: RECIPE, PHOTOS: PHOTOS, recipeStep: recipeStep, MOVIES: MOVIES, recommend: recommend, movieById: movieById, GENRE_NAMES: GENRE_NAMES, CHANNELS: CHANNELS, channel: channel, APPS: APPS, LIVE: LIVE, sceneAt: sceneAt, fmt: fmt, byId: byId, all: all };
 })(window.CP = window.CP || {});

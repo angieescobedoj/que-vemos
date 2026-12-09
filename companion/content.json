@@ -858,6 +858,26 @@
     "tmdbQuery": "Avengers: Doomsday",
     "tmdbYear": 2026
   },
+  "friends": {
+    "id": "friends",
+    "kind": "video",
+    "title": "El de la ecografía al final",
+    "sub": "Friends · T1 E2",
+    "show": "Friends",
+    "season": 1,
+    "episode": 2,
+    "tag": "Serie",
+    "src": "video/friends.mp4?v=1",
+    "poster": "",
+    "dur": 90,
+    "credit": "Demo · fotos del episodio de TMDB",
+    "tmdbTv": 1668,
+    "art": [
+      "#6B4E8C",
+      "#3A2A55",
+      "#161022"
+    ]
+  },
   "channels": [
     {
       "n": 2,
@@ -2313,6 +2333,369 @@
       "moreFacts": [
         "Los hermanos Russo, directores de Infinity War y Endgame, regresan a dirigir.",
         "Se estrena en cines en diciembre de 2026."
+      ]
+    },
+    "friends": {
+      "id": "info-friends",
+      "kind": "episode",
+      "title": "El de la ecografía al final",
+      "show": "Friends",
+      "tv": {
+        "id": 1668,
+        "season": 1,
+        "episode": 2
+      },
+      "fallback": {
+        "overview": "Carol, la exesposa de Ross, llega al museo donde él trabaja para decirle que está embarazada. Mientras tanto, Monica limpia el departamento como loca porque sus papás vienen a cenar, y Rachel pierde el anillo de compromiso que tiene que devolverle a Barry.",
+        "year": "1994",
+        "airDate": "1994-09-29",
+        "genres": "Comedia",
+        "runtime": 23,
+        "rating": 8.4,
+        "director": "James Burrows",
+        "writers": "David Crane, Marta Kauffman",
+        "cast": [
+          [
+            "Jennifer Aniston",
+            "Rachel Green"
+          ],
+          [
+            "Courteney Cox",
+            "Monica Geller"
+          ],
+          [
+            "Lisa Kudrow",
+            "Phoebe Buffay"
+          ],
+          [
+            "Matt LeBlanc",
+            "Joey Tribbiani"
+          ],
+          [
+            "Matthew Perry",
+            "Chandler Bing"
+          ],
+          [
+            "David Schwimmer",
+            "Ross Geller"
+          ]
+        ],
+        "guests": [
+          [
+            "Anita Barone",
+            "Carol Willick"
+          ],
+          [
+            "Jessica Hecht",
+            "Susan Bunch"
+          ],
+          [
+            "Christina Pickles",
+            "Judy Geller"
+          ],
+          [
+            "Elliott Gould",
+            "Jack Geller"
+          ],
+          [
+            "Mitchell Whitfield",
+            "Barry Farber"
+          ],
+          [
+            "Joan Pringle",
+            "Dra. Oberman"
+          ],
+          [
+            "Christopher Miranda",
+            "Robbie"
+          ],
+          [
+            "Merrill Markoe",
+            "Marsha"
+          ]
+        ]
+      },
+      "facts": [
+        "Es la primera aparición de Jack y Judy Geller, los papás de Ross y Monica (Elliott Gould y Christina Pickles).",
+        "Aquí aparece Carol por primera vez y la interpreta Anita Barone; en los siguientes episodios el papel pasó a Jane Sibbett.",
+        "Es el primer episodio en que se ve a Ross trabajando en el museo.",
+        "Es el primer episodio en que se menciona al vecino desnudo de enfrente («Ugly Naked Guy»).",
+        "El título avisa cuándo pasa lo más importante: la ecografía de Carol es al final.",
+        "Lo escribieron los creadores de la serie, David Crane y Marta Kauffman, y lo dirigió James Burrows."
+      ],
+      "songs": [
+        {
+          "t": "I'll Be There for You (tema de Friends)",
+          "a": "The Rembrandts"
+        }
+      ],
+      "composer": "Michael Skloff",
+      "next": [
+        [
+          "T1 E3",
+          "The One with the Thumb",
+          "1994-10-06"
+        ],
+        [
+          "T1 E4",
+          "The One with George Stephanopoulos",
+          "1994-10-13"
+        ]
+      ],
+      "recs": [],
+      "people": {
+        "Elliott Gould": [
+          [
+            "Ocean's Eleven",
+            "2001"
+          ],
+          [
+            "M*A*S*H",
+            "1970"
+          ]
+        ],
+        "Jessica Hecht": [
+          [
+            "Breaking Bad (serie)",
+            "2008"
+          ]
+        ],
+        "Christina Pickles": [
+          [
+            "Romeo + Julieta",
+            "1996"
+          ]
+        ]
+      },
+      "scenes": [
+        {
+          "from": 0,
+          "to": 14,
+          "place": "Central Perk",
+          "art": [
+            "#7A4A2A",
+            "#4A2C1A",
+            "#1E120A"
+          ],
+          "cast": [
+            [
+              "Rachel Green",
+              "Jennifer Aniston"
+            ],
+            [
+              "Monica Geller",
+              "Courteney Cox"
+            ],
+            [
+              "Phoebe Buffay",
+              "Lisa Kudrow"
+            ],
+            [
+              "Joey Tribbiani",
+              "Matt LeBlanc"
+            ],
+            [
+              "Chandler Bing",
+              "Matthew Perry"
+            ]
+          ],
+          "loc": {
+            "name": "Central Perk",
+            "when": "La cafetería de siempre",
+            "facts": [
+              "Es la cafetería donde se reúne el grupo en casi todos los episodios.",
+              "Rachel ya trabajaba ahí como mesera desde el primer episodio."
+            ]
+          }
+        },
+        {
+          "id": "song-friends-intro",
+          "from": 14,
+          "to": 22,
+          "place": "Entrada de la serie",
+          "song": 0,
+          "art": [
+            "#C8A23A",
+            "#7A4E8C",
+            "#1E1430"
+          ],
+          "cast": [
+            [
+              "Rachel Green",
+              "Jennifer Aniston"
+            ],
+            [
+              "Monica Geller",
+              "Courteney Cox"
+            ],
+            [
+              "Phoebe Buffay",
+              "Lisa Kudrow"
+            ],
+            [
+              "Joey Tribbiani",
+              "Matt LeBlanc"
+            ],
+            [
+              "Chandler Bing",
+              "Matthew Perry"
+            ],
+            [
+              "Ross Geller",
+              "David Schwimmer"
+            ]
+          ],
+          "loc": {
+            "name": "La fuente de la entrada",
+            "when": "Créditos de entrada",
+            "facts": [
+              "La música del tema es de Michael Skloff, esposo de Marta Kauffman, una de las creadoras.",
+              "The Rembrandts grabaron después una versión completa que se volvió sencillo en 1995."
+            ]
+          }
+        },
+        {
+          "from": 22,
+          "to": 38,
+          "place": "El museo",
+          "art": [
+            "#5A6A7A",
+            "#2E3A48",
+            "#10161E"
+          ],
+          "cast": [
+            [
+              "Ross Geller",
+              "David Schwimmer"
+            ],
+            [
+              "Carol Willick",
+              "Anita Barone"
+            ],
+            [
+              "Marsha",
+              "Merrill Markoe"
+            ]
+          ],
+          "loc": {
+            "name": "El museo donde trabaja Ross",
+            "when": "Carol llega con una noticia",
+            "facts": [
+              "Es la primera vez que se ve a Ross en su trabajo.",
+              "Ross está armando una exhibición de hombres de las cavernas.",
+              "El mismo edificio se usa después como biblioteca en otro episodio."
+            ]
+          }
+        },
+        {
+          "from": 38,
+          "to": 54,
+          "place": "Departamento de Monica",
+          "art": [
+            "#6B4E8C",
+            "#3A2A55",
+            "#161022"
+          ],
+          "cast": [
+            [
+              "Monica Geller",
+              "Courteney Cox"
+            ],
+            [
+              "Rachel Green",
+              "Jennifer Aniston"
+            ],
+            [
+              "Judy Geller",
+              "Christina Pickles"
+            ],
+            [
+              "Jack Geller",
+              "Elliott Gould"
+            ],
+            [
+              "Ross Geller",
+              "David Schwimmer"
+            ]
+          ],
+          "loc": {
+            "name": "Departamento de Monica",
+            "when": "La cena con los papás",
+            "facts": [
+              "El anillo de compromiso de Rachel terminó dentro de la lasaña.",
+              "Es la primera vez que salen Jack y Judy Geller."
+            ]
+          }
+        },
+        {
+          "from": 54,
+          "to": 70,
+          "place": "Consultorio de Barry",
+          "art": [
+            "#3A7A8A",
+            "#1E4450",
+            "#0A1A20"
+          ],
+          "cast": [
+            [
+              "Rachel Green",
+              "Jennifer Aniston"
+            ],
+            [
+              "Barry Farber",
+              "Mitchell Whitfield"
+            ],
+            [
+              "Robbie",
+              "Christopher Miranda"
+            ]
+          ],
+          "loc": {
+            "name": "Consultorio de Barry",
+            "when": "Rachel devuelve el anillo",
+            "facts": [
+              "Aquí se revela que Barry, el exprometido de Rachel, es dentista.",
+              "Años después, Jennifer Aniston interpretó a una dentista en Quiero matar a mi jefe (2011)."
+            ]
+          }
+        },
+        {
+          "from": 70,
+          "to": 90,
+          "place": "La ecografía",
+          "art": [
+            "#2E4A6E",
+            "#1A2A44",
+            "#0A0E1A"
+          ],
+          "cast": [
+            [
+              "Ross Geller",
+              "David Schwimmer"
+            ],
+            [
+              "Carol Willick",
+              "Anita Barone"
+            ],
+            [
+              "Susan Bunch",
+              "Jessica Hecht"
+            ],
+            [
+              "Dra. Oberman",
+              "Joan Pringle"
+            ]
+          ],
+          "loc": {
+            "name": "El consultorio de la doctora",
+            "when": "La ecografía, al final",
+            "facts": [
+              "Por esta escena el episodio se llama así: la ecografía es al final.",
+              "Ross discute con Susan por el apellido que llevará el bebé.",
+              "Al cierre, Rachel habla por teléfono con Mindy, su dama de honor, que aparece más adelante en la temporada."
+            ]
+          }
+        }
       ]
     }
   }

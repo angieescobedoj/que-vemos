@@ -630,3 +630,7 @@ body{font:var(--t-body)}
 .sub-line[hidden],.am-badge[hidden]{display:none}
 .am-badge{position:absolute;right:4vw;top:6vh;z-index:5;font:var(--t-caption);font-weight:600;color:#fff;background:rgba(0,0,3,.65);border:1px solid rgba(255,255,255,.25);
   padding:var(--s1) var(--s3);border-radius:999px;pointer-events:none}
+/* v8.04 · Friends: fotos del episodio encima del video-reloj; sin foto, el nombre de la escena */
+.eshow{background:#161022}
+.es-t{position:absolute;left:0;right:0;top:42%;text-align:center;font-size:44px;font-weight:800;color:rgba(255,255,255,.85);letter-spacing:.02em;text-shadow:0 2px 18px rgba(0,0,0,.5)}
+.es-t:empty{display:none}

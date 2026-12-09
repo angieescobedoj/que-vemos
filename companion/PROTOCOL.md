@@ -49,7 +49,7 @@ La TV publica **cuando algo cambia** (con agrupamiento de 250 ms) y además un *
 | Campo | Tipo | Ejemplo | Notas |
 |---|---|---|---|
 | `content` | string | `"series"` | Qué hay en el reproductor: `live` (canal), `match`, `series` (Los Pecadores), `video` (ver `vid`), `recipe`, `movie` (rentada / Anytime) |
-| `vid` | string | `"bunny"` | Con `content: "video"`: `bunny` o `avengers` |
+| `vid` | string | `"bunny"` | Con `content: "video"`: `bunny`, `avengers` o `friends` (episodio de serie) |
 | `channel` | int | `5` | Canal sintonizado (2, 5, 7, 9) |
 | `playing` | bool | `true` | |
 | `pos`, `posAt` | s, ms | `12`, `1796…` | Posición. **Actual = `pos + (ahora − posAt)/1000` si `playing`** |
@@ -85,7 +85,7 @@ Siempre existe mientras `screen === "player"` (y también en juegos y apps). `nu
 | Campo | Notas |
 |---|---|
 | `kind` | `live`, `match`, `series`, `video`, `recipe`, `movie`, `game` (o `app`) |
-| `id` | `series`, `match`, `recipe`, `bunny`, `avengers`, `ch-5` (canal), `game` / `ship`, o para `movie` el id de la oferta de la que viene (`offer-anytime-match`) |
+| `id` | `series`, `match`, `recipe`, `bunny`, `avengers`, `friends`, `ch-5` (canal), `game` / `ship`, o para `movie` el id de la oferta de la que viene (`offer-anytime-match`) |
 | `image` | URL https absoluta, 16:9. Puede venir vacía (p. ej. apps): usen su propio respaldo |
 | `pos`, `posAt`, `dur` | Segundos / ms. En vivo: `dur: 0`, `live: true` |
 
@@ -97,7 +97,7 @@ Cada evento trae un `seq` (ms). El cliente lo muestra **una sola vez**, cuando e
 |---|---|---|
 | `moment` | `{seq, phase, kind, id, ref}` | **Evento genérico (proto 1).** Ver sección 3 |
 | `mev` | `{k, seq}` | Partido: `k` = `pre` (empieza), `goal`, `ht` (medio tiempo) |
-| `fin` | `{seq, id}` | Terminó un contenido: `id` = `series`, `bunny`, `avengers`, `recipe` |
+| `fin` | `{seq, id}` | Terminó un contenido: `id` = `series`, `bunny`, `avengers`, `friends`, `recipe` |
 | `offer` | `{seq, ch}` o null | Al pausar un canal o el partido: sugerencia (`ch` = número de canal o `"match"`). Datos en `content.json` → `channels[].offer` / `matchSrc.offer` |
 | `recipeSeq` | ms | La receta se mandó al celular (ingredientes y tiendas) |
 | `songSeq` | ms | Heredado (ya no se usa) |
@@ -115,11 +115,11 @@ Se publican **además** de `mev`, `fin`, `offer` y `recipeSeq` (que siguen igual
 
 | `phase` | Cuándo | `ref` (bloque en `content.json`) |
 |---|---|---|
-| `start` | Empieza un contenido o un juego | `info-series`, `info-bunny`, `info-avengers`, `match`, `recipe`, `ch-5`, `game`, `ship`, `offer-…` (películas rentadas / Anytime) |
-| `during` | Algo pasa sin pausar | `song-scene-2` (empieza a sonar la canción en Los Pecadores, s 16), `recipe` (llega la receta al celular) |
+| `start` | Empieza un contenido o un juego | `info-series`, `info-bunny`, `info-avengers`, `info-friends`, `match`, `recipe`, `ch-5`, `game`, `ship`, `offer-…` (películas rentadas / Anytime) |
+| `during` | Algo pasa sin pausar | `song-scene-2` (empieza a sonar la canción en Los Pecadores, s 16), `song-friends-intro` (tema de Friends en la entrada, s 14), `recipe` (llega la receta al celular) |
 | `key` | Jugada clave del partido | `goal-27`, `halftime` |
 | `pause` | Pausa (no cerca del final) | Los Pecadores: `scene-1`…`scene-3`; videos: `info-…`; partido: `offer-anytime-match`; canales: `offer-delivery-5`, `offer-facts-7`, `offer-shop-9` (o `ch-2` sin oferta) |
-| `end` | Terminó | `info-series`, `info-bunny`, `info-avengers`, `recipe` |
+| `end` | Terminó | `info-series`, `info-bunny`, `info-avengers`, `info-friends`, `recipe` |
 
 Ejemplo de secuencia real (partido y luego Los Pecadores):
 `start match/match` → `key match/goal-27` → `pause match/offer-anytime-match` → `key match/halftime` → `start series/info-series` → `during series/song-scene-2` → `end series/info-series`.
@@ -167,7 +167,7 @@ Todos llevan `t` y `seq`. Con la TV en reposo (`off`) solo funcionan `power` y `
 | `chstep` | `d` (±1) | Canal arriba / abajo | en Los Pecadores |
 | `channel` | `n` | Sintoniza el canal `n` | — |
 | `app` | `id` | Abre una app (`netflix`, `prime`, `youtube`, `ondemand`…) | — |
-| `open` | `id`, `from` (opcional: `"start"`) | Abre contenido: `series`, `bunny`, `avengers`, `recipe`, `match`, `tv`, `game`, `ship`, `swipe`, o una app | id desconocido |
+| `open` | `id`, `from` (opcional: `"start"`) | Abre contenido: `series`, `bunny`, `avengers`, `friends`, `recipe`, `match`, `tv`, `game`, `ship`, `swipe`, o una app | id desconocido |
 | `search` | `q` | Busca en la TV | — |
 | `offer` | `ch` (canal o `"match"`) | Abre la oferta en la TV (renta On Demand / Anytime) | canal sin oferta |
 | `notice` | `text` | Muestra un aviso en la TV | — |
@@ -188,10 +188,11 @@ Todos llevan `t` y `seq`. Con la TV en reposo (`off`) solo funcionan `power` y `
 | `match` | Partido (equipos, alineaciones, estadísticas, historial, tabla, lesionados, `goal` (`id: goal-27`), `halftime` (`id: halftime`), video) |
 | `matchSrc` | Oferta al pausar el partido (`offer.id: offer-anytime-match`) |
 | `series` | Los Pecadores: `scenes[]` (`scene-1`…`scene-3`, con elenco, canción y productos), `liveSong` (`song-scene-2`) |
-| `movieInfo` | Ficha por película (`info-series`, `info-bunny`, `info-avengers`): sinopsis de respaldo, reparto, datos curiosos, soundtrack y recomendadas |
+| `movieInfo` | Ficha por película (`info-series`, `info-bunny`, `info-avengers`): sinopsis de respaldo, reparto, datos curiosos, soundtrack y recomendadas. `info-friends` es la ficha de un **episodio** (`kind: "episode"`, `tv: {id, season, episode}`): sinopsis, guion, invitados, datos curiosos y escenas del episodio, no de la serie |
 | `recipe` | Receta: pasos, ingredientes, tiendas, fotos (`id: recipe`) |
 | `channels` | Canales 2, 5, 7, 9 (`ch-2`…`ch-9`) y sus ofertas (`offer-delivery-5`, `offer-facts-7`, `offer-shop-9`) |
 | `bunny`, `avengers` | Videos |
+| `friends` | Episodio de serie (Friends T1 E2). `kind: "video"`; el video de la demo es solo el reloj (90 s sin imagen ni sonido) y la TV muestra fotos del episodio de TMDB por escena |
 | `game`, `ship`, `swipe` | Juegos |
 | `apps`, `live`, `photos`, `genreNames`, `movies` | Apps del decodificador, TV en vivo, fotos, catálogo de "Noche de películas" |
 
@@ -202,7 +203,7 @@ Reglas: JSON puro; **todo bloque al que apunte `moment.ref` tiene un `id` único
 ## 7. Seguridad
 
 - **Firebase**: la llave web de Firebase va en el código del cliente (es normal en Firebase); lo que protege son las **reglas de Firestore**, que hoy están **abiertas para el prototipo**: cualquiera con el código de sala puede escribir. Antes de usuarios reales: reglas + autenticación, y códigos más largos o con caducidad.
-- **TMDB** (catálogo de películas): desde v7.90 el companion pide todo a un **proxy** (`https://companion-tmdb.angieescobedoj.workers.dev`, Cloudflare Worker; código en `functions/tmdb-worker/worker.js`). La llave vive ahí como secreto `TMDB_KEY` y **ya no está en el código del companion**. El proxy solo acepta GET a `/search/movie`, `/movie/{id}`, `/movie/{id}/images` y `/watch/providers/{movie|tv}`; los parámetros son los mismos que en TMDB, sin `api_key`. Todas las URLs se arman en `companion/tmdb.js` (`CP.tmdb(path, query)`).
+- **TMDB** (catálogo de películas): desde v7.90 el companion pide todo a un **proxy** (`https://companion-tmdb.angieescobedoj.workers.dev`, Cloudflare Worker; código en `functions/tmdb-worker/worker.js`). La llave vive ahí como secreto `TMDB_KEY` y **ya no está en el código del companion**. El proxy solo acepta GET a `/search/movie`, `/movie/{id}`, `/movie/{id}/images`, `/tv/{id}`, `/tv/{id}/images`, `/tv/{id}/season/{n}`, `/tv/{id}/season/{n}/episode/{n}` (+ `/images`) y `/watch/providers/{movie|tv}`; los parámetros son los mismos que en TMDB, sin `api_key`. Todas las URLs se arman en `companion/tmdb.js` (`CP.tmdb(path, query)`).
   - Queda pendiente: el juego de matches (`index.html` de la raíz y `src/services/catalog.js`) todavía usa la llave directa, y la llave sigue en el historial del repo. Antes de **rotarla** en TMDB hay que pasar también el juego al proxy; si no, el juego deja de cargar películas.
   - Alternativa preparada (no desplegada): `functions/tmdb-proxy`, la misma idea como Cloud Function de Firebase.
 
@@ -212,5 +213,6 @@ Reglas: JSON puro; **todo bloque al que apunte `moment.ref` tiene un `id` único
 
 | Versión | Fecha | Cambios |
 |---|---|---|
+| — (v8.04) | 9 dic 2026 | Nuevo contenido `friends` (episodio de serie): `now.kind` = `video`, `now.id` = `friends`, título del episodio y subtítulo `Friends · T1 E2`. Momentos `info-friends` y `song-friends-intro`. El proxy acepta también las rutas `/tv/…`. Campos nuevos, nada cambió de forma. |
 | — (v7.90) | 3 dic 2026 | El companion pide el catálogo de TMDB por el proxy de Cloudflare; la llave salió del código del companion. Sin cambios en el protocolo. |
 | proto 1 (v7.89) | 3 dic 2026 | Nuevo: `proto`, `now` completo (`kind`, `id`, `posAt`, `live`, `channel`, y siempre presente en `player`), `moment`, `ack`. Contenido movido a `content.json` (misma API en `CP.content`; la ficha de películas pasó de `phone.js` a `movieInfo`, con el id de TMDB en `tmdbId`). Llave de TMDB centralizada en `tmdb.js` y proxy preparado. Nada de lo anterior cambió de forma ni de significado. |

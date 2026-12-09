@@ -22,7 +22,7 @@
     timer: null, standby: false, lastCmdAt: 0,
     /* v6 · control renovado */
     tvName: tvNameParam(), vol: 30, muted: false, off: false, app: null, channel: 7,
-    menu: false, guide: false, lat: 0, movie: null, offer: null, fin: null, vsaved: 0, rsaved: 0, recipeSeq: 0, recipeStepIdx: 0
+    menu: false, guide: false, lat: 0, movie: null, offer: null, fin: null, vsaved: 0, frsaved: 0, rsaved: 0, recipeSeq: 0, recipeStepIdx: 0
   };
   function tvNameParam() {
     var m = /[?&]tv=([^&#]*)/.exec(location.search), v = '';
@@ -75,7 +75,7 @@
         n = { title: C.SERIES.title, subtitle: C.SERIES.sub, channel: null, image: tmdbWide(sb), pos: p, dur: C.SERIES.duration };
       } else if (S.content === 'video') {
         var VI = vItem();
-        n = { title: VI.title, subtitle: VI.sub, channel: null, image: S.vid === 'avengers' && AVG.backdrop ? tmdbWide(AVG.backdrop) : absUrl(VI.poster), pos: p, dur: VI.dur };
+        n = { title: VI.title, subtitle: VI.sub, channel: null, image: S.vid === 'avengers' && AVG.backdrop ? tmdbWide(AVG.backdrop) : S.vid === 'friends' ? tmdbWide(frnImg(frnScene(p))) : absUrl(VI.poster), pos: p, dur: VI.dur };
       } else if (S.content === 'recipe') {
         n = { title: C.RECIPE.title, subtitle: C.RECIPE.dish, channel: null, image: C.PHOTOS.recipe + '640&h=360', pos: p, dur: C.RECIPE.dur };
       } else if (S.content === 'movie' && S.movie) {
@@ -199,6 +199,7 @@
     if (item.id === 'swipe') return 'background:radial-gradient(30% 55% at 50% 35%,rgba(243,139,201,.5) 0%,rgba(243,139,201,0) 100%),linear-gradient(135deg,#2A1450 0%,#5A2A78 55%,#1A2A6A 100%)';
     if (item.id === 'bunny') return 'background:#000 url(' + C.BUNNY.poster + ') center/cover no-repeat';
     if (item.id === 'avengers') return 'background:url(' + (AVG.backdrop ? QV.catalog.img(AVG.backdrop, 'w780') : C.AVENGERS.poster) + ') center/cover no-repeat,#000 url(' + C.AVENGERS.poster + ') center/cover no-repeat';
+    if (item.id === 'friends') { var fi = frnImg(0), fa = C.FRIENDS.art; return (fi ? 'background:#000 url(' + QV.catalog.img(fi, 'w780') + ') center/cover no-repeat,' : 'background:') + 'linear-gradient(150deg,' + fa[0] + ',' + fa[1] + ' 60%,' + fa[2] + ')'; }
     if (item.id === 'ship') return 'background:url(img/nave.jpg?v=7.8) center/cover no-repeat,radial-gradient(1.5px 1.5px at 25% 30%,#fff 50%,rgba(255,255,255,0) 51%),radial-gradient(1.5px 1.5px at 70% 25%,#fff 50%,rgba(255,255,255,0) 51%),radial-gradient(35% 35% at 70% 75%,rgba(127,214,255,.45) 0%,rgba(127,214,255,0) 70%),linear-gradient(180deg,#070512,#2A1E60)';
     if (item.id === 'recipe') return 'background:url(' + C.PHOTOS.recipe + '640) center/cover no-repeat,radial-gradient(40% 45% at 72% 40%,rgba(255,196,92,.55) 0%,rgba(255,196,92,0) 70%),linear-gradient(150deg,#3E7A3A 0%,#1E3A1C 100%)';
     if (item.id === 'tv') return 'background:linear-gradient(150deg,#3D7BE8,#2E7D49 55%,#3A2160)';
@@ -249,7 +250,7 @@
   /* Inicio (v7.5): como el launcher de la TV. Arriba, el fondo y los datos del contenido enfocado;
      abajo, "Populares para ti" (se desliza de lado) y "Mis apps" (íconos completos). */
   function homeItems() {
-    return [C.MATCH, C.SERIES, C.BUNNY, C.RECIPE, C.AVENGERS].concat(C.CHANNELS).concat([C.GAME, C.SHIP, C.SWIPE]);
+    return [C.MATCH, C.SERIES, C.BUNNY, C.RECIPE, C.AVENGERS, C.FRIENDS].concat(C.CHANNELS).concat([C.GAME, C.SHIP, C.SWIPE]);
   }
   function cardHtml(item) {
     var id = item.n ? 'ch' + item.n : item.id, art, extra = '', badge = '';
@@ -262,6 +263,7 @@
       if (item.id === 'match') badge = '<span class="c-live">EN VIVO</span>';
       if (item.id === 'bunny' && S.vsaved > 1) extra = '<span class="c-prog"><i style="width:' + Math.round(S.vsaved / C.BUNNY.dur * 100) + '%"></i></span>';
       if (item.id === 'avengers' && S.avsaved > 1) extra = '<span class="c-prog"><i style="width:' + Math.round(S.avsaved / C.AVENGERS.dur * 100) + '%"></i></span>';
+      if (item.id === 'friends' && S.frsaved > 1) extra = '<span class="c-prog"><i style="width:' + Math.round(S.frsaved / C.FRIENDS.dur * 100) + '%"></i></span>';
       if (item.id === 'recipe' && S.rsaved > 1) extra = '<span class="c-prog"><i style="width:' + Math.round(S.rsaved / C.RECIPE.dur * 100) + '%"></i></span>';
     }
     return '<button class="card" data-focusable data-action="' + (item.n ? 'channel' : 'open') + '" data-id="' + id + '"' + (item.n ? ' data-n="' + item.n + '"' : '') + '>' +
@@ -286,6 +288,7 @@
     }
     if (item.id === 'series' && SIN.backdrops.length) return 'background:#000 url(' + QV.catalog.img(SIN.backdrops[0], 'w1280') + ') center/cover no-repeat';
     if (item.id === 'avengers' && AVG.backdrop) return 'background:#000 url(' + QV.catalog.img(AVG.backdrop, 'w1280') + ') center/cover no-repeat';
+    if (item.id === 'friends' && (FRN.backs[0] || FRN.stills[0])) return 'background:#000 url(' + QV.catalog.img(FRN.backs[0] || FRN.stills[0], 'w1280') + ') center/cover no-repeat';
     return artFor(item).replace(/640\)/g, '1600)');
   }
   /* v7.49 · destacado con el formato Home: canal (logo + número) | título a 2 líneas, "Ahora · Termina a las…",
@@ -311,6 +314,7 @@
       meta = esc(item.id === 'bunny' && S.vsaved > 1 ? 'Corto animado · quedan ' + C.fmt(C.BUNNY.dur - S.vsaved) : item.sub);
       if (item.id === 'bunny' && S.vsaved > 1) pct = Math.round(S.vsaved / C.BUNNY.dur * 100);
       if (item.id === 'avengers' && S.avsaved > 1) pct = Math.round(S.avsaved / C.AVENGERS.dur * 100);
+      if (item.id === 'friends' && S.frsaved > 1) pct = Math.round(S.frsaved / C.FRIENDS.dur * 100);
       if (item.id === 'recipe' && S.rsaved > 1) pct = Math.round(S.rsaved / C.RECIPE.dur * 100);
       btn = item.kind === 'game' || item.id === 'swipe' ? 'Jugar ahora' : 'Ver ahora';
     }
@@ -396,6 +400,7 @@
     if (id === 'ship') { startShip(); return; }
     if (id === 'bunny') { playBunny(from === 'start'); return; }
     if (id === 'avengers') { playVideo('avengers', from === 'start'); return; }
+    if (id === 'friends') { playVideo('friends', from === 'start'); return; }
     if (id === 'recipe') { playRecipe(); return; }
     if (item.kind === 'app') { openApp(id); return; }
     if (id === 'tv') { tune(S.channel); return; }
@@ -542,7 +547,7 @@
     clearTimeout(V.uiTimer);
     if (S.content === 'video' && !$('vid').paused) V.uiTimer = setTimeout(function () { if (S.content === 'video' && !$('vid').paused) playerEl().className += ' ui-off'; }, 4000);
   }
-  function vidVol() { var v = $('vid'); try { v.volume = Math.max(0, Math.min(1, S.vol / 100 * (S.amode === 'night' ? 0.6 : 1))); } catch (e) { /* ignore */ } if (!V.needSound) v.muted = S.muted; }
+  function vidVol() { var v = $('vid'); try { v.volume = Math.max(0, Math.min(1, S.vol / 100 * (S.amode === 'night' ? 0.6 : 1))); } catch (e) { /* ignore */ } if (!V.needSound) v.muted = S.muted || S.vid === 'friends'; }
   function vPlay() {
     var v = $('vid');
     try {
@@ -556,8 +561,8 @@
     } catch (e) { /* ignore */ }
   }
   /* video que se está reproduciendo: Big Buck Bunny o el tráiler de Avengers */
-  function vItem() { return S.vid === 'avengers' ? C.AVENGERS : C.BUNNY; }
-  function vSaved(id) { return id === 'avengers' ? (S.avsaved || 0) : (S.vsaved || 0); }
+  function vItem() { return S.vid === 'avengers' ? C.AVENGERS : S.vid === 'friends' ? C.FRIENDS : C.BUNNY; }
+  function vSaved(id) { return id === 'avengers' ? (S.avsaved || 0) : id === 'friends' ? (S.frsaved || 0) : (S.vsaved || 0); }
   /* portada de Avengers: fondo de TMDB (si hay red) o un cuadro del tráiler */
   var AVG = { backdrop: '', loading: false };
   function loadAvengers(cb) {
@@ -566,6 +571,35 @@
       var m = !err && d && d.results && d.results[0];
       if (m && m.backdrop_path) { AVG.backdrop = m.backdrop_path; if (cb) cb(); }
     });
+  }
+  /* v8.04 · Friends T1 E2 (episodio de serie): fotos del episodio (stills) y de la serie desde TMDB.
+     El video es un reloj sin imagen ni sonido (90 s de demo); lo que se ve son las fotos, una por escena. */
+  var FRN = { stills: [], backs: [], loading: false };
+  function loadFriends(cb) {
+    if (FRN.loading || FRN.stills.length || FRN.backs.length) return; FRN.loading = true;
+    var F = C.FRIENDS, base = '/tv/' + F.tmdbTv, left = 2;
+    var done = function () { if (--left) return; FRN.loading = false; if (cb && (FRN.stills.length || FRN.backs.length)) cb(); };
+    QV.http.get(CP.tmdb(base + '/season/' + F.season + '/episode/' + F.episode + '/images'), function (err, d) {
+      var l = (!err && d && d.stills) || []; for (var i = 0; i < l.length && FRN.stills.length < 6; i++) if (l[i].file_path) FRN.stills.push(l[i].file_path); done();
+    });
+    QV.http.get(CP.tmdb(base + '/images', 'include_image_language=null'), function (err, d) {
+      var l = (!err && d && d.backdrops) || []; for (var i = 0; i < l.length && FRN.backs.length < 6; i++) if (l[i].file_path) FRN.backs.push(l[i].file_path); done();
+    });
+  }
+  function frnScenes() { var m = C.MOVIE_INFO.friends; return (m && m.scenes) || []; }
+  function frnScene(p) { var sc = frnScenes(), n = 0; for (var i = 0; i < sc.length; i++) if (p >= sc[i].from) n = i; return n; }
+  /* foto de la escena n: primero las del episodio, luego las de la serie */
+  function frnImg(n) { var all = FRN.stills.concat(FRN.backs); return all.length ? all[n % all.length] : ''; }
+  function frnShot(p) {
+    var n = frnScene(p), sc = frnScenes()[n] || {}, a = sc.art || C.FRIENDS.art;
+    $('eShow').className = 'rshow' + ($('vid').paused ? ' paused' : '');
+    if (n === S.esShot) return;
+    S.esShot = n; S.esFlip = !S.esFlip;
+    var on = $(S.esFlip ? 'esA' : 'esB'), off = $(S.esFlip ? 'esB' : 'esA'), img = frnImg(n);
+    on.style.backgroundImage = (img ? 'url(' + QV.catalog.img(img, 'w1280') + '),' : '') + 'linear-gradient(150deg,' + a[0] + ',' + a[1] + ' 60%,' + a[2] + ')';
+    on.className = 'rs-l'; void on.offsetWidth; on.className = 'rs-l on kb' + (n % 3);
+    off.className = off.className.replace(' on', '');
+    $('eTitle').textContent = img ? '' : (sc.place || '');
   }
   function playBunny(fromStart) { playVideo('bunny', fromStart); }
   function playVideo(id, fromStart) {
@@ -585,12 +619,13 @@
     var seekTo = function () { try { v.currentTime = start; } catch (e) { /* ignore */ } };
     if (v.readyState >= 1) seekTo(); else v.addEventListener('loadedmetadata', function once() { v.removeEventListener('loadedmetadata', once); seekTo(); });
     v.hidden = false; $('vidShade').hidden = false; vidVol(); vPlay();
+    if (id === 'friends') { S.esShot = -1; loadFriends(function () { S.esShot = -1; if (S.content === 'video' && S.vid === 'friends') { paintPlayer(); pushState(); } }); }
     paintPlayer(); pokeUI();
     if (start > 1) toast('Continuando donde lo dejaste · ' + C.fmt(start));
   }
   function stopVideo() {
     var v = $('vid'); if (!v) return;
-    if (S.content === 'video') { if (S.vid === 'avengers') S.avsaved = v.currentTime || 0; else S.vsaved = v.currentTime || 0; }
+    if (S.content === 'video') { if (S.vid === 'avengers') S.avsaved = v.currentTime || 0; else if (S.vid === 'friends') S.frsaved = v.currentTime || 0; else S.vsaved = v.currentTime || 0; }
     if (!v.paused) { try { v.pause(); } catch (e) { /* ignore */ } }
     v.hidden = true; $('vidShade').hidden = true;
     clearTimeout(V.endTimer);
@@ -608,10 +643,13 @@
     v.addEventListener('timeupdate', function () {
       if (S.content !== 'video') return;
       if (S.screen === 'player') paintPlayer();
+      /* v8.04 · Friends: al entrar la canción del tema, momento "during" para los clientes nativos (como en Los Pecadores) */
+      if (S.vid === 'friends') { var fs = frnScenes()[frnScene(v.currentTime || 0)]; if (fs && fs.id && typeof fs.song === 'number' && S.songMoment !== fs.id && !v.paused) { S.songMoment = fs.id; moment('during', fs.id); pushState(); } }
     });
     v.addEventListener('ended', function () {
       if (S.content !== 'video') return;
       if (S.vid === 'avengers') { S.avsaved = 0; finished('avengers'); toast('Fin del tráiler · 📱 música y más películas en tu celular', 3500); }
+      else if (S.vid === 'friends') { S.frsaved = 0; finished('friends'); toast('Fin del episodio · 📱 datos curiosos y el siguiente episodio en tu celular', 3500); }
       else { S.vsaved = 0; finished('bunny'); toast('Fin del fragmento · 📱 música y más cortos en tu celular', 3500); }
       clearTimeout(V.endTimer); V.endTimer = setTimeout(function () { if (S.content === 'video' && S.screen === 'player') leavePlayer(); }, 2600);
     });
@@ -718,6 +756,7 @@
     loadSinners(redraw);
     loadSwipe(redraw);
     loadAvengers(redraw);
+    loadFriends(redraw);
     for (var i = 0; i < C.CHANNELS.length; i++) if (C.CHANNELS[i].tmdb) tmdbMovie(C.CHANNELS[i].tmdb, redraw);
   }
   function sendOffer() {
@@ -948,6 +987,10 @@
     avengers: {
       es: [[0, 30, '♪ Tema orquestal ♪'], [30, 65, '[Retumban pasos metálicos]'], [65, 100, '[Explosiones a lo lejos]'], [100, 130, '[Los héroes se preparan]'], [130, 165, '♪ Música épica ♪'], [165, 195, '[Golpe de orquesta]']],
       en: [[0, 30, '♪ Orchestral theme ♪'], [30, 65, '[Metallic footsteps echo]'], [65, 100, '[Distant explosions]'], [100, 130, '[The heroes get ready]'], [130, 165, '♪ Epic music ♪'], [165, 195, '[Orchestral hit]']]
+    },
+    friends: {
+      es: [[0, 14, '[Plática en Central Perk · risas del público]'], [14, 22, "♪ I'll Be There for You ♪"], [22, 38, '[Carol llega al museo con una noticia]'], [38, 54, '[Suena el timbre: llegan los papás]'], [54, 70, '[Taladro de dentista]'], [70, 90, '[Latidos en el monitor de la ecografía]']],
+      en: [[0, 14, '[Chat at Central Perk · audience laughs]'], [14, 22, "♪ I'll Be There for You ♪"], [22, 38, '[Carol arrives at the museum with news]'], [38, 54, '[Doorbell rings: the parents arrive]'], [54, 70, '[Dental drill]'], [70, 90, '[Heartbeat on the sonogram monitor]']]
     }
   };
   function mvOn() { return S.screen === 'player' && !S.off && (S.content === 'series' || S.content === 'video'); }
@@ -955,7 +998,7 @@
   var SUBN = { off: 'Desactivados', es: 'Español (CC)', en: 'English (CC)' };
   function paintSubs() {
     var el = $('subLine'), on = mvOn() && S.subs && S.subs !== 'off', txt = '';
-    if (on) { var p = curPos(), L = (S.content === 'series' ? SUBS : (SUBS_V[S.vid === 'avengers' ? 'avengers' : 'bunny'] || {}))[S.subs] || []; for (var i = 0; i < L.length; i++) if (p >= L[i][0] && p < L[i][1]) txt = L[i][2]; }
+    if (on) { var p = curPos(), L = (S.content === 'series' ? SUBS : (SUBS_V[S.vid] || SUBS_V.bunny || {}))[S.subs] || []; for (var i = 0; i < L.length; i++) if (p >= L[i][0] && p < L[i][1]) txt = L[i][2]; }
     if (el._t !== txt) { el._t = txt; el.textContent = txt; }
     el.hidden = !txt;
     var b = $('amBadge'), showB = mvOn() && S.amode && S.amode !== 'std';
@@ -1013,6 +1056,7 @@
     $('vid').hidden = S.content !== 'video'; $('vidShade').hidden = S.content !== 'video';
     syncSin(); syncMatch();
     $('rShow').hidden = S.content !== 'recipe';
+    $('eShow').hidden = !(S.content === 'video' && S.vid === 'friends');
     if (S.content !== 'match') $('mEvent').hidden = true;
     if (S.content === 'recipe') {
       var RC = C.RECIPE, rp = curPos();
@@ -1031,7 +1075,8 @@
     if (S.content === 'video') {
       var B = vItem(), vt = $('vid').currentTime || 0, vp = $('vid').paused;
       scene.className = 'scene'; scene.style.background = '#000';
-      $('pTag').textContent = S.vid === 'avengers' ? 'Estreno · tráiler oficial' : 'Seguir viendo · corto animado'; $('pTitle').textContent = B.title;
+      $('pTag').textContent = S.vid === 'avengers' ? 'Estreno · tráiler oficial' : S.vid === 'friends' ? B.show + ' · Temporada ' + B.season + ' · Episodio ' + B.episode : 'Seguir viendo · corto animado'; $('pTitle').textContent = B.title;
+      if (S.vid === 'friends') frnShot(vt);
       $('pSub').textContent = V.needSound ? '🔇 Pulsa OK para activar el sonido' : B.credit;
       $('scorebug').hidden = true; $('liveStrip').hidden = true; $('pBottom').hidden = false;
       $('pState').textContent = vp ? '❚❚  Pausado' : '▶  Reproduciendo';

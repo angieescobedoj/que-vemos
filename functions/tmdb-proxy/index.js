@@ -10,7 +10,7 @@ const { onRequest } = require('firebase-functions/v2/https');
 const { defineSecret } = require('firebase-functions/params');
 
 const TMDB_KEY = defineSecret('TMDB_KEY');
-const ALLOWED = /^\/(search\/movie|movie\/\d+(\/images)?|watch\/providers\/(movie|tv))$/;
+const ALLOWED = /^\/(search\/movie|movie\/\d+(\/images)?|tv\/\d+(\/season\/\d+(\/episode\/\d+)?)?(\/images)?|watch\/providers\/(movie|tv))$/;
 
 exports.tmdb = onRequest({ secrets: [TMDB_KEY], cors: true, region: 'us-central1', maxInstances: 5 }, async (req, res) => {
   if (req.method !== 'GET') { res.status(405).send(''); return; }
