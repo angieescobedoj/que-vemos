@@ -746,8 +746,20 @@
     var r = S.room; if (!r || r.screen !== 'player' || r.content !== 'series' || !newsMode()) return;
     if (!S.songSeen || S.songSeen.key !== S.newsKey) S.songSeen = { key: S.newsKey, i: {} };
     var p = pos(), sc = C.SERIES.scenes, i = C.sceneAt(p);
-    if (r.playing && p >= sc[i].from + 1 && !S.songSeen.i[i]) { S.songSeen.i[i] = true; putNews('song-' + i, mvSongHtml(i), 'Está sonando'); }
+    if (p >= sc[i].from + 1 && !S.songSeen.i[i]) { S.songSeen.i[i] = true; ndSongShow(i); }
   }
+  /* v8.01 · la canción que suena va en un contenedor flotante que cambia con cada canción nueva */
+  function ndSongShow(i) {
+    var el = $('ndSong'); if (!el) return;
+    var sc = C.SERIES.scenes[i], song = sc.song;
+    el.innerHTML = '<span class="nds-eq"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></span><span class="nds-tx"><small>Está sonando</small><b>' + esc(song.t) + '</b><span>' + esc(song.a) + '</span></span>' +
+      '<button class="nd-ic' + (songSaved(song) ? ' on' : '') + '" data-ndlike="series:' + i + '" aria-label="Guardar">' + HEART + '</button><button class="nd-ic" data-mvmore="series:' + i + '" aria-label="Abrir en otras apps">' + DOTS + '</button>';
+    el.hidden = false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
+    $('nowDetail').classList.add('has-song');
+    if (ndOpenNow()) buzz();
+  }
+  function ndSongHide() { var el = $('ndSong'); if (el) el.hidden = true; $('nowDetail').classList.remove('has-song'); }
+  setInterval(function () { var r = S.room; if (!r || r.screen !== 'player' || r.content !== 'series') { if ($('ndSong') && !$('ndSong').hidden) ndSongHide(); } else if (S.songSeen && S.songSeen.key !== S.newsKey) ndSongHide(); }, 1000);
   setInterval(mvSongWatch, 1000);
   /* v7.97 · barra de progreso de los controles de película */
   function ndProg() {
@@ -786,12 +798,16 @@
     setTimeout(function () { if (!ndOpenNow() && S.cardKind === 'series') openNowDetail(); else if (ndOpenNow()) ndToNewest(); }, 900);
   }
   /* al terminar: más datos curiosos y todo el soundtrack */
-  /* v8.00 · al terminar: datos curiosos, películas recomendadas y calificar (sin soundtrack) */
+  /* v8.01 · al terminar: calificar, todas las canciones, datos curiosos y películas recomendadas */
   function mvEndSeriesHtml(d) {
     var m = MV.series, facts = (m.facts || []).concat(m.moreFacts || []), h = '<h2>Terminó Los Pecadores</h2>', rate = +(ls.get('cp-rate-series') || 0);
     h += '<p class="mvx-also">Califica la película</p><div class="mvx-rate">';
     for (var st = 1; st <= 5; st++) h += '<button class="' + (st <= rate ? 'on' : '') + '" data-mvstar="' + st + '" aria-label="' + st + ' de 5">★</button>';
     h += '<span>' + (rate ? ['', 'No me gustó', 'Regular', 'Buena', 'Muy buena', '¡Me encantó!'][rate] : 'Toca una estrella') + '</span></div>';
+    var songs = mvSongs('series');
+    h += '<p class="mvx-also">Todas las canciones</p><div class="mv-list">';
+    for (var i = 0; i < songs.length; i++) h += '<div class="opt"><span class="ic">♪</span><span class="grow"><span class="t">' + esc(songs[i].t) + '</span><span class="s">' + esc(songs[i].a) + '</span></span><button class="dots" data-mvmore="series:' + i + '" aria-label="Más opciones">⋮</button></div>';
+    h += '</div><p class="sub" style="margin-top:8px">Música original de Ludwig Göransson.</p>';
     h += '<p class="mvx-also">Datos curiosos</p><div class="mv-list">';
     for (var f = 0; f < facts.length; f++) h += '<div class="opt"><span class="ic">' + (f + 1) + '</span><span class="grow"><span class="t" style="font-weight:600">' + esc(facts[f]) + '</span></span></div>';
     var recs = d && d.recommendations && d.recommendations.results && d.recommendations.results.length ? d.recommendations.results.slice(0, 8).map(function (x) { return [x.title, (x.release_date || '').substring(0, 4), x.poster_path]; }) : m.recs;
