@@ -222,7 +222,7 @@
   function ndListHtml(k, d) {
     var nh = newsHtml();
     if (k === 'series') return '<div class="sheet ndsheet mvx">' + mvTopHtml(d) + '</div>' + (nh ? '<p class="mvx-feed-h">Durante la película</p>' + nh : '');
-    return nh ? nh + ndBaseHtml(k, d).replace('ndsheet', 'ndsheet nd-base') : ndBaseHtml(k, d);
+    return nh ? ndBaseHtml(k, d) + '<p class="mvx-feed-h">' + (k === 'match' ? 'Durante el partido' : k === 'recipe' ? 'Durante el programa' : 'Lo más reciente, al final') + '</p>' + nh : ndBaseHtml(k, d);
   }
   function ndBaseHtml(k, d) {
     var n = S.cardNow || {}, cls = 'sheet ndsheet';
@@ -255,8 +255,10 @@
     var el = $('nowDetail'), card = $('nowCard'), rc = card.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, k = S.cardKind || 'other';
     S.ndKind = k; el.classList.remove('open', 'compact', 'nd-still');
     el.classList.toggle('nd-mv', k === 'series');
-    for (var ni = 0; ni < S.news.length; ni++) { S.news[ni].hot = !!S.news[ni].unread; S.news[ni].unread = false; }
+    var hadNew = false;
+    for (var ni = 0; ni < S.news.length; ni++) { if (S.news[ni].unread && !NEWS_BASE[S.news[ni].name]) hadNew = true; S.news[ni].hot = !!S.news[ni].unread; S.news[ni].unread = false; }
     paintNews();
+    if (hadNew) setTimeout(ndToNewest, 450);
     el.style.setProperty('--ct', rc.top + 'px'); el.style.setProperty('--cl', rc.left + 'px');
     el.style.setProperty('--cr', (W - rc.right) + 'px'); el.style.setProperty('--cb', (H - rc.bottom) + 'px'); el.style.setProperty('--crad', '16px');
     ndFill(k, (k === 'series' || k === 'bunny' || k === 'avengers') ? MVD[k] : null);
@@ -780,7 +782,7 @@
     if (!newsMode()) { openSheet('vask', kind === 'actor' ? mvActorHtml(q) : mvLocHtml(q)); return; }
     putNews((kind === 'actor' ? 'vactor-' : 'vloc-') + S.askN, kind === 'actor' ? mvActorHtml(q) : mvLocHtml(q), kind === 'actor' ? 'Quién sale en esta escena' : 'Locación de la escena');
     send({ t: 'peek', what: kind === 'actor' ? 'quién sale en esta escena' : 'dónde es esta escena' });
-    setTimeout(function () { if (!ndOpenNow() && S.cardKind === 'series') openNowDetail(); else if (ndOpenNow()) $('ndList').scrollTop = 0; }, 900);
+    setTimeout(function () { if (!ndOpenNow() && S.cardKind === 'series') openNowDetail(); else if (ndOpenNow()) ndToNewest(); }, 900);
   }
   /* al terminar: más datos curiosos y todo el soundtrack */
   function mvEndSeriesHtml() {
@@ -1142,12 +1144,19 @@
     if (fresh) { it.late = ndOpenNow(); it.unread = true; it.hot = true; newsPing(); }
     if (S.news.length > 6) S.news.length = 6;
     paintNews();
-    if (ndOpenNow() && !S.newsQuiet) { var l = $('ndList'), st = fresh ? 0 : l.scrollTop; $('nowDetail').classList.add('nd-still'); ndFill(S.ndKind, MVD[S.ndKind] || null); l.scrollTop = st; }
+    if (ndOpenNow() && !S.newsQuiet) { var l = $('ndList'), st = l.scrollTop; $('nowDetail').classList.add('nd-still'); ndFill(S.ndKind, MVD[S.ndKind] || null); l.scrollTop = st; if (fresh) ndToNewest(); }
   }
   /* v7.93 · cada momento ilumina y sacude la tarjeta, y vibra el celular */
   function newsPing() {
     var c = $('nowCard'); if (c) { c.classList.remove('ping'); void c.offsetWidth; c.classList.add('ping'); clearTimeout(c._pt); c._pt = setTimeout(function () { c.classList.remove('ping'); }, 2600); }
     try { if (navigator.vibrate) navigator.vibrate([90, 80, 90, 80, 160]); } catch (e) { /* ignore */ }
+  }
+  /* baja suavemente hasta lo último que llegó */
+  function ndToNewest() {
+    setTimeout(function () {
+      var l = $('ndList'), all = l.querySelectorAll('.nd-news'), last = all[all.length - 1]; if (!last) return;
+      var top = last.offsetTop - 8; try { l.scrollTo({ top: top, behavior: 'smooth' }); } catch (e) { l.scrollTop = top; }
+    }, 120);
   }
   function ndOpenNow() { return !!S.ndKind && !$('nowDetail').hidden; }
   function newsUnread() { for (var i = 0; i < S.news.length; i++) if (S.news[i].unread) return S.news[i]; return null; }
@@ -1165,7 +1174,8 @@
   }
   function newsHtml() {
     var h = '';
-    for (var i = 0; i < S.news.length; i++) {
+    /* v7.98 · orden de llegada: lo más reciente queda hasta abajo */
+    for (var i = S.news.length - 1; i >= 0; i--) {
       var it = S.news[i]; if (NEWS_BASE[it.name]) continue;
       h += '<div class="sheet ndsheet nd-news' + (/^(match|mgoal|mht)$/.test(it.name) ? ' sport' : '') + '"><p class="nd-tag">' + (it.hot ? '<span>Nuevo</span>' : '') + esc(it.label) + '</p>' + it.html + '</div>';
     }

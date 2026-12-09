@@ -1105,6 +1105,9 @@ body.light .vo-card{background:#fff;color:#333}
 .nd.nd-mv.compact .ndc-b.big{width:48px;height:48px}
 .nd.nd-mv.compact .nd-ctl{padding-top:12px}
 .nd.nd-mv .nd-list{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+
+/* v7.98 · la información va en orden de llegada (lo más reciente abajo); la información inicial queda primero */
+.ndsheet.nd-base:before{content:none}
 </style>
 </head>
 <body>
@@ -1246,12 +1249,12 @@ body.light .vo-card{background:#fff;color:#333}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=7.97"></script>
-<script src="../src/services/firestore-rest.js?v=7.97"></script>
-<script src="tmdb.js?v=7.97"></script>
-<script src="content.js?v=7.97"></script>
-<script src="logos.js?v=7.97"></script>
-<script src="store.js?v=7.97"></script>
-<script src="phone.js?v=7.97"></script>
+<script src="../src/services/http.js?v=7.98"></script>
+<script src="../src/services/firestore-rest.js?v=7.98"></script>
+<script src="tmdb.js?v=7.98"></script>
+<script src="content.js?v=7.98"></script>
+<script src="logos.js?v=7.98"></script>
+<script src="store.js?v=7.98"></script>
+<script src="phone.js?v=7.98"></script>
 </body>
 </html>
