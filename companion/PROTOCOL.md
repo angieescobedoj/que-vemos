@@ -57,8 +57,8 @@ La TV publica **cuando algo cambia** (con agrupamiento de 250 ms) y además un *
 | `sceneIdx` | int | `1` | Escena actual de Los Pecadores (0–2) |
 | `matchStart` | ms | `1796…` | Inicio del reloj del partido. Reloj: `CP.content.matchClock(ahora − matchStart)` (1 min = 1.5 s desde el 12', gol al 27', medio tiempo 40 s) |
 | `recipeStep` | int | `2` | Paso actual de la receta (0–5) |
-| `subs` | string | `"es"` | Los Pecadores · subtítulos descriptivos (CC) en la TV: `off`, `es`, `en` |
-| `amode` | string | `"dialog"` | Los Pecadores · audio inteligente: `std` (Estándar), `dialog` (Diálogos claros, simulado), `night` (Modo noche: baja el volumen de la película al 60 %) |
+| `subs` | string | `"es"` | Películas (Los Pecadores, Big Buck Bunny, Avengers) · subtítulos descriptivos (CC) en la TV: `off`, `es`, `en` |
+| `amode` | string | `"dialog"` | Películas · audio inteligente: `std` (Estándar), `dialog` (Diálogos claros, simulado), `night` (Modo noche: baja el volumen de la película al 60 %) |
 | `alang` | string | `"es"` | Los Pecadores · idioma del audio: `es` (Español latino) o `en` (Inglés original, simulado: hay una sola pista) |
 | `movie` | objeto o null | `{t, app, label, dur, art}` | Con `content: "movie"` |
 | `game`, `ship` | objeto | `{state, endsAt, scores, colors}` | Juegos Atrapa estrellas (`game`) y Nave espacial (`ship`); `state`: `idle`, `running`, `paused`, `over` |
@@ -158,8 +158,8 @@ Todos llevan `t` y `seq`. Con la TV en reposo (`off`) solo funcionan `power` y `
 | `menu` | — | Abre o cierra el menú de la TV | — |
 | `play` / `pause` | — | Reanuda / pausa | no hay reproductor, o ya está en ese estado |
 | `toEnd` | — | Demo: adelanta al final (Los Pecadores, receta, videos) | otro contenido |
-| `subs` | `v`: `off` `es` `en` | Subtítulos (CC) de Los Pecadores | valor desconocido |
-| `amode` | `v`: `std` `dialog` `night` | Audio inteligente de Los Pecadores | valor desconocido |
+| `subs` | `v`: `off` `es` `en` | Subtítulos (CC) de la película en curso | valor desconocido |
+| `amode` | `v`: `std` `dialog` `night` | Audio inteligente de la película en curso | valor desconocido |
 | `alang` | `v`: `es` `en` | Idioma del audio de Los Pecadores | valor desconocido |
 | `vol` | `v` (0–100) o `d` (±1) | Volumen | — |
 | `mute` | `on` (bool, opcional) | Silencio (sin `on`, alterna) | — |

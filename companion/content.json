@@ -1882,7 +1882,8 @@
         "Es la quinta película en la que trabajan juntos Ryan Coogler y Michael B. Jordan.",
         "Coogler se inspiró en su tío, que le contaba historias de Mississippi y escuchaba blues.",
         "Se estrenó en cines en abril de 2025."
-      ]
+      ],
+      "composer": "Ludwig Göransson"
     },
     "bunny": {
       "title": "Big Buck Bunny",
@@ -1922,7 +1923,123 @@
           "2019"
         ]
       ],
-      "tmdbId": 10378
+      "tmdbId": 10378,
+      "composer": "Jan Morgenstern",
+      "characters": [
+        [
+          "Big Buck",
+          "El conejo"
+        ],
+        [
+          "Frank",
+          "La ardilla voladora"
+        ],
+        [
+          "Rinky",
+          "La ardilla"
+        ],
+        [
+          "Gimera",
+          "La chinchilla"
+        ]
+      ],
+      "animNote": "Big Buck Bunny no tiene diálogos: todo se cuenta con animación y música.",
+      "scenes": [
+        {
+          "from": 0,
+          "to": 20,
+          "place": "La pradera",
+          "song": 0,
+          "art": [
+            "#7FB55A",
+            "#3E7A3A",
+            "#14301A"
+          ],
+          "cast": [
+            [
+              "Big Buck",
+              ""
+            ]
+          ],
+          "loc": {
+            "name": "La pradera de Big Buck",
+            "when": "Un bosque animado en 3D",
+            "facts": [
+              "Todo el bosque se hizo con Blender, un programa de animación 3D gratuito y de código abierto.",
+              "El corto se produjo en el Blender Institute, en Ámsterdam, en 2008.",
+              "Su licencia Creative Commons permite verlo y compartirlo libremente."
+            ]
+          }
+        },
+        {
+          "from": 20,
+          "to": 40,
+          "place": "El árbol de los roedores",
+          "song": 0,
+          "art": [
+            "#C99A5B",
+            "#7A5530",
+            "#2A1A0C"
+          ],
+          "cast": [
+            [
+              "Frank",
+              ""
+            ],
+            [
+              "Rinky",
+              ""
+            ],
+            [
+              "Gimera",
+              ""
+            ]
+          ],
+          "loc": {
+            "name": "El árbol de los roedores",
+            "when": "Donde viven los tres bromistas",
+            "facts": [
+              "Los tres roedores se llaman Frank, Rinky y Gimera.",
+              "El pelaje de los personajes fue uno de los mayores retos técnicos del proyecto.",
+              "Todo se hizo con herramientas libres, y los archivos del proyecto se publicaron para que cualquiera los estudie."
+            ]
+          }
+        },
+        {
+          "from": 40,
+          "to": 60,
+          "place": "La trampa de Buck",
+          "song": 0,
+          "art": [
+            "#E0C06A",
+            "#8C6A2A",
+            "#2E220C"
+          ],
+          "cast": [
+            [
+              "Big Buck",
+              ""
+            ],
+            [
+              "Frank",
+              ""
+            ]
+          ],
+          "loc": {
+            "name": "El claro del bosque",
+            "when": "Donde Buck prepara su venganza",
+            "facts": [
+              "Buck arma trampas con ramas y piedras para darles una lección a los roedores.",
+              "La música original, de Jan Morgenstern, acompaña cada momento de la historia.",
+              "Fue la segunda «película abierta» de la Blender Foundation, después de Elephants Dream (2006)."
+            ]
+          }
+        }
+      ],
+      "moreFacts": [
+        "Fue la segunda «película abierta» de la Blender Foundation, después de Elephants Dream (2006).",
+        "El proyecto se llamó «Peach» mientras se producía."
+      ]
     },
     "avengers": {
       "title": "Avengers: Doomsday",
@@ -1993,7 +2110,210 @@
           "2025"
         ]
       ],
-      "id": "info-avengers"
+      "id": "info-avengers",
+      "composer": "Alan Silvestri",
+      "people": {
+        "Robert Downey Jr.": [
+          [
+            "Oppenheimer",
+            "2023"
+          ],
+          [
+            "Avengers: Endgame",
+            "2019"
+          ],
+          [
+            "Sherlock Holmes",
+            "2009"
+          ],
+          [
+            "Iron Man",
+            "2008"
+          ]
+        ],
+        "Chris Hemsworth": [
+          [
+            "Furiosa",
+            "2024"
+          ],
+          [
+            "Tyler Rake",
+            "2020"
+          ],
+          [
+            "Rush",
+            "2013"
+          ],
+          [
+            "Thor",
+            "2011"
+          ]
+        ],
+        "Anthony Mackie": [
+          [
+            "Capitán América: Un nuevo mundo",
+            "2025"
+          ],
+          [
+            "Falcon y el Soldado del Invierno (serie)",
+            "2021"
+          ],
+          [
+            "Vivir al límite",
+            "2008"
+          ]
+        ],
+        "Florence Pugh": [
+          [
+            "Thunderbolts*",
+            "2025"
+          ],
+          [
+            "Oppenheimer",
+            "2023"
+          ],
+          [
+            "Mujercitas",
+            "2019"
+          ],
+          [
+            "Midsommar",
+            "2019"
+          ]
+        ],
+        "Pedro Pascal": [
+          [
+            "Los 4 Fantásticos: Primeros pasos",
+            "2025"
+          ],
+          [
+            "Gladiador II",
+            "2024"
+          ],
+          [
+            "The Last of Us (serie)",
+            "2023"
+          ],
+          [
+            "The Mandalorian (serie)",
+            "2019"
+          ]
+        ],
+        "Vanessa Kirby": [
+          [
+            "Los 4 Fantásticos: Primeros pasos",
+            "2025"
+          ],
+          [
+            "Napoleón",
+            "2023"
+          ],
+          [
+            "Misión imposible: Repercusión",
+            "2018"
+          ],
+          [
+            "The Crown (serie)",
+            "2016"
+          ]
+        ]
+      },
+      "scenes": [
+        {
+          "from": 0,
+          "to": 65,
+          "place": "Latveria",
+          "song": 0,
+          "art": [
+            "#2E4A3A",
+            "#1A2A22",
+            "#080C0A"
+          ],
+          "cast": [
+            [
+              "Victor von Doom",
+              "Robert Downey Jr."
+            ]
+          ],
+          "loc": {
+            "name": "Latveria",
+            "when": "El país de Victor von Doom",
+            "facts": [
+              "Latveria es el país ficticio que gobierna Doom en los cómics de Marvel.",
+              "Doom apareció por primera vez en los cómics de Los 4 Fantásticos en 1962.",
+              "Robert Downey Jr. fue Iron Man durante más de una década antes de volver como Doom."
+            ]
+          }
+        },
+        {
+          "from": 65,
+          "to": 130,
+          "place": "Los héroes se reúnen",
+          "song": 0,
+          "art": [
+            "#3A4E7A",
+            "#1E2A48",
+            "#0A0E1A"
+          ],
+          "cast": [
+            [
+              "Thor",
+              "Chris Hemsworth"
+            ],
+            [
+              "Sam Wilson / Capitán América",
+              "Anthony Mackie"
+            ],
+            [
+              "Yelena Belova",
+              "Florence Pugh"
+            ]
+          ],
+          "loc": {
+            "name": "La base de los héroes",
+            "when": "Los Vengadores se preparan",
+            "facts": [
+              "Sam Wilson tomó el escudo del Capitán América después de Avengers: Endgame.",
+              "Yelena Belova llega desde Thunderbolts* (2025).",
+              "La película se filmó principalmente en el Reino Unido."
+            ]
+          }
+        },
+        {
+          "from": 130,
+          "to": 195,
+          "place": "Los 4 Fantásticos",
+          "song": 1,
+          "art": [
+            "#2A5FA8",
+            "#163464",
+            "#060E1E"
+          ],
+          "cast": [
+            [
+              "Reed Richards",
+              "Pedro Pascal"
+            ],
+            [
+              "Sue Storm",
+              "Vanessa Kirby"
+            ]
+          ],
+          "loc": {
+            "name": "Otra Tierra del multiverso",
+            "when": "De donde vienen Los 4 Fantásticos",
+            "facts": [
+              "Los 4 Fantásticos vienen de otro universo, presentado en Primeros pasos (2025).",
+              "En los cómics, Reed Richards y Doom son rivales desde la universidad.",
+              "«Portals» es el tema de Alan Silvestri del regreso de los héroes en Endgame."
+            ]
+          }
+        }
+      ],
+      "moreFacts": [
+        "Los hermanos Russo, directores de Infinity War y Endgame, regresan a dirigir.",
+        "Se estrena en cines en diciembre de 2026."
+      ]
     }
   }
 }

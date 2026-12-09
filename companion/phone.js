@@ -222,7 +222,7 @@
   function ndListHtml(k, d) {
     var nh = newsHtml();
     /* v7.99 · lo nuevo arriba; la información del inicio va bajando conforme llegan más momentos */
-    var base = k === 'series' ? '<div class="sheet ndsheet mvx">' + mvTopHtml(d) + '</div>' : ndBaseHtml(k, d);
+    var base = MOVK[k] ? '<div class="sheet ndsheet mvx">' + mvTopHtml(k, d) + '</div>' : ndBaseHtml(k, d);
     return nh ? nh + '<p class="mvx-feed-h">Al empezar</p>' + base : base;
   }
   function ndBaseHtml(k, d) {
@@ -255,7 +255,7 @@
   function openNowDetail() {
     var el = $('nowDetail'), card = $('nowCard'), rc = card.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, k = S.cardKind || 'other';
     S.ndKind = k; el.classList.remove('open', 'compact', 'nd-still');
-    el.classList.toggle('nd-mv', k === 'series');
+    el.classList.toggle('nd-mv', !!MOVK[k]);
     var hadNew = false;
     for (var ni = 0; ni < S.news.length; ni++) { if (S.news[ni].unread && !NEWS_BASE[S.news[ni].name]) hadNew = true; S.news[ni].hot = !!S.news[ni].unread; S.news[ni].unread = false; }
     paintNews();
@@ -271,18 +271,18 @@
   /* v7.96 · al entrar a Los Pecadores el celular va directo al módulo de información, que trae los botones de la película:
      el control intermedio ya no se muestra. Al salir de la película se regresa al control (si terminó, se queda abierto con el final). */
   function mvAutoDetail(r) {
-    var el = $('nowDetail'), inMv = !!(r && r.screen === 'player' && r.content === 'series') && newsMode();
+    var el = $('nowDetail'), mk = mvKind(r), inMv = !!mk && newsMode();
     if (inMv) {
       el.classList.add('nd-lock');
-      if (S.ndKind !== 'series' && !$('nowCard').hidden) openNowDetail();
+      if (S.ndKind !== mk && !$('nowCard').hidden) openNowDetail();
     } else if (el.classList.contains('nd-lock')) {
       el.classList.remove('nd-lock');
-      if (!(S.news[0] && S.news[0].name === 'mv-end')) { S.news = []; if (S.ndKind === 'series') closeNowDetail(); renderNow(r); }
+      if (!(S.news[0] && S.news[0].name === 'mv-end')) { S.news = []; if (MOVK[S.ndKind]) closeNowDetail(); renderNow(r); }
     }
   }
   function closeNowDetail() {
     var el = $('nowDetail'); if (el.hidden) return;
-    if (el.classList.contains('nd-lock') && S.room && S.room.screen === 'player' && S.room.content === 'series') return;
+    if (el.classList.contains('nd-lock') && mvKind(S.room)) return;
     var rc = $('nowCard').getBoundingClientRect();
     el.style.setProperty('--crad', '16px');
     if (rc.height) { el.style.setProperty('--ct', rc.top + 'px'); el.style.setProperty('--cl', rc.left + 'px'); el.style.setProperty('--cr', (window.innerWidth - rc.right) + 'px'); el.style.setProperty('--cb', (window.innerHeight - rc.bottom) + 'px'); }
@@ -318,7 +318,7 @@
       '<p class="lf">Audio</p>' + radios(ALANGS, S.room.alang || 'es', 'data-alang') + '<p class="lf">Subtítulos</p>' + radios(SUBSL, S.room.subs || 'off', 'data-subs'));
   }
   function paintMvMode(r) {
-    var on = !S.fake && r && r.screen === 'player' && r.content === 'series';
+    var on = !S.fake && !!mvKind(r);
     document.body.classList.toggle('mv-mode', !!on);
     if (!on) { if (S.sheet === 'maudio' || S.sheet === 'msubs') closeSheet(); if ($('voiceOv') && !$('voiceOv').hidden) voClose(); return; }
     $('mvfS').textContent = (r.subs && r.subs !== 'off') ? lbl(SUBSL, r.subs) : 'Desactivados · ' + lbl(ALANGS, r.alang || 'es'); $('mvfS').parentNode.classList.toggle('on', !!r.subs && r.subs !== 'off');
@@ -329,9 +329,9 @@
   /* interpreta la frase y regresa [texto para mostrar, acción] */
   function voParse(raw) {
     var t = voNorm(raw), r = S.room || {}, playing = !!(r.now ? r.now.playing : r.playing);
-    var inMv = r.screen === 'player' && r.content === 'series';
-    if (/(quien|que actor|que actriz|actores|actriz|actor|reparto)/.test(t)) return inMv ? ['Quién sale en esta escena', function () { mvAsk('actor', raw); }] : ['Solo disponible en Los Pecadores', function () {}];
-    if (/(donde|locacion|lugar|ubicacion|se filmo)/.test(t)) return inMv ? ['Locación de la escena', function () { mvAsk('loc', raw); }] : ['Solo disponible en Los Pecadores', function () {}];
+    var inMv = !!mvKind(r);
+    if (/(quien|que actor|que actriz|actores|actriz|actor|reparto)/.test(t)) return inMv ? ['Quién sale en esta escena', function () { mvAsk('actor', raw); }] : ['Solo disponible en películas', function () {}];
+    if (/(donde|locacion|lugar|ubicacion|se filmo)/.test(t)) return inMv ? ['Locación de la escena', function () { mvAsk('loc', raw); }] : ['Solo disponible en películas', function () {}];
     if (/\b(inicio|home|menu principal|pantalla principal)\b/.test(t)) return ['Ir al inicio', function () { send({ t: 'home' }); }];
     if (/\b(atras|regresar|volver)\b/.test(t) && !/segundo|minuto/.test(t)) return ['Regresar', function () { send({ t: 'key', k: 'BACK' }); }];
     if (/(quita|apaga|desactiva|sin).*subtitulo/.test(t)) return ['Subtítulos desactivados', function () { send({ t: 'subs', v: 'off' }); }];
@@ -712,102 +712,111 @@
     for (var i = 0; i < list.length; i++) h += '<span>' + (list[i].logo_path ? '<img src="' + TP + 'w92' + list[i].logo_path + '" alt="">' : '') + esc(list[i].provider_name) + '</span>';
     return h + '</span>';
   }
-  /* ---------- v7.95 · Los Pecadores: módulo de información con momentos pasivos, proactivos y por voz ----------
-     Arriba siempre: sinopsis corta, duración · dirección · calificación y el reparto en carrusel.
-     Debajo, lo más reciente primero: canciones que van sonando, respuestas del control por voz y, al final, datos y soundtrack. */
+  /* ---------- v7.95 → v8.02 · módulo de información de películas (Los Pecadores, Big Buck Bunny, Avengers) ----------
+     Arriba: controles de la película. Debajo, lo más reciente primero: respuestas del control por voz y el final;
+     al último lo del inicio (sinopsis, duración · dirección · calificación, reparto). La canción que suena va flotando. */
+  var MOVK = { series: 1, bunny: 1, avengers: 1 };
+  function mvKind(r) { var k = nowDetailsKind(r); return MOVK[k] ? k : ''; }
+  function mvScenes(k) { return k === 'series' ? C.SERIES.scenes : (MV[k] && MV[k].scenes) || []; }
+  function mvSceneSong(k, sc) { return typeof sc.song === 'number' ? mvSongs(k)[sc.song] : sc.song; }
+  function mvSongIdx(k, song) { var l = mvSongs(k); for (var i = 0; i < l.length; i++) if (l[i].t === song.t) return i; return 0; }
+  function mvSceneAt(k, p) { var sc = mvScenes(k), i = 0; for (var j = 0; j < sc.length; j++) if (p >= sc[j].from) i = j; return i; }
+  function mvDur(k) { var r = S.room || {}; return k === 'series' ? C.SERIES.duration : ((r.now && r.now.dur) || (k === 'avengers' ? C.AVENGERS.dur : C.BUNNY.dur) || 0); }
+  function mvTitle(k) { return (MV[k] && MV[k].title) || (S.cardNow && S.cardNow.title) || ''; }
   function mvDir(d, fb) { return d && d.credits ? ((d.credits.crew || []).filter(function (c) { return c.job === 'Director'; }).map(function (c) { return c.name; }).slice(0, 2).join(', ') || fb.director) : fb.director; }
   function mvRt(rt) { return rt ? (rt >= 60 ? Math.floor(rt / 60) + ' h ' + (rt % 60) + ' min' : rt + ' min') : '—'; }
-  function profileOf(name) {
-    var d = MVD.series, c = d && d.credits && d.credits.cast || [];
+  function profileOf(name, k) {
+    var d = MVD[k || S.ndKind || 'series'], c = d && d.credits && d.credits.cast || [];
     for (var i = 0; i < c.length; i++) if (c[i].name === name && c[i].profile_path) return TP + 'w185' + c[i].profile_path;
     return '';
   }
-  function avatar(name, cls) {
-    var u = profileOf(name);
+  function avatar(name, cls, k) {
+    var u = profileOf(name, k);
     return '<span class="' + (cls || 'mvx-av') + '"' + (u ? ' style="background-image:url(' + u + ')"' : '') + '>' + (u ? '' : esc(name.charAt(0))) + '</span>';
   }
-  function mvTopHtml(d) {
-    var m = MV.series, fb = m.fallback, rt = d && d.runtime ? d.runtime : fb.runtime, rate = d && d.vote_average ? d.vote_average : fb.rating;
+  function mvTopHtml(k, d) {
+    var m = MV[k], fb = m.fallback, rt = d && d.runtime ? d.runtime : fb.runtime, rate = d && d.vote_average ? d.vote_average : fb.rating;
     var h = '<p class="mvx-syn">' + esc(d && d.overview ? d.overview : fb.overview) + '</p>';
-    h += '<div class="mvx-stats"><div><small>Duración</small><b>' + mvRt(rt) + '</b></div><div><small>Dirección</small><b>' + esc(mvDir(d, fb)) + '</b></div>' +
-      '<div><small>Calificación</small><b>★ ' + (rate ? Number(rate).toFixed(1) : '—') + '<i>/10</i></b></div></div>';
-    var cast = d && d.credits && d.credits.cast && d.credits.cast.length ? d.credits.cast.slice(0, 10).map(function (p) { return [p.name, p.character]; }) : fb.cast;
-    h += '<p class="mvx-h">Reparto</p><div class="mvx-cast">';
-    for (var i = 0; i < cast.length; i++) h += '<div class="mvx-person">' + avatar(cast[i][0]) + '<b>' + esc(cast[i][0]) + '</b><small>' + esc(cast[i][1] || '') + '</small></div>';
-    return h + '</div>';
+    h += '<div class="mvx-stats"><div><small>Duración</small><b>' + (rt ? mvRt(rt) : 'Estreno') + '</b></div><div><small>Dirección</small><b>' + esc(mvDir(d, fb)) + '</b></div>' +
+      '<div><small>Calificación</small><b>' + (rate ? '★ ' + Number(rate).toFixed(1) + '<i>/10</i>' : 'Pronto') + '</b></div></div>';
+    var cast = d && d.credits && d.credits.cast && d.credits.cast.length ? d.credits.cast.slice(0, 10).map(function (p) { return [p.name, p.character]; }) : (fb.cast && fb.cast.length ? fb.cast : (m.characters || []));
+    if (cast.length) {
+      h += '<p class="mvx-h">' + (fb.cast && fb.cast.length || (d && d.credits && d.credits.cast && d.credits.cast.length) ? 'Reparto' : 'Personajes') + '</p><div class="mvx-cast">';
+      for (var i = 0; i < cast.length; i++) h += '<div class="mvx-person">' + avatar(cast[i][0], '', k) + '<b>' + esc(cast[i][0]) + '</b><small>' + esc(cast[i][1] || '') + '</small></div>';
+      h += '</div>';
+    }
+    return h;
   }
-  /* proactivo: cada canción aparece cuando empieza a sonar (con guardar y los tres puntos para abrirla en tu app de música) */
-  function mvSongHtml(i) {
-    var sc = C.SERIES.scenes[i], song = sc.song, eq = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>';
-    return '<div class="mvx-song"><span class="mvx-sth">' + eq + '</span><span class="grow"><small>' + esc(sc.loc ? sc.loc.name : sc.place) + ' · ' + C.fmt(sc.from) + '</small><b>' + esc(song.t) + '</b><span>' + esc(song.a) + '</span></span>' +
-      '<button class="nd-ic' + (songSaved(song) ? ' on' : '') + '" data-ndlike="series:' + i + '" aria-label="Guardar">' + HEART + '</button><button class="nd-ic" data-mvmore="series:' + i + '" aria-label="Abrir en otras apps">' + DOTS + '</button></div>';
-  }
+  /* proactivo: la canción que suena aparece en un contenedor flotante y cambia con cada canción nueva */
   function mvSongWatch() {
-    var r = S.room; if (!r || r.screen !== 'player' || r.content !== 'series' || !newsMode()) return;
-    if (!S.songSeen || S.songSeen.key !== S.newsKey) S.songSeen = { key: S.newsKey, i: {} };
-    var p = pos(), sc = C.SERIES.scenes, i = C.sceneAt(p);
-    if (p >= sc[i].from + 1 && !S.songSeen.i[i]) { S.songSeen.i[i] = true; ndSongShow(i); }
+    var r = S.room, k = mvKind(r); if (!k || !newsMode()) return;
+    if (!S.songSeen || S.songSeen.key !== S.newsKey) S.songSeen = { key: S.newsKey, t: '' };
+    var sc = mvScenes(k); if (!sc.length) return;
+    var p = pos(), i = mvSceneAt(k, p), song = mvSceneSong(k, sc[i]);
+    if (song && p >= sc[i].from + 1 && S.songSeen.t !== song.t) { S.songSeen.t = song.t; ndSongShow(k, song); }
   }
-  /* v8.01 · la canción que suena va en un contenedor flotante que cambia con cada canción nueva */
-  function ndSongShow(i) {
+  function ndSongShow(k, song) {
     var el = $('ndSong'); if (!el) return;
-    var sc = C.SERIES.scenes[i], song = sc.song;
+    var ix = mvSongIdx(k, song);
     el.innerHTML = '<span class="nds-eq"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></span><span class="nds-tx"><small>Está sonando</small><b>' + esc(song.t) + '</b><span>' + esc(song.a) + '</span></span>' +
-      '<button class="nd-ic' + (songSaved(song) ? ' on' : '') + '" data-ndlike="series:' + i + '" aria-label="Guardar">' + HEART + '</button><button class="nd-ic" data-mvmore="series:' + i + '" aria-label="Abrir en otras apps">' + DOTS + '</button>';
+      '<button class="nd-ic' + (songSaved(song) ? ' on' : '') + '" data-ndlike="' + k + ':' + ix + '" aria-label="Guardar">' + HEART + '</button><button class="nd-ic" data-mvmore="' + k + ':' + ix + '" aria-label="Abrir en otras apps">' + DOTS + '</button>';
     el.hidden = false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
     $('nowDetail').classList.add('has-song');
     if (ndOpenNow()) buzz();
   }
   function ndSongHide() { var el = $('ndSong'); if (el) el.hidden = true; $('nowDetail').classList.remove('has-song'); }
-  setInterval(function () { var r = S.room; if (!r || r.screen !== 'player' || r.content !== 'series') { if ($('ndSong') && !$('ndSong').hidden) ndSongHide(); } else if (S.songSeen && S.songSeen.key !== S.newsKey) ndSongHide(); }, 1000);
+  setInterval(function () { if (!mvKind(S.room)) { if ($('ndSong') && !$('ndSong').hidden) ndSongHide(); } else if (S.songSeen && S.songSeen.key !== S.newsKey) ndSongHide(); }, 1000);
   setInterval(mvSongWatch, 1000);
-  /* v7.97 · barra de progreso de los controles de película */
+  /* barra de progreso de los controles de película */
   function ndProg() {
-    if (S.ndKind !== 'series' || !$('ndBar')) return;
-    var r = S.room || {}, dur = (r.now && r.now.dur) || C.SERIES.duration || 0, p = Math.max(0, Math.min(dur, pos()));
-    if (r.screen !== 'player' || r.content !== 'series') p = dur;
+    var k = S.ndKind; if (!MOVK[k] || !$('ndBar')) return;
+    var dur = mvDur(k), p = Math.max(0, Math.min(dur, pos()));
+    if (mvKind(S.room) !== k) p = dur;
     $('ndBar').style.width = (dur ? p / dur * 100 : 0) + '%';
     $('ndPos').textContent = C.fmt(Math.floor(p)); $('ndDur').textContent = '-' + C.fmt(Math.max(0, Math.ceil(dur - p)));
   }
   setInterval(ndProg, 1000);
   /* activo (control por voz): quién sale en esta escena y en qué películas ha salido */
-  function mvActorHtml(q) {
-    var sc = sceneNow(), people = MV.series.people || {}, h = '<p class="mvx-q">«' + esc(q) + '»</p><h2>En esta escena · ' + C.fmt(pos()) + '</h2><p class="sub">' + esc(sc.loc ? sc.loc.name : sc.place) + '</p>';
+  function mvActorHtml(k, q) {
+    var scs = mvScenes(k), sc = scs[mvSceneAt(k, pos())], m = MV[k], people = m.people || {};
+    var h = '<p class="mvx-q">«' + esc(q) + '»</p><h2>En esta escena · ' + C.fmt(Math.floor(pos())) + '</h2><p class="sub">' + esc(sc.loc ? sc.loc.name : sc.place) + '</p>';
     for (var i = 0; i < sc.cast.length; i++) {
-      var who = sc.cast[i][1], films = people[who] || [];
-      h += '<div class="mvx-actor"><div class="mvx-ahead">' + avatar(who, 'mvx-av lg') + '<div><b>' + esc(who) + '</b><span>como ' + esc(sc.cast[i][0]) + '</span></div></div>';
+      var who = sc.cast[i][1], films = people[who] || [], anim = !who;
+      h += '<div class="mvx-actor"><div class="mvx-ahead">' + avatar(who || sc.cast[i][0], 'mvx-av lg', k) + '<div><b>' + esc(who || sc.cast[i][0]) + '</b><span>' + (anim ? 'Personaje animado' : 'como ' + esc(sc.cast[i][0])) + '</span></div></div>';
       if (films.length) { h += '<p class="mvx-also">También lo viste en</p><div class="mvx-films">'; for (var f = 0; f < films.length; f++) h += '<span><b>' + esc(films[f][0]) + '</b><small>' + esc(films[f][1]) + '</small></span>'; h += '</div>'; }
-      else h += '<p class="mvx-also">Los Pecadores es su debut en el cine</p>';
+      else if (anim) h += (i === sc.cast.length - 1 && m.animNote ? '<p class="mvx-also" style="text-transform:none;letter-spacing:0;font-weight:600">' + esc(m.animNote) + '</p>' : '');
+      else h += '<p class="mvx-also">' + esc(mvTitle(k)) + ' es su debut en el cine</p>';
       h += '</div>';
     }
     return h;
   }
   /* activo (control por voz): la locación de la escena y sus datos curiosos */
-  function mvLocHtml(q) {
-    var sc = sceneNow(), L = sc.loc || { name: sc.place, when: '', facts: [] }, h = '<p class="mvx-q">«' + esc(q) + '»</p>';
-    h += '<div class="mvx-loc" style="background:linear-gradient(150deg,' + sc.art[0] + ',' + sc.art[1] + ' 60%,' + sc.art[2] + ')"><span class="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21z" fill="currentColor"/><circle cx="12" cy="10" r="2.4" fill="#000" opacity=".35"/></svg></span><b>' + esc(L.name) + '</b><small>' + esc(L.when) + '</small></div>';
+  function mvLocHtml(k, q) {
+    var scs = mvScenes(k), sc = scs[mvSceneAt(k, pos())], L = sc.loc || { name: sc.place, when: '', facts: [] }, art = sc.art || ['#333', '#222', '#111'], h = '<p class="mvx-q">«' + esc(q) + '»</p>';
+    h += '<div class="mvx-loc" style="background:linear-gradient(150deg,' + art[0] + ',' + art[1] + ' 60%,' + art[2] + ')"><span class="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21z" fill="currentColor"/><circle cx="12" cy="10" r="2.4" fill="#000" opacity=".35"/></svg></span><b>' + esc(L.name) + '</b><small>' + esc(L.when) + '</small></div>';
     h += '<p class="mvx-also">Datos curiosos de la locación</p><div class="mv-list">';
     for (var f = 0; f < L.facts.length; f++) h += '<div class="opt"><span class="ic">' + (f + 1) + '</span><span class="grow"><span class="t" style="font-weight:600">' + esc(L.facts[f]) + '</span></span></div>';
     return h + '</div>';
   }
   function mvAsk(kind, q) {
+    var k = mvKind(S.room); if (!k || !mvScenes(k).length) return;
     S.askN = (S.askN || 0) + 1;
-    if (!newsMode()) { openSheet('vask', kind === 'actor' ? mvActorHtml(q) : mvLocHtml(q)); return; }
-    putNews((kind === 'actor' ? 'vactor-' : 'vloc-') + S.askN, kind === 'actor' ? mvActorHtml(q) : mvLocHtml(q), kind === 'actor' ? 'Quién sale en esta escena' : 'Locación de la escena');
+    var html = kind === 'actor' ? mvActorHtml(k, q) : mvLocHtml(k, q);
+    if (!newsMode()) { openSheet('vask', html); return; }
+    putNews((kind === 'actor' ? 'vactor-' : 'vloc-') + S.askN, html, kind === 'actor' ? 'Quién sale en esta escena' : 'Locación de la escena');
     send({ t: 'peek', what: kind === 'actor' ? 'quién sale en esta escena' : 'dónde es esta escena' });
-    setTimeout(function () { if (!ndOpenNow() && S.cardKind === 'series') openNowDetail(); else if (ndOpenNow()) ndToNewest(); }, 900);
+    setTimeout(function () { if (!ndOpenNow() && S.cardKind === k) openNowDetail(); else if (ndOpenNow()) ndToNewest(); }, 900);
   }
-  /* al terminar: más datos curiosos y todo el soundtrack */
-  /* v8.01 · al terminar: calificar, todas las canciones, datos curiosos y películas recomendadas */
-  function mvEndSeriesHtml(d) {
-    var m = MV.series, facts = (m.facts || []).concat(m.moreFacts || []), h = '<h2>Terminó Los Pecadores</h2>', rate = +(ls.get('cp-rate-series') || 0);
+  /* al terminar: calificar, todas las canciones, datos curiosos y películas recomendadas */
+  function mvEndMovieHtml(k, d) {
+    var m = MV[k], facts = (m.facts || []).concat(m.moreFacts || []), h = '<h2>Terminó ' + esc(mvTitle(k)) + '</h2>', rate = +(ls.get('cp-rate-' + k) || 0);
     h += '<p class="mvx-also">Califica la película</p><div class="mvx-rate">';
-    for (var st = 1; st <= 5; st++) h += '<button class="' + (st <= rate ? 'on' : '') + '" data-mvstar="' + st + '" aria-label="' + st + ' de 5">★</button>';
+    for (var st = 1; st <= 5; st++) h += '<button class="' + (st <= rate ? 'on' : '') + '" data-mvstar="' + k + ':' + st + '" aria-label="' + st + ' de 5">★</button>';
     h += '<span>' + (rate ? ['', 'No me gustó', 'Regular', 'Buena', 'Muy buena', '¡Me encantó!'][rate] : 'Toca una estrella') + '</span></div>';
-    var songs = mvSongs('series');
+    var songs = mvSongs(k);
     h += '<p class="mvx-also">Todas las canciones</p><div class="mv-list">';
-    for (var i = 0; i < songs.length; i++) h += '<div class="opt"><span class="ic">♪</span><span class="grow"><span class="t">' + esc(songs[i].t) + '</span><span class="s">' + esc(songs[i].a) + '</span></span><button class="dots" data-mvmore="series:' + i + '" aria-label="Más opciones">⋮</button></div>';
-    h += '</div><p class="sub" style="margin-top:8px">Música original de Ludwig Göransson.</p>';
+    for (var i = 0; i < songs.length; i++) h += '<div class="opt"><span class="ic">♪</span><span class="grow"><span class="t">' + esc(songs[i].t) + '</span><span class="s">' + esc(songs[i].a) + '</span></span><button class="dots" data-mvmore="' + k + ':' + i + '" aria-label="Más opciones">⋮</button></div>';
+    h += '</div>' + (m.composer ? '<p class="sub" style="margin-top:8px">Música original de ' + esc(m.composer) + '.</p>' : '');
     h += '<p class="mvx-also">Datos curiosos</p><div class="mv-list">';
     for (var f = 0; f < facts.length; f++) h += '<div class="opt"><span class="ic">' + (f + 1) + '</span><span class="grow"><span class="t" style="font-weight:600">' + esc(facts[f]) + '</span></span></div>';
     var recs = d && d.recommendations && d.recommendations.results && d.recommendations.results.length ? d.recommendations.results.slice(0, 8).map(function (x) { return [x.title, (x.release_date || '').substring(0, 4), x.poster_path]; }) : m.recs;
@@ -872,7 +881,7 @@
   /* 3) al terminar: soundtrack y recomendadas */
   function mvSongs(k) { if (MV[k] && MV[k].songs) return MV[k].songs; var l = [], sc = C.SERIES.scenes; for (var i = 0; i < sc.length; i++) l.push(sc[i].song); return l; }
   function mvEndHtml(k, d) {
-    if (k === 'series') return mvEndSeriesHtml(d) + '<button class="btn" data-act="closeSheet" style="margin-top:16px">Listo</button>';
+    if (MOVK[k]) return mvEndMovieHtml(k, d) + '<button class="btn" data-act="closeSheet" style="margin-top:16px">Listo</button>';
     var m = MV[k], h = mvHead(k, d, 'Terminó en la TV'), songs = mvSongs(k);
     h += '<p class="lf">Soundtrack</p><div class="mv-list">';
     for (var i = 0; i < songs.length; i++) h += '<div class="opt"><span class="ic">♪</span><span class="grow"><span class="t">' + esc(songs[i].t) + '</span><span class="s">' + esc(songs[i].a) + '</span></span><button class="dots" data-mvmore="' + k + ':' + i + '" aria-label="Más opciones">⋮</button></div>';
@@ -948,7 +957,7 @@
     if (k && k !== S.mvK && (k !== 'series' || newsMode())) mvOpen('info', k);   /* v7.91 · Los Pecadores ya no abre la hoja al iniciar */
     else if (k && S.mvPlay && !r.playing) {
       var nearEnd = k === 'bunny' ? pos() >= C.BUNNY.dur - 1.5 : k === 'avengers' ? pos() >= C.AVENGERS.dur - 1.5 : pos() >= C.SERIES.duration - 2;
-      if (!nearEnd && k !== 'series') mvOpen('extra', k);   /* v7.95 · Los Pecadores ya no manda información al pausar */
+      if (!nearEnd && !MOVK[k]) mvOpen('extra', k);   /* v7.95 · Los Pecadores ya no manda información al pausar */
     }
     if (S.sheet === 'mv-extra' && r.playing) closeSheet();   /* al reanudar se cierra sola */
     if (r.fin && r.fin.seq !== S.finSeen) { S.finSeen = r.fin.seq; if (r.fin.id === 'recipe') { openRecipeEnd(); buzz(); setTimeout(buzz, 180); } else mvOpen('end', r.fin.id); }
@@ -1470,7 +1479,7 @@
     else if (act === 'amSave') { closeMusicMenu(); saveSong(S.mSong); }
     else if (act === 'amClose') closeMusicMenu();
     else if (g('data-mvsong')) { var ms = g('data-mvsong').split(':'); saveSong(ms[1] === 's' ? sceneNow().song : mvSongs(ms[0])[Number(ms[1])]); }
-    else if (g('data-mvstar')) { ls.set('cp-rate-series', g('data-mvstar')); buzz(); reSheet(function () { openSheet('mv-end', mvEndHtml('series', MVD.series || null)); }); toast('¡Gracias por calificar Los Pecadores!'); }
+    else if (g('data-mvstar')) { var msk = g('data-mvstar').split(':'); ls.set('cp-rate-' + msk[0], msk[1]); buzz(); reSheet(function () { openSheet('mv-end', mvEndHtml(msk[0], MVD[msk[0]] || null)); }); toast('¡Gracias por calificar ' + mvTitle(msk[0]) + '!'); }
     else if (g('data-mvrec')) toast('Agregada a tu lista: ' + g('data-mvrec'));
     else if (act === 'pause') { send({ t: 'pause' }); toast('Pausado: mira la TV'); }
     else if (act === 'play') { send({ t: 'play' }); if (el.closest && el.closest('#nowDetail')) closeNowDetail(); }

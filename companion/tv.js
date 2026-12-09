@@ -542,7 +542,7 @@
     clearTimeout(V.uiTimer);
     if (S.content === 'video' && !$('vid').paused) V.uiTimer = setTimeout(function () { if (S.content === 'video' && !$('vid').paused) playerEl().className += ' ui-off'; }, 4000);
   }
-  function vidVol() { var v = $('vid'); try { v.volume = Math.max(0, Math.min(1, S.vol / 100)); } catch (e) { /* ignore */ } if (!V.needSound) v.muted = S.muted; }
+  function vidVol() { var v = $('vid'); try { v.volume = Math.max(0, Math.min(1, S.vol / 100 * (S.amode === 'night' ? 0.6 : 1))); } catch (e) { /* ignore */ } if (!V.needSound) v.muted = S.muted; }
   function vPlay() {
     var v = $('vid');
     try {
@@ -939,16 +939,29 @@
     en: [[0, 5, '[Crowd murmuring in the juke joint]'], [5, 14, '[Blues guitar playing]'], [14, 16, '[The crowd falls silent]'],
          [16, 24, '♪ Sammie starts singing the blues ♪'], [24, 32, '♪ Guitar accompanies the voice ♪'], [32, 40, '[The crowd listens, moved]']]
   };
+  /* v8.02 · subtítulos descriptivos también para Big Buck Bunny y Avengers */
+  var SUBS_V = {
+    bunny: {
+      es: [[0, 10, '[Cantan los pájaros en el bosque]'], [10, 20, '[Big Buck sale de su madriguera y bosteza]'], [20, 30, '♪ Música alegre de flauta ♪'], [30, 40, '[Los roedores se ríen]'], [40, 50, '[Crujen las ramas]'], [50, 60, '♪ Música de persecución ♪']],
+      en: [[0, 10, '[Birds singing in the forest]'], [10, 20, '[Big Buck leaves his burrow and yawns]'], [20, 30, '♪ Cheerful flute music ♪'], [30, 40, '[The rodents laugh]'], [40, 50, '[Branches creak]'], [50, 60, '♪ Chase music ♪']]
+    },
+    avengers: {
+      es: [[0, 30, '♪ Tema orquestal ♪'], [30, 65, '[Retumban pasos metálicos]'], [65, 100, '[Explosiones a lo lejos]'], [100, 130, '[Los héroes se preparan]'], [130, 165, '♪ Música épica ♪'], [165, 195, '[Golpe de orquesta]']],
+      en: [[0, 30, '♪ Orchestral theme ♪'], [30, 65, '[Metallic footsteps echo]'], [65, 100, '[Distant explosions]'], [100, 130, '[The heroes get ready]'], [130, 165, '♪ Epic music ♪'], [165, 195, '[Orchestral hit]']]
+    }
+  };
+  function mvOn() { return S.screen === 'player' && !S.off && (S.content === 'series' || S.content === 'video'); }
   var AMODE = { std: 'Estándar', dialog: 'Diálogos claros', night: 'Modo noche' };
   var SUBN = { off: 'Desactivados', es: 'Español (CC)', en: 'English (CC)' };
   function paintSubs() {
-    var el = $('subLine'), on = S.screen === 'player' && S.content === 'series' && !S.off && S.subs && S.subs !== 'off', txt = '';
-    if (on) { var p = curPos(), L = SUBS[S.subs] || []; for (var i = 0; i < L.length; i++) if (p >= L[i][0] && p < L[i][1]) txt = L[i][2]; }
+    var el = $('subLine'), on = mvOn() && S.subs && S.subs !== 'off', txt = '';
+    if (on) { var p = curPos(), L = (S.content === 'series' ? SUBS : (SUBS_V[S.vid === 'avengers' ? 'avengers' : 'bunny'] || {}))[S.subs] || []; for (var i = 0; i < L.length; i++) if (p >= L[i][0] && p < L[i][1]) txt = L[i][2]; }
     if (el._t !== txt) { el._t = txt; el.textContent = txt; }
     el.hidden = !txt;
-    var b = $('amBadge'), showB = S.screen === 'player' && S.content === 'series' && !S.off && S.amode && S.amode !== 'std';
+    var b = $('amBadge'), showB = mvOn() && S.amode && S.amode !== 'std';
     b.hidden = !showB; if (showB) b.textContent = (S.amode === 'night' ? '🌙 ' : '🗣️ ') + AMODE[S.amode];
   }
+  setInterval(function () { if (S.content === 'video') paintSubs(); }, 500);
   function syncSin() {
     var v = $('sinVid'), on = S.screen === 'player' && S.content === 'series' && !S.off && !!C.SERIES.video;
     if (!on) { if (!v.hidden) { try { v.pause(); } catch (e) { /* ignore */ } v.hidden = true; } return; }
@@ -1297,7 +1310,7 @@
     else if (c.t === 'home') goHome();
     else if (c.t === 'menu') { if (S.menu) closeMenu(); else openMenu(); }
     else if (c.t === 'subs' && SUBN[c.v]) { S.subs = c.v; paintSubs(); pushState(); toast('Subtítulos: ' + SUBN[c.v], 2200); }
-    else if (c.t === 'amode' && AMODE[c.v]) { S.amode = c.v; syncSin(); pushState(); toast('Audio inteligente: ' + AMODE[c.v] + (c.v === 'dialog' ? ' (simulado)' : ''), 2400); }
+    else if (c.t === 'amode' && AMODE[c.v]) { S.amode = c.v; syncSin(); vidVol(); paintSubs(); pushState(); toast('Audio inteligente: ' + AMODE[c.v] + (c.v === 'dialog' ? ' (simulado)' : ''), 2400); }
     else if (c.t === 'alang' && (c.v === 'es' || c.v === 'en')) { S.alang = c.v; pushState(); toast(c.v === 'es' ? 'Audio: Español (latino)' : 'Audio: Inglés (original) · simulado', 2400); }
     else if (c.t === 'vol') { if (typeof c.v === 'number') setVol(c.v); else setVol((S.muted ? S.vol : S.vol) + (c.d || 0)); }
     else if (c.t === 'mute') { S.muted = typeof c.on === 'boolean' ? c.on : !S.muted; showVol(); pushState(); }
