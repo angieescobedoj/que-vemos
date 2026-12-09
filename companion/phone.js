@@ -221,8 +221,9 @@
   /* v7.83 · la vista desplegada muestra la información con la misma estructura de las hojas de siempre */
   function ndListHtml(k, d) {
     var nh = newsHtml();
-    if (k === 'series') return '<div class="sheet ndsheet mvx">' + mvTopHtml(d) + '</div>' + (nh ? '<p class="mvx-feed-h">Durante la película</p>' + nh : '');
-    return nh ? ndBaseHtml(k, d) + '<p class="mvx-feed-h">' + (k === 'match' ? 'Durante el partido' : k === 'recipe' ? 'Durante el programa' : 'Lo más reciente, al final') + '</p>' + nh : ndBaseHtml(k, d);
+    /* v7.99 · lo nuevo arriba; la información del inicio va bajando conforme llegan más momentos */
+    var base = k === 'series' ? '<div class="sheet ndsheet mvx">' + mvTopHtml(d) + '</div>' : ndBaseHtml(k, d);
+    return nh ? nh + '<p class="mvx-feed-h">Al empezar</p>' + base : base;
   }
   function ndBaseHtml(k, d) {
     var n = S.cardNow || {}, cls = 'sheet ndsheet';
@@ -1154,8 +1155,7 @@
   /* baja suavemente hasta lo último que llegó */
   function ndToNewest() {
     setTimeout(function () {
-      var l = $('ndList'), all = l.querySelectorAll('.nd-news'), last = all[all.length - 1]; if (!last) return;
-      var top = last.offsetTop - 8; try { l.scrollTo({ top: top, behavior: 'smooth' }); } catch (e) { l.scrollTop = top; }
+      var l = $('ndList'), top = 0; try { l.scrollTo({ top: top, behavior: 'smooth' }); } catch (e) { l.scrollTop = top; }
     }, 120);
   }
   function ndOpenNow() { return !!S.ndKind && !$('nowDetail').hidden; }
@@ -1174,8 +1174,8 @@
   }
   function newsHtml() {
     var h = '';
-    /* v7.98 · orden de llegada: lo más reciente queda hasta abajo */
-    for (var i = S.news.length - 1; i >= 0; i--) {
+    /* v7.99 · lo más reciente queda hasta arriba */
+    for (var i = 0; i < S.news.length; i++) {
       var it = S.news[i]; if (NEWS_BASE[it.name]) continue;
       h += '<div class="sheet ndsheet nd-news' + (/^(match|mgoal|mht)$/.test(it.name) ? ' sport' : '') + '"><p class="nd-tag">' + (it.hot ? '<span>Nuevo</span>' : '') + esc(it.label) + '</p>' + it.html + '</div>';
     }
