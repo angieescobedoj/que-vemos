@@ -1076,7 +1076,35 @@ body.light .vo-card{background:#fff;color:#333}
 .mvx-sth .eq i:nth-child(2){animation-delay:-.3s}.mvx-sth .eq i:nth-child(3){animation-delay:-.6s}
 
 /* v7.96 · en Los Pecadores la información es el control: sin flecha para volver al control intermedio */
-.nd.nd-lock .nd-back{visibility:hidden}
+.nd.nd-lock .nd-back{display:none}
+.nd.nd-lock .nd-head{padding-top:calc(env(safe-area-inset-top) + 20px)}
+
+/* v7.97 · controles de película arriba, en el encabezado (estilo reproductor de música) */
+.nd.nd-mv .nd-ctl{background:transparent;border:0;box-shadow:none;padding:16px 0 0;gap:4px;color:#fff;opacity:0;transform:translateY(12px);transition:opacity .35s ease .2s,transform .35s ease .2s}
+.nd.nd-mv.open .nd-ctl{opacity:1;transform:none}
+.nd.nd-mv .nd-head{padding-bottom:12px}
+.ndc-prog{margin-bottom:4px}
+.ndc-bar{height:4px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden}
+.ndc-bar i{display:block;height:100%;width:0;background:#fff;border-radius:2px;transition:width .9s linear}
+.ndc-tm{display:flex;justify-content:space-between;font-size:12px;line-height:20px;color:rgba(255,255,255,.7);margin-top:4px;font-variant-numeric:tabular-nums}
+.nd.nd-mv .ndc-r1{align-items:center;justify-content:space-between;gap:0}
+.nd.nd-mv .ndc-b{flex:none;width:48px;height:48px;border-radius:50%;background:transparent;color:#fff}
+.nd.nd-mv .ndc-b svg{width:28px;height:28px}
+.nd.nd-mv .ndc-b.sm svg{width:24px;height:24px}
+.nd.nd-mv .ndc-b.mic{color:#fff;background:transparent}
+.nd.nd-mv .ndc-b.big{width:64px;height:64px;background:#fff;color:#000}
+.nd.nd-mv .ndc-b.big svg{width:28px;height:28px}
+.nd.nd-mv .ndc-r2{align-items:center;gap:4px;margin-top:2px}
+.nd.nd-mv .ndc-r2 .ndc-b{width:40px;height:40px;color:rgba(255,255,255,.8)}
+.nd.nd-mv .ndc-r2 .ndc-b svg{width:22px;height:22px}
+.ndc-sp{flex:1}
+.nd.nd-mv .ndc-b:active{background:rgba(255,255,255,.15)}
+.nd.nd-mv .ndc-b.big:active{background:#ddd}
+/* al hacer scroll se queda solo la fila principal, más compacta */
+.nd.nd-mv.compact .ndc-r2,.nd.nd-mv.compact .ndc-tm{display:none}
+.nd.nd-mv.compact .ndc-b.big{width:48px;height:48px}
+.nd.nd-mv.compact .nd-ctl{padding-top:12px}
+.nd.nd-mv .nd-list{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -1088,10 +1116,10 @@ body.light .vo-card{background:#fff;color:#333}
     <span class="nd-bg" id="ndBg"></span>
     <button class="nd-back" data-act="ndClose" aria-label="Regresar al control"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="nd-hrow"><span class="nd-po" id="ndPo"></span><div class="nd-ht"><small id="ndEy">Siguiendo en TV</small><h2 id="ndT"></h2><p class="nd-meta" id="ndM"></p></div></div>
+    <!-- v7.97 · controles arriba, como en los reproductores de música: progreso, botones principales y secundarios -->
+    <div class="nd-ctl" id="ndCtl"><div class="ndc-prog"><div class="ndc-bar"><i id="ndBar"></i></div><div class="ndc-tm"><span id="ndPos">0:00</span><span id="ndDur">0:00</span></div></div><div class="ndc-r1"><button class="ndc-b sm" data-act="openSubs" aria-label="Títulos y subtítulos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ndc-b" data-key="REW" aria-label="Retroceder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 6.5v11L3.8 12zM20.5 6.5v11L12.8 12z" fill="currentColor"/></svg></button><button class="ndc-b big" data-key="PLAY" id="ndPlay" aria-label="Reproducir o pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l10.5-6.5z" fill="currentColor"/><path class="i-pause" d="M7 5.5h3.6v13H7zM13.4 5.5H17v13h-3.6z" fill="currentColor"/></svg></button><button class="ndc-b" data-key="FF" aria-label="Adelantar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5v11l7.7-5.5zM12.5 6.5v11l7.7-5.5z" fill="currentColor"/></svg></button><button class="ndc-b sm mic" data-act="voice" aria-label="Control por voz"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="ndc-r2"><button class="ndc-b" data-key="BACK" aria-label="Regresar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5L4.5 12 9 16.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12h10a4.5 4.5 0 0 1 4.5 4.5V18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ndc-b" data-cmd="home" aria-label="Inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="ndc-sp"></span><button class="ndc-b" data-vol="-10" aria-label="Bajar volumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 12h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ndc-b" data-vol="10" aria-label="Subir volumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 12h5M18 9.5v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
   </div>
   <div class="nd-list" id="ndList"></div>
-  <!-- v7.95 · los botones principales del control de película también dentro de la información -->
-  <div class="nd-ctl" id="ndCtl"><div class="ndc-r1"><button class="ndc-b" data-key="REW" aria-label="Retroceder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 6.5v11L3.8 12zM20.5 6.5v11L12.8 12z" fill="currentColor"/></svg></button><button class="ndc-b big" data-key="PLAY" id="ndPlay" aria-label="Reproducir o pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l10.5-6.5z" fill="currentColor"/><path class="i-pause" d="M7 5.5h3.6v13H7zM13.4 5.5H17v13h-3.6z" fill="currentColor"/></svg></button><button class="ndc-b" data-key="FF" aria-label="Adelantar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5v11l7.7-5.5zM12.5 6.5v11l7.7-5.5z" fill="currentColor"/></svg></button></div><div class="ndc-r2"><button class="ndc-b" data-key="BACK" aria-label="Regresar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5L4.5 12 9 16.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12h10a4.5 4.5 0 0 1 4.5 4.5V18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ndc-b" data-cmd="home" aria-label="Inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ndc-b" data-vol="-10" aria-label="Bajar volumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 12h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ndc-b" data-vol="10" aria-label="Subir volumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 12h5M18 9.5v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ndc-b mic" data-act="voice" aria-label="Control por voz"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ndc-b" data-act="openSubs" aria-label="Títulos y subtítulos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
 </div>
 <div class="wrap">
 
@@ -1218,12 +1246,12 @@ body.light .vo-card{background:#fff;color:#333}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=7.96"></script>
-<script src="../src/services/firestore-rest.js?v=7.96"></script>
-<script src="tmdb.js?v=7.96"></script>
-<script src="content.js?v=7.96"></script>
-<script src="logos.js?v=7.96"></script>
-<script src="store.js?v=7.96"></script>
-<script src="phone.js?v=7.96"></script>
+<script src="../src/services/http.js?v=7.97"></script>
+<script src="../src/services/firestore-rest.js?v=7.97"></script>
+<script src="tmdb.js?v=7.97"></script>
+<script src="content.js?v=7.97"></script>
+<script src="logos.js?v=7.97"></script>
+<script src="store.js?v=7.97"></script>
+<script src="phone.js?v=7.97"></script>
 </body>
 </html>

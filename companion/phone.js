@@ -746,6 +746,15 @@
     if (r.playing && p >= sc[i].from + 1 && !S.songSeen.i[i]) { S.songSeen.i[i] = true; putNews('song-' + i, mvSongHtml(i), 'Está sonando'); }
   }
   setInterval(mvSongWatch, 1000);
+  /* v7.97 · barra de progreso de los controles de película */
+  function ndProg() {
+    if (S.ndKind !== 'series' || !$('ndBar')) return;
+    var r = S.room || {}, dur = (r.now && r.now.dur) || C.SERIES.duration || 0, p = Math.max(0, Math.min(dur, pos()));
+    if (r.screen !== 'player' || r.content !== 'series') p = dur;
+    $('ndBar').style.width = (dur ? p / dur * 100 : 0) + '%';
+    $('ndPos').textContent = C.fmt(Math.floor(p)); $('ndDur').textContent = '-' + C.fmt(Math.max(0, Math.ceil(dur - p)));
+  }
+  setInterval(ndProg, 1000);
   /* activo (control por voz): quién sale en esta escena y en qué películas ha salido */
   function mvActorHtml(q) {
     var sc = sceneNow(), people = MV.series.people || {}, h = '<p class="mvx-q">«' + esc(q) + '»</p><h2>En esta escena · ' + C.fmt(pos()) + '</h2><p class="sub">' + esc(sc.loc ? sc.loc.name : sc.place) + '</p>';
