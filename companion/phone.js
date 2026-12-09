@@ -256,6 +256,7 @@
     var el = $('nowDetail'), card = $('nowCard'), rc = card.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, k = S.cardKind || 'other';
     S.ndKind = k; el.classList.remove('open', 'compact', 'nd-still');
     el.classList.toggle('nd-mv', !!MOVK[k]);
+    el.classList.toggle('nd-sp', k === 'match');
     var hadNew = false;
     for (var ni = 0; ni < S.news.length; ni++) { if (S.news[ni].unread && !NEWS_BASE[S.news[ni].name]) hadNew = true; S.news[ni].hot = !!S.news[ni].unread; S.news[ni].unread = false; }
     paintNews();
@@ -272,6 +273,8 @@
      el control intermedio ya no se muestra. Al salir de la película se regresa al control (si terminó, se queda abierto con el final). */
   function mvAutoDetail(r) {
     var el = $('nowDetail'), mk = mvKind(r), inMv = !!mk && newsMode();
+    /* v8.03 · si sales del partido (o de otro contenido) con Inicio o Regresar, la información se cierra; solo se queda si dejó un final */
+    if (S.ndKind === 'match' && r && nowDetailsKind(r) !== 'match' && !el.classList.contains('nd-lock')) { S.news = []; closeNowDetail(); renderNow(r); }
     if (inMv) {
       el.classList.add('nd-lock');
       if (S.ndKind !== mk && !$('nowCard').hidden) openNowDetail();
@@ -320,7 +323,8 @@
   function paintMvMode(r) {
     var on = !S.fake && !!mvKind(r);
     document.body.classList.toggle('mv-mode', !!on);
-    if (!on) { if (S.sheet === 'maudio' || S.sheet === 'msubs') closeSheet(); if ($('voiceOv') && !$('voiceOv').hidden) voClose(); return; }
+    var was = S.wasMv; S.wasMv = on;
+    if (!on) { if (S.sheet === 'maudio' || S.sheet === 'msubs') closeSheet(); if (was && $('voiceOv') && !$('voiceOv').hidden) voClose(); return; }
     $('mvfS').textContent = (r.subs && r.subs !== 'off') ? lbl(SUBSL, r.subs) : 'Desactivados · ' + lbl(ALANGS, r.alang || 'es'); $('mvfS').parentNode.classList.toggle('on', !!r.subs && r.subs !== 'off');
   }
   /* ---------- v7.94 · control por voz (modo película): reconocimiento del navegador si existe; si no, frases de ejemplo ---------- */
@@ -378,7 +382,12 @@
     rec.onend = function () { S.voRec = null; if (!done && !$('voiceOv').hidden) $('voiceOv').querySelector('.vo-mic').classList.remove('on'); };
     try { rec.start(); voSet('Te escucho…', '', true); } catch (e) { voSet('Elige una frase para probar', '', false); }
   }
-  function openVoice() { clearTimeout(S.voT); voEl().hidden = false; buzz(); voListen(); }
+  function openVoice() {
+    clearTimeout(S.voT); var el = voEl(), mv = !!mvKind(S.room);
+    /* las preguntas de escena solo aparecen en películas */
+    var ch = el.querySelectorAll('[data-vosay]'); for (var i = 0; i < ch.length; i++) if (/escena|ubt/.test(ch[i].getAttribute('data-vosay'))) ch[i].hidden = !mv;
+    el.hidden = false; buzz(); voListen();
+  }
   function voClose() { clearTimeout(S.voT); if (S.voRec) { try { S.voRec.abort(); } catch (e) { /* ignore */ } S.voRec = null; } var el = $('voiceOv'); if (el) el.hidden = true; }
   function fakeCommand(cmd) {
     var f = S.fake, n = f.name;
