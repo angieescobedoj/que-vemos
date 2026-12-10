@@ -1524,6 +1524,8 @@
           for (var i = 0; i < l.length; i++) if (l[i].nombre === S.name && (!me || l[i].avisosActivados)) me = l[i];
           h += row('Tus avisos', me && me.avisosActivados ? 'Guardados ✓' : 'No guardados');
           h += row('En la TV', d.reproduciendo || 'Nada');
+          var pl = S.room && S.room.pushLast;
+          h += '<div style="grid-column:1/-1"><span>Último aviso de la TV</span><b>' + esc(pl ? 'Hace ' + C.fmt(Math.max(0, Math.round((Date.now() - pl.t) / 1000))) + ' · ' + pl.r : 'La TV no ha intentado avisar. Recarga la TV (debe decir v8.09) y pon algo.') + '</b></div>';
         }
       }
       el.innerHTML = h;

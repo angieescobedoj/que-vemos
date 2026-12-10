@@ -145,18 +145,25 @@
      que activaron los avisos y no tienen el control abierto. El texto lo arma el worker con "now" (lo que ya publicó la TV).
      Solo si sigue lo mismo 5 s después (no al pasar canales), máximo uno cada 30 s y el mismo contenido una vez cada 10 min. */
   var PUSHN = { last: 0, keys: {} };
+  /* v8.09 · el último intento queda en la sala (pushLast) para que el celular lo muestre en «Avisos de la TV» → Revisión */
+  function pushNote(r) { S.pushLast = { t: now(), r: r }; pushState(); }
   function pushSoon(key) {
     if (CP.DEMO || !CP.push) return;
     setTimeout(function () {
       var t = now(), subs = false;
       if (S.off || S.screen !== 'player' || nowKind() + ':' + contentId() !== key) return;
       for (var i = 0; i < S.players.length; i++) if (S.players[i].push && S.players[i].push.endpoint) subs = true;
-      if (!subs || t - PUSHN.last < 30000 || (PUSHN.keys[key] && t - PUSHN.keys[key] < 600000)) return;
+      if (!subs) return pushNote('Ningún celular de esta sala tiene los avisos activados');
+      if (t - PUSHN.last < 30000) return pushNote('No se avisó: hace menos de 30 s salió otro aviso');
+      if (PUSHN.keys[key] && t - PUSHN.keys[key] < 600000) return pushNote('No se avisó: este contenido ya se avisó hace menos de 10 min');
       PUSHN.last = t;
       /* v8.07 · solo cuenta como avisado si sí salió algún aviso (si falló, se puede reintentar con el mismo contenido) */
       QV.http.post(CP.push.notifyUrl, { sala: S.code }, function (err, d) {
         TP.debug.log('push ' + (err ? err.message : JSON.stringify(d)));
-        if (!err && d && d.sent > 0) { PUSHN.keys[key] = now(); toast('📱 Avisamos a ' + (d.sent === 1 ? '1 celular' : d.sent + ' celulares') + ' que está viendo esto', 3500); }
+        if (err || !d) return pushNote('Error al llamar al worker: ' + (err ? err.message : 'sin respuesta'));
+        if (d.why) return pushNote('El worker no mandó nada: ' + d.why);
+        pushNote('Enviados: ' + (d.sent || 0) + (d.away ? ' · con el control abierto (no se les avisa): ' + d.away : '') + (d.failed ? ' · fallaron: ' + d.failed + ' (' + (d.last || '') + ')' : '') + (d.gone ? ' · vencidos: ' + d.gone : ''));
+        if (d.sent > 0) { PUSHN.keys[key] = now(); toast('📱 Avisamos a ' + (d.sent === 1 ? '1 celular' : d.sent + ' celulares') + ' que está viendo esto', 3500); }
       });
     }, 5000);
   }
@@ -171,6 +178,7 @@
       vid: S.vid || 'bunny', tvName: S.tvName, vol: S.vol, muted: S.muted, off: S.off, app: S.app || '', channel: S.channel,
       movie: S.content === 'movie' && S.movie ? { t: S.movie.title, app: S.movie.app || '', label: S.movie.label || '', dur: S.movie.min * 60, art: S.movie.art } : null, fin: S.fin, menu: S.menu, tvLat: S.lat, aliveAt: now(), offer: S.offer, vsaved: Math.round(S.vsaved), recipeSeq: S.recipeSeq || 0, recipeStep: S.recipeStepIdx || 0,
       ship: { state: SH.state, endsAt: SH.endsAt, left: SH.left, scores: shipScores(), colors: gameColors() },
+      pushLast: S.pushLast || null,
       now: nowInfo()
     };
   }
