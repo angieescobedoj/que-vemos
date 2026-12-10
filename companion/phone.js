@@ -114,7 +114,7 @@
         $('gate').hidden = true; $('main').hidden = false; $('tabs').hidden = false;
         render(); startPolling();
         pushSave(); setTimeout(pushAsk, 2500);   /* v8.06 · avisos de la TV */
-        if (!S.hb) S.hb = setInterval(function () { if (S.pid && !S.fake) store.updatePlayer(S.code, S.pid, { seen: Date.now() }, function (e) { setOffline(!!e); }); }, HEARTBEAT_MS);
+        if (!S.hb) S.hb = setInterval(function () { if (S.pid && !S.fake && !document.hidden) store.updatePlayer(S.code, S.pid, { seen: Date.now() }, function (e) { setOffline(!!e); }); }, HEARTBEAT_MS);
         if (quiet) toast('Controlando ' + (room.tvName || 'Sala'));
       });
     });
@@ -1534,7 +1534,7 @@
   function pushHelp() {
     var st = pushSt(), h = '<h2>Avisos de la TV</h2>';
     if (st === 'on') {
-      openSheet('pushHelp', h + '<p class="sub">Activados en este celular. Te llega un aviso cuando alguien empieza a ver algo en la TV y tú tienes el control cerrado (desde hace 30 s o más).</p>' +
+      openSheet('pushHelp', h + '<p class="sub">Activados en este celular. Te llega un aviso cuando alguien empieza a ver algo en la TV y tú tienes el control cerrado o el celular bloqueado.</p>' +
         '<button class="btn" data-act="pushTest" style="margin-top:16px">Enviar aviso de prueba</button><p class="sub" id="pushRes" style="margin-top:8px;min-height:20px"></p>' +
         '<button class="btn ghost" data-act="pushOffB" style="margin-top:8px">Desactivar avisos</button>' +
         '<p class="mvx-also" style="margin-top:20px">Revisión</p><div class="mv-facts" id="pushDiag"><div><span>Sala</span><b>' + esc(S.code) + '</b></div><div><span>Estado</span><b>Revisando…</b></div></div>');
@@ -1560,6 +1560,11 @@
     b.hidden = false;
   }
   pushInit();
+  /* v8.10 · al cerrar o bloquear el celular (o cambiar de app) se marca al momento como «control cerrado»,
+     para que el aviso llegue sin esperar 30 s; al volver se marca abierto otra vez */
+  function awayMark() { if (!S.pid || S.fake) return; store.updatePlayer(S.code, S.pid, { seen: document.hidden ? 1 : Date.now() }, function () {}); }
+  document.addEventListener('visibilitychange', awayMark);
+  window.addEventListener('pagehide', function () { if (S.pid && !S.fake) store.updatePlayer(S.code, S.pid, { seen: 1 }, function () {}); });
 
   /* ---------- v7.19 · Configuración (engrane del encabezado): apps favoritas, preferencias del control y apariencia ---------- */
   var FKEY = 'cp-favs', FAV_DEF = ['netflix', 'prime', 'youtube', 'ondemand'], FAV_MAX = 4;   /* el control muestra 4 */

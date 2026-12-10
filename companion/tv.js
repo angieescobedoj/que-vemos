@@ -143,7 +143,7 @@
   }
   /* v8.06 · aviso push: cuando empieza a reproducirse algo, el worker manda una notificación a los celulares de la sala
      que activaron los avisos y no tienen el control abierto. El texto lo arma el worker con "now" (lo que ya publicó la TV).
-     Solo si sigue lo mismo 5 s después (no al pasar canales), máximo uno cada 30 s y el mismo contenido una vez cada 10 min. */
+     Solo si sigue lo mismo 2 s después (no al pasar canales), máximo uno cada 10 s y el mismo contenido una vez por minuto (v8.10). */
   var PUSHN = { last: 0, keys: {} };
   /* v8.09 · el último intento queda en la sala (pushLast) para que el celular lo muestre en «Avisos de la TV» → Revisión */
   function pushNote(r) { S.pushLast = { t: now(), r: r }; pushState(); }
@@ -154,8 +154,8 @@
       if (S.off || S.screen !== 'player' || nowKind() + ':' + contentId() !== key) return;
       for (var i = 0; i < S.players.length; i++) if (S.players[i].push && S.players[i].push.endpoint) subs = true;
       if (!subs) return pushNote('Ningún celular de esta sala tiene los avisos activados');
-      if (t - PUSHN.last < 30000) return pushNote('No se avisó: hace menos de 30 s salió otro aviso');
-      if (PUSHN.keys[key] && t - PUSHN.keys[key] < 600000) return pushNote('No se avisó: este contenido ya se avisó hace menos de 10 min');
+      if (t - PUSHN.last < 10000) return pushNote('No se avisó: hace menos de 10 s salió otro aviso');
+      if (PUSHN.keys[key] && t - PUSHN.keys[key] < 60000) return pushNote('No se avisó: este contenido ya se avisó hace menos de 1 min');
       PUSHN.last = t;
       /* v8.07 · solo cuenta como avisado si sí salió algún aviso (si falló, se puede reintentar con el mismo contenido) */
       QV.http.post(CP.push.notifyUrl, { sala: S.code }, function (err, d) {
@@ -165,7 +165,7 @@
         pushNote('Enviados: ' + (d.sent || 0) + (d.away ? ' · con el control abierto (no se les avisa): ' + d.away : '') + (d.failed ? ' · fallaron: ' + d.failed + ' (' + (d.last || '') + ')' : '') + (d.gone ? ' · vencidos: ' + d.gone : ''));
         if (d.sent > 0) { PUSHN.keys[key] = now(); toast('📱 Avisamos a ' + (d.sent === 1 ? '1 celular' : d.sent + ' celulares') + ' que está viendo esto', 3500); }
       });
-    }, 5000);
+    }, 2000);
   }
   function snapshot() {
     var g = S.game, scores = {};
@@ -192,7 +192,7 @@
       var snap = snapshot(), cmp = JSON.stringify([snap.subs, snap.amode, snap.alang, snap.screen, snap.content, snap.playing, Math.round(snap.pos / 5), snap.saved, snap.sceneIdx, snap.songSeq, snap.query, snap.dialog, snap.game,
         snap.vol, snap.muted, snap.movie && snap.movie.t, snap.off, snap.app, snap.channel, snap.menu, snap.offer && snap.offer.seq, snap.fin && snap.fin.seq, snap.ship, snap.recipeSeq, snap.recipeStep, snap.mev && snap.mev.seq,
         snap.now && [snap.now.title, snap.now.subtitle, snap.now.image], snap.vid,
-        snap.moment && snap.moment.seq, snap.ack && snap.ack.seq]);
+        snap.moment && snap.moment.seq, snap.ack && snap.ack.seq, snap.pushLast && snap.pushLast.t]);
       if (cmp === lastPushed) return;
       pushing = true;
       store.updateRoom(S.code, snap, function (err) {
