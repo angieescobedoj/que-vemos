@@ -1491,8 +1491,33 @@
     return { on: 'Activados · te avisamos cuando la TV empiece a reproducir algo', off: 'Desactivados · toca para activarlos', denied: 'Bloqueados en los ajustes del celular',
       install: 'En iPhone: agrega el control a tu pantalla de inicio', no: 'No disponibles en este navegador' }[pushSt()];
   }
+  /* v8.07 · aviso de prueba: el worker te manda uno a ti (aunque tengas el control abierto) y te dice qué falta si algo no está listo */
+  function pushTest(btn) {
+    if (!S.pid || S.fake) return;
+    if (btn) { btn.disabled = true; btn.textContent = 'Enviando…'; }
+    pushSave();
+    setTimeout(function () {
+      QV.http.post(CP.push.notifyUrl, { sala: S.code, pid: S.pid, test: true }, function (err, d) {
+        if (btn) { btn.disabled = false; btn.textContent = 'Enviar aviso de prueba'; }
+        var msg = '', bad = true;
+        if (err) msg = /405|404/.test(err.message) ? 'El worker de Cloudflare todavía no tiene el código nuevo' : 'No se pudo conectar con el worker (' + err.message + ')';
+        else if (d && d.why) msg = d.why === 'falta el secreto VAPID_PRIVATE' ? 'Falta el secreto VAPID_PRIVATE en Cloudflare' : d.why;
+        else if (d && d.sent) { msg = '✓ Enviado: te llega en unos segundos'; bad = false; }
+        else if (d && d.failed) msg = 'Apple/Google rechazó el aviso: ' + (d.last || '');
+        else msg = 'Este celular no tiene los avisos guardados; desactívalos y vuelve a activarlos';
+        toast(msg, bad);
+        var el = $('pushRes'); if (el) { el.textContent = msg; el.style.color = bad ? '#C62828' : '#1B7F3B'; }
+      });
+    }, 900);
+  }
   function pushHelp() {
     var st = pushSt(), h = '<h2>Avisos de la TV</h2>';
+    if (st === 'on') {
+      openSheet('pushHelp', h + '<p class="sub">Activados en este celular. Te llega un aviso cuando alguien empieza a ver algo en la TV y tú tienes el control cerrado (desde hace 30 s o más).</p>' +
+        '<button class="btn" data-act="pushTest" style="margin-top:16px">Enviar aviso de prueba</button><p class="sub" id="pushRes" style="margin-top:8px;min-height:20px"></p>' +
+        '<button class="btn ghost" data-act="pushOffB" style="margin-top:8px">Desactivar avisos</button>');
+      return;
+    }
     if (st === 'install') h += '<p class="sub">En iPhone los avisos llegan solo si el control está en tu pantalla de inicio (iOS 16.4 o más reciente).</p><div class="mv-list">' +
       '<div class="opt"><span class="ic">1</span><span class="grow"><span class="t">En Safari, toca Compartir</span><span class="s">El cuadro con la flecha hacia arriba</span></span></div>' +
       '<div class="opt"><span class="ic">2</span><span class="grow"><span class="t">Elige «Agregar a inicio»</span><span class="s">Se guarda como «Sala TV»</span></span></div>' +
@@ -1631,7 +1656,9 @@
     else if (act === 'setApps') openFavs();
     else if (act === 'setPrefs') openPrefs();
     else if (act === 'setLook') openLook();
-    else if (act === 'setPush') { var pst = pushSt(); if (pst === 'on') pushOff(); else if (pst === 'off') pushOn(); else pushHelp(); }
+    else if (act === 'setPush') { var pst = pushSt(); if (pst === 'off') pushOn(); else pushHelp(); }
+    else if (act === 'pushTest') pushTest(el);
+    else if (act === 'pushOffB') { closeSheet(); pushOff(); }
     else if (act === 'pushOnB') { $('banner').hidden = true; ls.set('cp-push-ask', '1'); pushOn(); }
     else if (act === 'pushHelpB') { $('banner').hidden = true; ls.set('cp-push-ask', '1'); pushHelp(); }
     else if (act === 'pushLater') { $('banner').hidden = true; ls.set('cp-push-ask', '1'); }

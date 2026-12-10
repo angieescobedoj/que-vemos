@@ -152,8 +152,12 @@
       if (S.off || S.screen !== 'player' || nowKind() + ':' + contentId() !== key) return;
       for (var i = 0; i < S.players.length; i++) if (S.players[i].push && S.players[i].push.endpoint) subs = true;
       if (!subs || t - PUSHN.last < 30000 || (PUSHN.keys[key] && t - PUSHN.keys[key] < 600000)) return;
-      PUSHN.last = t; PUSHN.keys[key] = t;
-      QV.http.post(CP.push.notifyUrl, { sala: S.code }, function (err, d) { TP.debug.log('push ' + (err ? err.message : JSON.stringify(d))); });
+      PUSHN.last = t;
+      /* v8.07 · solo cuenta como avisado si sí salió algún aviso (si falló, se puede reintentar con el mismo contenido) */
+      QV.http.post(CP.push.notifyUrl, { sala: S.code }, function (err, d) {
+        TP.debug.log('push ' + (err ? err.message : JSON.stringify(d)));
+        if (!err && d && d.sent > 0) { PUSHN.keys[key] = now(); toast('📱 Avisamos a ' + (d.sent === 1 ? '1 celular' : d.sent + ' celulares') + ' que está viendo esto', 3500); }
+      });
     }, 5000);
   }
   function snapshot() {

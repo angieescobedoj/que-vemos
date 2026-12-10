@@ -18,6 +18,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
     const url = new URL(request.url);
     if (url.pathname === '/push/notify' && request.method === 'POST') return json(await notify(request, env));
+    if (url.pathname === '/push/status') return json(await status(url, env));
     if (request.method !== 'GET') return new Response('', { status: 405, headers: CORS });
     if (!ALLOWED.test(url.pathname)) return new Response('', { status: 404, headers: CORS });
     const qs = new URLSearchParams(url.search);
@@ -44,16 +45,18 @@ async function notify(request, env) {
   if (!env.VAPID_PRIVATE) return { ok: false, why: 'falta el secreto VAPID_PRIVATE' };
   const room = await fsGet('/rooms/' + sala);
   const now = room && room.now;
-  if (!now || !now.title || room.screen !== 'player') return { ok: true, sent: 0, why: 'no se está reproduciendo nada' };
-  const players = await fsList('/rooms/' + sala + '/players');
-  const t = Date.now(), out = { ok: true, sent: 0, away: 0, gone: 0, failed: 0 };
+  if (!room) return { ok: false, why: 'no existe la sala ' + sala };
+  const test = body.test === true && typeof body.pid === 'string';
+  if (!test && (!now || !now.title || room.screen !== 'player')) return { ok: true, sent: 0, why: 'no se está reproduciendo nada' };
+  const players = (await fsList('/rooms/' + sala + '/players')).filter(p => !test || p.id === body.pid);
+  const t = Date.now(), out = { ok: true, sent: 0, away: 0, gone: 0, failed: 0, test };
   const where = room.tvName && room.tvName !== 'Sala' ? 'en ' + room.tvName : 'en tu TV';
   for (const p of players) {
     const sub = p.push;
     if (!sub || !sub.endpoint || !sub.keys) continue;
-    if (t - (p.seen || 0) < AWAY_MS) { out.away++; continue; }   // tiene el control abierto: ya lo está viendo
+    if (!test && t - (p.seen || 0) < AWAY_MS) { out.away++; continue; }   // tiene el control abierto: ya lo está viendo
     const link = (sub.url || 'https://angieescobedoj.github.io/que-vemos/companion/') + '?sala=' + sala + '&from=push';
-    const msg = { title: 'Estás viendo «' + now.title + '» ' + where, body: (now.subtitle ? now.subtitle + ' · ' : '') + 'Toca para abrir el control', url: link, tag: 'tv-now-' + sala, image: now.image || '' };
+    const msg = test ? { title: '🔔 Así te avisaremos', body: 'Cuando alguien empiece a ver algo ' + where + ' te llegará un aviso como este.', url: link, tag: 'tv-test-' + sala } : { title: 'Estás viendo «' + now.title + '» ' + where, body: (now.subtitle ? now.subtitle + ' · ' : '') + 'Toca para abrir el control', url: link, tag: 'tv-now-' + sala, image: now.image || '' };
     try {
       const r = await webPush(sub, JSON.stringify(msg), env.VAPID_PRIVATE);
       if (r.status === 404 || r.status === 410) { out.gone++; await fsPatch('/rooms/' + sala + '/players/' + p.id, { push: null }); }
@@ -61,7 +64,22 @@ async function notify(request, env) {
       else { out.failed++; out.last = r.status + ' ' + (await r.text()).slice(0, 160); }
     } catch (e) { out.failed++; out.last = String(e && e.message || e).slice(0, 160); }
   }
-  if (env.NATIVE_HOOK) { try { await fetch(env.NATIVE_HOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'tv-now', sala, tvName: room.tvName || 'Sala', now }) }); out.hook = true; } catch (e) { out.hook = false; } }
+  if (env.NATIVE_HOOK && !test) { try { await fetch(env.NATIVE_HOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'tv-now', sala, tvName: room.tvName || 'Sala', now }) }); out.hook = true; } catch (e) { out.hook = false; } }
+  return out;
+}
+
+/* ---------- diagnóstico: GET /push/status?sala=ABCD (no muestra llaves ni suscripciones) ---------- */
+async function status(url, env) {
+  const sala = String(url.searchParams.get('sala') || '').toUpperCase();
+  const out = { worker: 'v8.07', secretoVAPID: !!env.VAPID_PRIVATE, secretoTMDB: !!env.TMDB_KEY, avisoNativo: !!env.NATIVE_HOOK };
+  if (!/^[A-Z0-9]{3,8}$/.test(sala)) return out;
+  const room = await fsGet('/rooms/' + sala);
+  out.sala = sala; out.existe = !!room;
+  if (!room) return out;
+  out.pantalla = room.screen; out.reproduciendo = room.now && room.now.title ? room.now.title : null;
+  const t = Date.now();
+  out.celulares = (await fsList('/rooms/' + sala + '/players')).map(p => ({ nombre: p.name || '', avisosActivados: !!(p.push && p.push.endpoint),
+    controlCerradoHace: p.seen ? Math.round((t - p.seen) / 1000) + ' s' : '—', recibiriaAviso: !!(p.push && p.push.endpoint) && t - (p.seen || 0) >= AWAY_MS }));
   return out;
 }
 
