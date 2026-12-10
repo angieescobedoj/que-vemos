@@ -71,7 +71,7 @@ async function notify(request, env) {
 /* ---------- diagnóstico: GET /push/status?sala=ABCD (no muestra llaves ni suscripciones) ---------- */
 async function status(url, env) {
   const sala = String(url.searchParams.get('sala') || '').toUpperCase();
-  const out = { worker: 'v8.07', secretoVAPID: !!env.VAPID_PRIVATE, secretoTMDB: !!env.TMDB_KEY, avisoNativo: !!env.NATIVE_HOOK };
+  const out = { worker: 'v8.09', secretoVAPID: !!env.VAPID_PRIVATE, secretoTMDB: !!env.TMDB_KEY, avisoNativo: !!env.NATIVE_HOOK };
   if (!/^[A-Z0-9]{3,8}$/.test(sala)) return out;
   const room = await fsGet('/rooms/' + sala);
   out.sala = sala; out.existe = !!room;
@@ -147,7 +147,7 @@ async function encrypt(sub, text) {
 async function webPush(sub, text, privateD) {
   return fetch(sub.endpoint, {
     method: 'POST',
-    headers: { 'Authorization': await vapidAuth(sub.endpoint, privateD), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', 'TTL': '600', 'Urgency': 'high', 'Topic': 'tvnow' },
+    headers: { 'Authorization': await vapidAuth(sub.endpoint, privateD), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', 'TTL': '600', 'Urgency': 'high' },
     body: await encrypt(sub, text)
   });
 }
