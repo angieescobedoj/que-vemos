@@ -143,29 +143,26 @@
   }
   /* v8.06 · aviso push: cuando empieza a reproducirse algo, el worker manda una notificación a los celulares de la sala
      que activaron los avisos y no tienen el control abierto. El texto lo arma el worker con "now" (lo que ya publicó la TV).
-     Solo si sigue lo mismo 2 s después (no al pasar canales), máximo uno cada 10 s y el mismo contenido una vez por minuto (v8.10). */
-  var PUSHN = { last: 0, keys: {} };
+     v8.11 · para la prueba: inmediato y siempre, cada vez que se abre un contenido (sin esperas ni límites).
+     Se manda justo después de que la sala ya tiene guardado el contenido nuevo, para que el worker lea el título correcto. */
+  var PUSHN = { pending: '' };
   /* v8.09 · el último intento queda en la sala (pushLast) para que el celular lo muestre en «Avisos de la TV» → Revisión */
   function pushNote(r) { S.pushLast = { t: now(), r: r }; pushState(); }
-  function pushSoon(key) {
-    if (CP.DEMO || !CP.push) return;
-    setTimeout(function () {
-      var t = now(), subs = false;
-      if (S.off || S.screen !== 'player' || nowKind() + ':' + contentId() !== key) return;
-      for (var i = 0; i < S.players.length; i++) if (S.players[i].push && S.players[i].push.endpoint) subs = true;
-      if (!subs) return pushNote('Ningún celular de esta sala tiene los avisos activados');
-      if (t - PUSHN.last < 10000) return pushNote('No se avisó: hace menos de 10 s salió otro aviso');
-      if (PUSHN.keys[key] && t - PUSHN.keys[key] < 60000) return pushNote('No se avisó: este contenido ya se avisó hace menos de 1 min');
-      PUSHN.last = t;
-      /* v8.07 · solo cuenta como avisado si sí salió algún aviso (si falló, se puede reintentar con el mismo contenido) */
-      QV.http.post(CP.push.notifyUrl, { sala: S.code }, function (err, d) {
-        TP.debug.log('push ' + (err ? err.message : JSON.stringify(d)));
-        if (err || !d) return pushNote('Error al llamar al worker: ' + (err ? err.message : 'sin respuesta'));
-        if (d.why) return pushNote('El worker no mandó nada: ' + d.why);
-        pushNote('Enviados: ' + (d.sent || 0) + (d.away ? ' · con el control abierto (no se les avisa): ' + d.away : '') + (d.failed ? ' · fallaron: ' + d.failed + ' (' + (d.last || '') + ')' : '') + (d.gone ? ' · vencidos: ' + d.gone : ''));
-        if (d.sent > 0) { PUSHN.keys[key] = now(); toast('📱 Avisamos a ' + (d.sent === 1 ? '1 celular' : d.sent + ' celulares') + ' que está viendo esto', 3500); }
-      });
-    }, 2000);
+  function pushSoon(key) { if (!CP.DEMO && CP.push) PUSHN.pending = key; }
+  function pushFire(snap) {
+    var key = PUSHN.pending;
+    if (!snap.now || !snap.now.title || snap.screen !== 'player' || (snap.now.kind + ':' + snap.now.id) !== key) return;   /* aún no se guarda lo nuevo: espera la siguiente escritura */
+    PUSHN.pending = '';
+    var subs = false;
+    for (var i = 0; i < S.players.length; i++) if (S.players[i].push && S.players[i].push.endpoint) subs = true;
+    if (!subs) return pushNote('Ningún celular de esta sala tiene los avisos activados');
+    QV.http.post(CP.push.notifyUrl, { sala: S.code }, function (err, d) {
+      TP.debug.log('push ' + (err ? err.message : JSON.stringify(d)));
+      if (err || !d) return pushNote('Error al llamar al worker: ' + (err ? err.message : 'sin respuesta'));
+      if (d.why) return pushNote('El worker no mandó nada: ' + d.why);
+      pushNote('Enviados: ' + (d.sent || 0) + (d.away ? ' · con el control abierto (no se les avisa): ' + d.away : '') + (d.failed ? ' · fallaron: ' + d.failed + ' (' + (d.last || '') + ')' : '') + (d.gone ? ' · vencidos: ' + d.gone : ''));
+      if (d.sent > 0) toast('📱 Avisamos a ' + (d.sent === 1 ? '1 celular' : d.sent + ' celulares') + ' que está viendo esto', 3500);
+    });
   }
   function snapshot() {
     var g = S.game, scores = {};
@@ -198,6 +195,7 @@
       store.updateRoom(S.code, snap, function (err) {
         pushing = false;
         if (!err) lastPushed = cmp; else TP.debug.log('updateRoom: ' + err.message);
+        if (!err && PUSHN.pending) pushFire(snap);
         if (pushAgain) { pushAgain = false; pushState(); }
       });
     }, 250);
