@@ -1510,12 +1510,33 @@
       });
     }, 900);
   }
+  /* v8.08 · revisión: la sala de este celular y lo que ve el worker (secreto, la sala y si tus avisos están guardados) */
+  function pushDiag() {
+    QV.http.get(CP.push.notifyUrl.replace('/notify', '/status') + '?sala=' + encodeURIComponent(S.code), function (err, d) {
+      var el = $('pushDiag'); if (!el) return;
+      var row = function (k, v) { return '<div><span>' + k + '</span><b>' + esc(v) + '</b></div>'; }, h = row('Sala', S.code);
+      if (err || !d) h += row('Worker', /405|404/.test(err && err.message) ? 'Sin el código nuevo' : 'No responde');
+      else {
+        h += row('Worker', d.secretoVAPID ? 'Listo ✓' : 'Falta VAPID_PRIVATE');
+        if (d.existe === false) h += row('Sala en el servidor', 'No existe');
+        else {
+          var me = null, l = d.celulares || [];
+          for (var i = 0; i < l.length; i++) if (l[i].nombre === S.name && (!me || l[i].avisosActivados)) me = l[i];
+          h += row('Tus avisos', me && me.avisosActivados ? 'Guardados ✓' : 'No guardados');
+          h += row('En la TV', d.reproduciendo || 'Nada');
+        }
+      }
+      el.innerHTML = h;
+    });
+  }
   function pushHelp() {
     var st = pushSt(), h = '<h2>Avisos de la TV</h2>';
     if (st === 'on') {
       openSheet('pushHelp', h + '<p class="sub">Activados en este celular. Te llega un aviso cuando alguien empieza a ver algo en la TV y tú tienes el control cerrado (desde hace 30 s o más).</p>' +
         '<button class="btn" data-act="pushTest" style="margin-top:16px">Enviar aviso de prueba</button><p class="sub" id="pushRes" style="margin-top:8px;min-height:20px"></p>' +
-        '<button class="btn ghost" data-act="pushOffB" style="margin-top:8px">Desactivar avisos</button>');
+        '<button class="btn ghost" data-act="pushOffB" style="margin-top:8px">Desactivar avisos</button>' +
+        '<p class="mvx-also" style="margin-top:20px">Revisión</p><div class="mv-facts" id="pushDiag"><div><span>Sala</span><b>' + esc(S.code) + '</b></div><div><span>Estado</span><b>Revisando…</b></div></div>');
+      pushDiag();
       return;
     }
     if (st === 'install') h += '<p class="sub">En iPhone los avisos llegan solo si el control está en tu pantalla de inicio (iOS 16.4 o más reciente).</p><div class="mv-list">' +
