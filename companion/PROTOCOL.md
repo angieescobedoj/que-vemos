@@ -140,6 +140,15 @@ Ejemplo de secuencia real (partido y luego Los Pecadores):
 - **`seq`**: ms, **siempre creciente** por cliente (si dos comandos caen en el mismo ms, el segundo es +1). La TV ejecuta solo los `seq` mayores al último que procesó de ese cliente. Cuando ve a un cliente por primera vez, toma su último `seq` como ya visto y no ejecuta comandos viejos.
 - La TV lee la lista de jugadores cada **0.6 s** (2 s si no hay nadie, 0.3 s en juegos). El control web lee la sala cada **0.9 s**.
 - Un cliente llamado **`"App Totalplay"`** no cuenta como celular en la TV (no aparece en la lista ni en los juegos), pero sus comandos sí se ejecutan.
+- **`push`** (opcional, v8.06): `{endpoint, keys: {p256dh, auth}, url}`, la suscripción Web Push del control web cuando la persona activa «Avisos de la TV». `url` es la dirección del control que se abre al tocar el aviso. `null` si los desactiva o si la suscripción ya no sirve.
+
+### Avisos push (v8.06)
+
+1. La TV empieza a reproducir algo (`moment` `start` con `screen: "player"`). Si 5 s después sigue lo mismo y algún cliente tiene `push`, hace `POST https://companion-tmdb.angieescobedoj.workers.dev/push/notify` con `{"sala": "ABCD"}`. Máximo uno cada 30 s y el mismo contenido una vez cada 10 min.
+2. El worker lee la sala y sus clientes en Firestore. El texto sale de `now` (no de quien llama): «Estás viendo «título» en tu TV · subtítulo · Toca para abrir el control».
+3. Lo manda (Web Push, VAPID) a cada cliente con `push` que **no** tiene el control abierto (`ahora − seen ≥ 30 s`). Si el servicio responde 404/410, borra su `push`.
+4. Al tocar el aviso se abre `url?sala=ABCD&from=push`.
+5. **App iOS**: si el secreto `NATIVE_HOOK` (una URL) existe en el worker, recibe el mismo evento `{event: "tv-now", sala, tvName, now}` para que su servidor mande la Live Activity o su notificación por APNs. Así hay un solo punto de detección para los dos.
 
 ---
 
@@ -213,6 +222,7 @@ Reglas: JSON puro; **todo bloque al que apunte `moment.ref` tiene un `id` único
 
 | Versión | Fecha | Cambios |
 |---|---|---|
+| — (v8.06) | 9 dic 2026 | Avisos push: campo opcional `push` en los clientes, `POST /push/notify` en el worker y `NATIVE_HOOK` opcional para la app iOS. Nada cambió de forma. |
 | — (v8.04) | 9 dic 2026 | Nuevo contenido `friends` (episodio de serie): `now.kind` = `video`, `now.id` = `friends`, título del episodio y subtítulo `Friends · T1 E2`. Momentos `info-friends` y `song-friends-intro`. El proxy acepta también las rutas `/tv/…`. Campos nuevos, nada cambió de forma. |
 | — (v7.90) | 3 dic 2026 | El companion pide el catálogo de TMDB por el proxy de Cloudflare; la llave salió del código del companion. Sin cambios en el protocolo. |
 | proto 1 (v7.89) | 3 dic 2026 | Nuevo: `proto`, `now` completo (`kind`, `id`, `posAt`, `live`, `channel`, y siempre presente en `player`), `moment`, `ack`. Contenido movido a `content.json` (misma API en `CP.content`; la ficha de películas pasó de `phone.js` a `movieInfo`, con el id de TMDB en `tmdbId`). Llave de TMDB centralizada en `tmdb.js` y proxy preparado. Nada de lo anterior cambió de forma ni de significado. |

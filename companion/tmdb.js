@@ -6,4 +6,6 @@
   var PROXY = 'https://companion-tmdb.angieescobedoj.workers.dev';
   /* path: '/search/movie', '/movie/105', … · query: 'language=es-MX&query=…' */
   CP.tmdb = function (path, query) { return PROXY + path + (query ? '?' + query : ''); };
+  /* v8.06 · el mismo worker manda los avisos push (POST /push/notify). La llave pública VAPID no es secreta. */
+  CP.push = { notifyUrl: PROXY + '/push/notify', vapidPublic: 'BMY-dIZbpoozVlEa4ssssMgkoAS7dBkijYZe-3KXbQllsQyYLKOnYt42x3iwG_bEUgcJTxYICQ8WqHz8M8XgUlc' };
 })(window.CP = window.CP || {});

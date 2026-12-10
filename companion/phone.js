@@ -24,7 +24,7 @@
      no se identifica como Safari ni como Chrome/Firefox/Edge y expone window.webkit.messageHandlers */
   try {
     var ua = navigator.userAgent || '';
-    if (!IN_APP && window.webkit && window.webkit.messageHandlers && /iPhone|iPad|iPod/.test(ua) && !/Safari\/|CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)) IN_APP = true;
+    if (!IN_APP && navigator.standalone !== true && window.webkit && window.webkit.messageHandlers && /iPhone|iPad|iPod/.test(ua) && !/Safari\/|CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)) IN_APP = true;
   } catch (e) { /* ignore */ }
   if (IN_APP) document.documentElement.className += ' in-app';
   var S = { code: (params.get('sala') || ls.get('cp-last-sala' + (CP.DEMO ? '-demo' : '')) || '').toUpperCase(), pid: null, name: '', room: null, tab: 'control', cmds: [], lastSeq: 0,
@@ -113,6 +113,7 @@
         decUpdate('r' + code, function (x) { x.linked = true; }); S.fakeId = null; S.noDec = false;
         $('gate').hidden = true; $('main').hidden = false; $('tabs').hidden = false;
         render(); startPolling();
+        pushSave(); setTimeout(pushAsk, 2500);   /* v8.06 · avisos de la TV */
         if (!S.hb) S.hb = setInterval(function () { if (S.pid && !S.fake) store.updatePlayer(S.code, S.pid, { seen: Date.now() }, function (e) { setOffline(!!e); }); }, HEARTBEAT_MS);
         if (quiet) toast('Controlando ' + (room.tvName || 'Sala'));
       });
@@ -1438,6 +1439,80 @@
     }, 2400);
   }
 
+  /* ---------- v8.06 · Avisos de la TV (push) ----------
+     Si los activas, cuando alguien empieza a ver algo en la TV te llega una notificación aunque tengas el control cerrado.
+     Quien lo detecta es la TV (no esta página): avisa al worker y el worker manda la notificación. Al tocarla se abre el control.
+     En iPhone (iOS 16.4+) solo funciona con el control instalado en la pantalla de inicio. En la app iOS no aplica (la app tiene lo suyo). */
+  var PUSH = { reg: null, sub: null, ready: false };
+  function isStandalone() { try { return navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } }
+  function isIOS() { var u = navigator.userAgent || ''; return /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1); }
+  function pushCan() { return !IN_APP && !CP.DEMO && !!CP.push && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  /* on · off · denied · install (iPhone sin instalar) · no (no se puede aquí) */
+  function pushSt() {
+    if (IN_APP || CP.DEMO) return 'no';
+    if (!pushCan()) return isIOS() && !isStandalone() ? 'install' : 'no';
+    if (Notification.permission === 'denied') return 'denied';
+    return PUSH.sub && Notification.permission === 'granted' ? 'on' : 'off';
+  }
+  function vapidKey(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); s += '===='.substring(0, (4 - s.length % 4) % 4); var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  function pushSave() {
+    if (!S.pid || S.fake || !PUSH.sub || Notification.permission !== 'granted') return;
+    var j = PUSH.sub.toJSON();
+    store.updatePlayer(S.code, S.pid, { push: { endpoint: j.endpoint, keys: { p256dh: j.keys.p256dh, auth: j.keys.auth }, url: location.origin + location.pathname } }, function () {});
+  }
+  function pushInit() {
+    if (!pushCan()) { PUSH.ready = true; return; }
+    navigator.serviceWorker.register('sw.js').then(function (reg) { PUSH.reg = reg; return reg.pushManager.getSubscription(); })
+      .then(function (sub) { PUSH.sub = sub; PUSH.ready = true; pushSave(); if (S.tab === 'cfg' && S.cfgPage === 'main') openSettings(); })
+      .then(null, function () { PUSH.ready = true; });
+  }
+  function pushOn() {
+    if (!pushCan()) { pushHelp(); return; }
+    var done = false;
+    var go = function (perm) {
+      if (done) return; done = true;
+      if (perm !== 'granted') { toast(perm === 'denied' ? 'Los avisos están bloqueados en este celular' : 'No se activaron los avisos', true); pushRefresh(); return; }
+      (PUSH.reg ? Promise.resolve(PUSH.reg) : navigator.serviceWorker.register('sw.js'))
+        .then(function () { return navigator.serviceWorker.ready; })
+        .then(function (reg) { PUSH.reg = reg; return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: vapidKey(CP.push.vapidPublic) }); })
+        .then(function (sub) { PUSH.sub = sub; pushSave(); ls.set('cp-push-ask', '1'); buzz(); toast('🔔 Listo: te avisamos cuando la TV empiece a reproducir algo'); pushRefresh(); })
+        .then(null, function () { toast('No se pudieron activar los avisos', true); pushRefresh(); });
+    };
+    try { var pr = Notification.requestPermission(go); if (pr && pr.then) pr.then(go); } catch (e) { go('default'); }
+  }
+  function pushOff() {
+    var s = PUSH.sub; PUSH.sub = null;
+    if (s) s.unsubscribe().then(null, function () {});
+    if (S.pid && !S.fake) store.updatePlayer(S.code, S.pid, { push: null }, function () {});
+    toast('Avisos desactivados'); pushRefresh();
+  }
+  function pushRefresh() { if (S.tab === 'cfg' && S.cfgPage === 'main') openSettings(); }
+  function pushSub() {
+    return { on: 'Activados · te avisamos cuando la TV empiece a reproducir algo', off: 'Desactivados · toca para activarlos', denied: 'Bloqueados en los ajustes del celular',
+      install: 'En iPhone: agrega el control a tu pantalla de inicio', no: 'No disponibles en este navegador' }[pushSt()];
+  }
+  function pushHelp() {
+    var st = pushSt(), h = '<h2>Avisos de la TV</h2>';
+    if (st === 'install') h += '<p class="sub">En iPhone los avisos llegan solo si el control está en tu pantalla de inicio (iOS 16.4 o más reciente).</p><div class="mv-list">' +
+      '<div class="opt"><span class="ic">1</span><span class="grow"><span class="t">En Safari, toca Compartir</span><span class="s">El cuadro con la flecha hacia arriba</span></span></div>' +
+      '<div class="opt"><span class="ic">2</span><span class="grow"><span class="t">Elige «Agregar a inicio»</span><span class="s">Se guarda como «Sala TV»</span></span></div>' +
+      '<div class="opt"><span class="ic">3</span><span class="grow"><span class="t">Ábrelo desde tu pantalla de inicio</span><span class="s">Ahí toca «Activar avisos»</span></span></div></div>';
+    else if (st === 'denied') h += '<p class="sub">Este celular tiene bloqueados los avisos del control. Actívalos en ' + (isIOS() ? 'Ajustes → Notificaciones → Sala TV' : 'la configuración del sitio en tu navegador (ícono junto a la dirección → Notificaciones)') + ' y vuelve a intentarlo.</p>';
+    else h += '<p class="sub">Este navegador no permite avisos. Usa Chrome en Android, o en iPhone agrega el control a tu pantalla de inicio desde Safari.</p>';
+    openSheet('pushHelp', h + '<button class="btn" data-act="closeSheet" style="margin-top:16px">Entendido</button>');
+  }
+  /* una sola vez, al conectarte: te pregunta si quieres los avisos (en iPhone sin instalar, te dice cómo) */
+  function pushAsk() {
+    var st = pushSt(), b = $('banner');
+    if (ls.get('cp-push-ask') || (st !== 'off' && st !== 'install') || !b.hidden) return;
+    b.className = 'banner offer push';
+    b.innerHTML = '<span class="ic">🔔</span><div class="grow"><div class="k">Avisos de la TV</div><div class="t">¿Te avisamos cuando la TV empiece a reproducir algo?</div><div class="s">' +
+      (st === 'install' ? 'En iPhone, primero agrega el control a tu pantalla de inicio' : 'Te llega aunque tengas el control cerrado') + '</div></div>' +
+      '<div class="row"><button data-act="' + (st === 'install' ? 'pushHelpB' : 'pushOnB') + '">' + (st === 'install' ? 'Ver cómo' : 'Activar avisos') + '</button><button class="g" data-act="pushLater">Ahora no</button></div>';
+    b.hidden = false;
+  }
+  pushInit();
+
   /* ---------- v7.19 · Configuración (engrane del encabezado): apps favoritas, preferencias del control y apariencia ---------- */
   var FKEY = 'cp-favs', FAV_DEF = ['netflix', 'prime', 'youtube', 'ondemand'], FAV_MAX = 4;   /* el control muestra 4 */
   var PREF = lsJSON('cp-prefs', { vib: true, touch: true });
@@ -1469,6 +1544,8 @@
         'Preferencias del control', 'Vibración ' + (PREF.vib ? 'activada' : 'desactivada') + ' · respuesta táctil ' + (PREF.touch ? 'activada' : 'desactivada')) +
       setRow('setLook', '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
         'Apariencia', 'Tema ' + th.toLowerCase()) +
+      (IN_APP ? '' : setRow('setPush', '<svg viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+        'Avisos de la TV', pushSub())) +
       '</div>' + (S.fake ? '' : '<button class="set-link" data-act="ahoraGo">Ver lo que está en la TV ›</button>'));
   }
   /* v7.24 · todas las apps con Agregar / Quitar (como los decodificadores); máximo 4; contador abajo */
@@ -1554,6 +1631,10 @@
     else if (act === 'setApps') openFavs();
     else if (act === 'setPrefs') openPrefs();
     else if (act === 'setLook') openLook();
+    else if (act === 'setPush') { var pst = pushSt(); if (pst === 'on') pushOff(); else if (pst === 'off') pushOn(); else pushHelp(); }
+    else if (act === 'pushOnB') { $('banner').hidden = true; ls.set('cp-push-ask', '1'); pushOn(); }
+    else if (act === 'pushHelpB') { $('banner').hidden = true; ls.set('cp-push-ask', '1'); pushHelp(); }
+    else if (act === 'pushLater') { $('banner').hidden = true; ls.set('cp-push-ask', '1'); }
     else if (act === 'settings') openSettings();
     else if (act === 'ahoraGo') { closeSheet(); setTab('ahora'); }
     else if (act === 'cfgClose') setTab('control');

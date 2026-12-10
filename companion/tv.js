@@ -136,10 +136,25 @@
     var inP = S.screen === 'player' && !!S.content && !S.off, inG = (S.screen === 'game' || S.screen === 'ship') && !S.off;
     var key = inP || inG ? nowKind() + ':' + contentId() : '';
     if (!key) { MT.key = ''; MT.playing = null; return; }
-    if (key !== MT.key) { MT.key = key; MT.playing = S.playing; S.songMoment = false; moment('start', startRef()); return; }
+    if (key !== MT.key) { MT.key = key; MT.playing = S.playing; S.songMoment = false; moment('start', startRef()); if (inP) pushSoon(key); return; }
     var justEnded = S.moment && S.moment.phase === 'end' && now() - S.moment.seq < 3000;
     if (inP && MT.playing === true && S.playing === false && !nearEnd() && !justEnded) moment('pause', pauseRef());
     MT.playing = S.playing;
+  }
+  /* v8.06 · aviso push: cuando empieza a reproducirse algo, el worker manda una notificación a los celulares de la sala
+     que activaron los avisos y no tienen el control abierto. El texto lo arma el worker con "now" (lo que ya publicó la TV).
+     Solo si sigue lo mismo 5 s después (no al pasar canales), máximo uno cada 30 s y el mismo contenido una vez cada 10 min. */
+  var PUSHN = { last: 0, keys: {} };
+  function pushSoon(key) {
+    if (CP.DEMO || !CP.push) return;
+    setTimeout(function () {
+      var t = now(), subs = false;
+      if (S.off || S.screen !== 'player' || nowKind() + ':' + contentId() !== key) return;
+      for (var i = 0; i < S.players.length; i++) if (S.players[i].push && S.players[i].push.endpoint) subs = true;
+      if (!subs || t - PUSHN.last < 30000 || (PUSHN.keys[key] && t - PUSHN.keys[key] < 600000)) return;
+      PUSHN.last = t; PUSHN.keys[key] = t;
+      QV.http.post(CP.push.notifyUrl, { sala: S.code }, function (err, d) { TP.debug.log('push ' + (err ? err.message : JSON.stringify(d))); });
+    }, 5000);
   }
   function snapshot() {
     var g = S.game, scores = {};
