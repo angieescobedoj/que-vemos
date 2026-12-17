@@ -1263,6 +1263,7 @@
   /* ---------------- control remoto (teclado del STB o del celular) ---------------- */
   function handleKey(k) {
     if (S.off) { if (k === 'OK' || k === 'POWER') setOff(false); return; }
+    if (S.cpbPhase && k === 'BACK' && S.screen === 'home' && !S.menu && !S.guide && !S.dialog) { closeBubble(); return; }
     if (S.menu || S.guide || S.dialog) {
       if (k === 'BACK') { if (S.menu) closeMenu(); else if (S.guide) closeGuide(); else closeDialog(); return; }
       if (k === 'UP' || k === 'DOWN' || k === 'LEFT' || k === 'RIGHT') { TP.focus.move(k.toLowerCase()); return; }
@@ -1494,22 +1495,35 @@
     else return;
     S.cpbTimer = setTimeout(cpbTick, 200);
   }
+  /* v8.12 · cerrar el aviso con la ✕, con «Ahora no» o con Regresar del control */
+  function cpbWire() {
+    if (S.cpbWired) return; S.cpbWired = true;
+    $('cpbX').addEventListener('click', closeBubble); $('cpbNo').addEventListener('click', closeBubble);
+  }
+  /* v8.12 · el QR se arma con cuadritos de tamaño fijo: se recalcula para que quepa completo en el recuadro blanco */
+  function cpbFitQR() {
+    var box = $('cpbQr'), q = $('qr'); if (!box || !q) return;
+    var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 28;
+    var inner = box.clientWidth - 2 * (parseFloat(getComputedStyle(box).paddingLeft) || 0);
+    if (inner > 0) q.innerHTML = qrHtml(phoneUrl(S.code), inner / rem);
+  }
   function startBubble() {
-    S.cpbPhase = 'small'; S.cpbT0 = now();
-    var b = $('cpBubble'); b.hidden = false; b.className = 'cp-bubble small in';
+    S.cpbPhase = 'small'; S.cpbT0 = now(); cpbWire();
+    var b = $('cpBubble'); b.hidden = false; b.className = 'cp-bubble cpc small in';
     cpbTick();
   }
   function qrReveal() {
     var b = $('cpBubble');
     S.cpbPhase = 'big'; S.cpbT1 = now(); S.qrShown = true;
     $('cpbQr').appendChild($('qr'));                    /* el mismo QR, ahora dentro de la burbuja */
-    b.hidden = false; b.className = 'cp-bubble big';
+    cpbFitQR();
+    b.hidden = false; b.className = 'cp-bubble cpc big'; cpbWire();
     $('cpbN').textContent = CPB_BIG / 1000;
     cpbTick();
   }
   function closeBubble() {
     clearTimeout(S.cpbTimer); S.cpbPhase = null;
-    var b = $('cpBubble'); b.className = 'cp-bubble big out';
+    var b = $('cpBubble'); b.className = 'cp-bubble cpc big out';
     setTimeout(function () { if (!S.cpbPhase) b.hidden = true; }, 450);
   }
   function boot() {
