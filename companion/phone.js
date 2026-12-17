@@ -1567,12 +1567,14 @@
   window.addEventListener('pagehide', function () { if (S.pid && !S.fake) store.updatePlayer(S.code, S.pid, { seen: 1 }, function () {}); });
 
   /* ---------- v7.19 · Configuración (engrane del encabezado): apps favoritas, preferencias del control y apariencia ---------- */
-  var FKEY = 'cp-favs', FAV_DEF = ['netflix', 'prime', 'youtube', 'ondemand'], FAV_MAX = 4;   /* el control muestra 4 */
+  var FKEY = 'cp-favs', FAV_DEF = ['netflix', 'prime', 'youtube', 'ondemand'], FAV_MAX = 8;   /* v8.13 · fila deslizable: hasta 8 */
   var PREF = lsJSON('cp-prefs', { vib: true, touch: true });
   function favs() { var f = lsJSON(FKEY, null); if (!f) f = FAV_DEF.slice(); return f.filter(function (id) { return !!APP_NAMES[id]; }).slice(0, FAV_MAX); }
-  function appTile(id) { return '<button data-app="' + id + '" style="--c:' + appColor(id) + '" aria-label="' + esc(APP_NAMES[id]) + '"><span class="nm">' + esc(APP_NAMES[id]) + '</span></button>'; }
+  /* v8.13 · «Mis apps» como fila de fijados: tarjeta con círculo + nombre, y al final una tarjeta punteada con + para agregar */
+  function appTile(id) { return '<button class="ap-tile" data-app="' + id + '" aria-label="' + esc(APP_NAMES[id]) + '"><span class="ap-c" style="--c:' + appColor(id) + '"></span><span class="ap-n">' + esc(APP_NAMES[id]) + '</span></button>'; }
   function renderApps() {
     var f = favs(), html = ''; for (var i = 0; i < f.length; i++) html += appTile(f[i]);
+    html += '<button class="ap-tile ap-add" data-act="setApps" aria-label="Agregar apps"><span class="ap-c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="ap-n">Agregar</span></button>';
     var row = $('appsRow'); row.innerHTML = html;
     paintAppLogos();
   }
@@ -1591,8 +1593,6 @@
   function openSettings() {
     var th = { dark: 'Oscuro', light: 'Claro', auto: 'Automático' }[themeMode()];
     cfgShow('main', cfgBar('Configuración', 'cfgClose') + '<div class="cfg-list">' +
-      setRow('setApps', '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16.75 13.8v6M13.75 16.8h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
-        'Aplicaciones favoritas', 'Elige hasta ' + FAV_MAX + ' · ' + favs().length + ' de ' + FAV_MAX + ' elegidas') +
       setRow('setPrefs', '<svg viewBox="0 0 24 24"><rect x="7.5" y="3" width="9" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 9v6M20 9v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
         'Preferencias del control', 'Vibración ' + (PREF.vib ? 'activada' : 'desactivada') + ' · respuesta táctil ' + (PREF.touch ? 'activada' : 'desactivada')) +
       setRow('setLook', '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
@@ -1603,13 +1603,13 @@
   }
   /* v7.24 · todas las apps con Agregar / Quitar (como los decodificadores); máximo 4; contador abajo */
   function openFavs() {
-    var f = favs(), full = f.length >= FAV_MAX, html = cfgBar('Aplicaciones favoritas', 'settings') + '<p class="dv-hint">Agrega tus apps favoritas</p><div class="fav-list">';
+    var f = favs(), full = f.length >= FAV_MAX, html = cfgBar('Mis apps', 'cfgClose') + '<p class="dv-hint">Agrega tus apps favoritas · aparecen en el control</p><div class="fav-list">';
     for (var j = 0; j < C.APPS.length; j++) {
       var id = C.APPS[j].id, on = f.indexOf(id) >= 0;
       html += '<div class="fav-row' + (on ? ' on' : '') + '"><span class="fav-ic" style="background:' + appColor(id) + '">' + (CP.logos.img(id, 'w92', 'logo') || '') + '</span><span class="grow">' + esc(APP_NAMES[id]) + '</span>' +
         (on ? '<button class="dcta warn" data-fdel="' + f.indexOf(id) + '">Quitar</button>' : '<button class="dcta pri" data-fadd="' + id + '"' + (full ? ' disabled' : '') + '>Agregar</button>') + '</div>';
     }
-    html += '</div><div class="fav-foot"><span>Elige ' + FAV_MAX + '</span><span class="fav-count' + (full ? ' full' : '') + '">' + f.length + ' de ' + FAV_MAX + (full ? ' · listo' : '') + '</span></div>';
+    html += '</div><div class="fav-foot"><span>Elige hasta ' + FAV_MAX + '</span><span class="fav-count' + (full ? ' full' : '') + '">' + f.length + ' de ' + FAV_MAX + (full ? ' · listo' : '') + '</span></div>';
     var keep = window.scrollY; cfgShow('favs', html); window.scrollTo(0, keep);
   }
   function favEdit(fn) { var f = favs(); fn(f); ls.set(FKEY, JSON.stringify(f)); renderApps(); openFavs(); }
@@ -1775,7 +1775,7 @@
   /* logos oficiales en los accesos directos (si no cargan, se queda el nombre) */
   function paintAppLogos() {
     var bs = document.querySelectorAll('.apps button[data-app]');
-    for (var i = 0; i < bs.length; i++) { var id = bs[i].getAttribute('data-app'), im = CP.logos.img(id, 'w92', 'logo'); if (im && !bs[i].querySelector('img')) { bs[i].insertAdjacentHTML('afterbegin', im); bs[i].className += ' has-logo'; } }
+    for (var i = 0; i < bs.length; i++) { var id = bs[i].getAttribute('data-app'), im = CP.logos.img(id, 'w92', 'logo'), c = bs[i].querySelector('.ap-c') || bs[i]; if (im && !c.querySelector('img')) { c.insertAdjacentHTML('afterbegin', im); bs[i].className += ' has-logo'; } }
   }
   CP.logos.ready(paintAppLogos);
   applyTheme(); renderApps();

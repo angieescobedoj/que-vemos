@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.11">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.11">
+<link rel="manifest" href="manifest.webmanifest?v=8.13">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.13">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1158,6 +1158,28 @@ body.fx-glass .nd-song,.nd-song{-webkit-backdrop-filter:blur(16px);backdrop-filt
 .nd.nd-sp .nd-head{padding-bottom:16px}
 .nd.nd-sp.compact .nd-ctl{padding-top:10px}
 .nd.nd-sp.compact .ndc-b{width:40px;height:40px}
+
+/* v8.13 · Mis apps como fila de fijados: tarjetas con círculo y nombre, deslizable, + punteado al final */
+.apps2{width:100%}
+.apps-h{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+.apps-h b{font-size:16px;line-height:24px;font-weight:600;color:var(--ink,#fff)}
+.apps-ed{border:0;background:transparent;color:#4DA3FF;font-size:14px;line-height:20px;font-weight:600;padding:8px 0 8px 12px}
+body.light .apps-ed{color:#0071EB}
+.keypad #appsRow.apps-sc,#appsRow.apps-sc{display:flex!important;grid-template-columns:none!important;gap:8px!important;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;width:auto!important;max-width:none!important;margin:0 -16px!important;padding:0 16px 4px!important}
+#appsRow.apps-sc{scroll-padding:0 16px}
+#appsRow.apps-sc::-webkit-scrollbar{display:none}
+#appsRow.apps-sc .ap-tile{flex:none;width:88px!important;height:auto!important;aspect-ratio:auto!important;max-width:none!important;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px 10px!important;border-radius:20px!important;border:0;background:#1C1C1E!important;color:var(--ink,#fff);box-shadow:none!important;scroll-snap-align:start}
+body.light #appsRow.apps-sc .ap-tile{background:#E9EDF3!important;color:#333}
+.ap-c{position:relative;width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--c,#2B2B2E);display:flex;align-items:center;justify-content:center;flex:none}
+.ap-c img{width:100%;height:100%;object-fit:cover;display:block}
+.ap-n{display:block;max-width:100%;font-size:12px;line-height:16px;font-weight:500;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#appsRow.apps-sc .ap-add{background:transparent!important;border:1.5px dashed rgba(255,255,255,.35)!important}
+body.light #appsRow.apps-sc .ap-add{border-color:rgba(0,0,0,.28)!important}
+.ap-add .ap-c{background:transparent}
+.ap-add .ap-c svg{width:28px;height:28px}
+.ap-add .ap-n{color:var(--ink-2,#9a9a9a)}
+#appsRow.apps-sc .ap-tile:active{transform:scale(.96)}
+body.mv-mode .apps2{display:none!important}
 </style>
 </head>
 <body>
@@ -1245,7 +1267,9 @@ body.fx-glass .nd-song,.nd-song{-webkit-backdrop-filter:blur(16px);backdrop-filt
         <button class="gl" data-key="PLAY" id="playBtn" aria-label="Reproducir o pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l10.5-6.5z" fill="currentColor"/><path class="i-pause" d="M7 5.5h3.6v13H7zM13.4 5.5H17v13h-3.6z" fill="currentColor"/></svg></button>
         <button class="gl" data-key="FF" aria-label="Adelantar 30 segundos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5v11l7.7-5.5zM12.5 6.5v11l7.7-5.5z" fill="currentColor"/></svg></button>
       </div>
-        <div class="apps" id="appsRow"></div>   <!-- favoritas, abajo de todo -->
+        <!-- v8.13 · Mis apps como fila de fijados (deslizable) con Editar y + al final -->
+        <div class="apps2"><div class="apps-h"><b>Mis apps</b><button class="apps-ed" data-act="setApps">Editar</button></div>
+        <div class="apps apps-sc" id="appsRow"></div></div>
       </div>
     </div>
 
@@ -1301,12 +1325,12 @@ body.fx-glass .nd-song,.nd-song{-webkit-backdrop-filter:blur(16px);backdrop-filt
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.11"></script>
-<script src="../src/services/firestore-rest.js?v=8.11"></script>
-<script src="tmdb.js?v=8.11"></script>
-<script src="content.js?v=8.11"></script>
-<script src="logos.js?v=8.11"></script>
-<script src="store.js?v=8.11"></script>
-<script src="phone.js?v=8.11"></script>
+<script src="../src/services/http.js?v=8.13"></script>
+<script src="../src/services/firestore-rest.js?v=8.13"></script>
+<script src="tmdb.js?v=8.13"></script>
+<script src="content.js?v=8.13"></script>
+<script src="logos.js?v=8.13"></script>
+<script src="store.js?v=8.13"></script>
+<script src="phone.js?v=8.13"></script>
 </body>
 </html>
