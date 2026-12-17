@@ -1567,14 +1567,14 @@
   window.addEventListener('pagehide', function () { if (S.pid && !S.fake) store.updatePlayer(S.code, S.pid, { seen: 1 }, function () {}); });
 
   /* ---------- v7.19 · Configuración (engrane del encabezado): apps favoritas, preferencias del control y apariencia ---------- */
-  var FKEY = 'cp-favs', FAV_DEF = ['netflix', 'prime', 'youtube', 'ondemand'], FAV_MAX = 3;   /* v8.14 · 3 apps + el cuadro de + = 4 cuadros */
+  var FKEY = 'cp-favs', FAV_DEF = ['netflix', 'prime', 'youtube', 'ondemand'], FAV_MAX = 4;   /* v8.15 · 4 apps en cuadros + CTA «Elegir» arriba */
   var PREF = lsJSON('cp-prefs', { vib: true, touch: true });
   function favs() { var f = lsJSON(FKEY, null); if (!f) f = FAV_DEF.slice(); return f.filter(function (id) { return !!APP_NAMES[id]; }).slice(0, FAV_MAX); }
   /* v8.14 · cuadros como antes: 3 apps favoritas + un cuadro con + que abre la lista de apps */
   function appTile(id) { return '<button data-app="' + id + '" style="--c:' + appColor(id) + '" aria-label="' + esc(APP_NAMES[id]) + '"><span class="nm">' + esc(APP_NAMES[id]) + '</span></button>'; }
   function renderApps() {
     var f = favs(), html = ''; for (var i = 0; i < f.length; i++) html += appTile(f[i]);
-    html += '<button class="ap-plus" data-act="setApps" aria-label="Agregar o cambiar apps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>';
+    for (var e = f.length; e < FAV_MAX; e++) html += '<button class="ap-plus" data-act="setApps" aria-label="Elegir apps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>';
     var row = $('appsRow'); row.innerHTML = html;
     paintAppLogos();
   }

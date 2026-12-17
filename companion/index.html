@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.14">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.14">
+<link rel="manifest" href="manifest.webmanifest?v=8.15">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.15">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1163,6 +1163,15 @@ body.fx-glass .nd-song,.nd-song{-webkit-backdrop-filter:blur(16px);backdrop-filt
 #appsRow .ap-plus{background:transparent!important;border:1.5px dashed rgba(255,255,255,.35)!important;box-shadow:none!important;color:var(--ink,#fff);display:flex;align-items:center;justify-content:center}
 body.light #appsRow .ap-plus{border-color:rgba(0,0,0,.28)!important;color:#333}
 #appsRow .ap-plus svg{width:28px;height:28px}
+
+/* v8.15 · encabezado de las apps con el CTA «Elegir» */
+.keypad .apps-h{display:flex;align-items:center;justify-content:space-between;width:100%;margin:4px 0 8px}
+.apps-h b{font-size:14px;line-height:20px;font-weight:600;color:var(--ink,#fff)}
+body.light .apps-h b{color:#333}
+.apps-ed{display:inline-flex;align-items:center;gap:4px;border:0;border-radius:999px;background:rgba(0,113,235,.16);color:#4DA3FF;font-size:14px;line-height:20px;font-weight:600;padding:6px 14px 6px 10px}
+.apps-ed svg{width:16px;height:16px}
+body.light .apps-ed{background:#E5F2FF;color:#0071EB}
+body.mv-mode .apps-h{display:none!important}
 </style>
 </head>
 <body>
@@ -1250,7 +1259,9 @@ body.light #appsRow .ap-plus{border-color:rgba(0,0,0,.28)!important;color:#333}
         <button class="gl" data-key="PLAY" id="playBtn" aria-label="Reproducir o pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l10.5-6.5z" fill="currentColor"/><path class="i-pause" d="M7 5.5h3.6v13H7zM13.4 5.5H17v13h-3.6z" fill="currentColor"/></svg></button>
         <button class="gl" data-key="FF" aria-label="Adelantar 30 segundos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5v11l7.7-5.5zM12.5 6.5v11l7.7-5.5z" fill="currentColor"/></svg></button>
       </div>
-        <div class="apps" id="appsRow"></div>   <!-- 3 favoritas + cuadro de + -->
+        <!-- v8.15 · 4 apps elegidas en cuadros + CTA «Elegir» para editarlas -->
+        <div class="apps-h"><b>Mis apps</b><button class="apps-ed" data-act="setApps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Elegir</button></div>
+        <div class="apps" id="appsRow"></div>
       </div>
     </div>
 
@@ -1306,12 +1317,12 @@ body.light #appsRow .ap-plus{border-color:rgba(0,0,0,.28)!important;color:#333}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.14"></script>
-<script src="../src/services/firestore-rest.js?v=8.14"></script>
-<script src="tmdb.js?v=8.14"></script>
-<script src="content.js?v=8.14"></script>
-<script src="logos.js?v=8.14"></script>
-<script src="store.js?v=8.14"></script>
-<script src="phone.js?v=8.14"></script>
+<script src="../src/services/http.js?v=8.15"></script>
+<script src="../src/services/firestore-rest.js?v=8.15"></script>
+<script src="tmdb.js?v=8.15"></script>
+<script src="content.js?v=8.15"></script>
+<script src="logos.js?v=8.15"></script>
+<script src="store.js?v=8.15"></script>
+<script src="phone.js?v=8.15"></script>
 </body>
 </html>
