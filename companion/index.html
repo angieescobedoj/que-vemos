@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.15">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.15">
+<link rel="manifest" href="manifest.webmanifest?v=8.16">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.16">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1172,6 +1172,7 @@ body.light .apps-h b{color:#333}
 .apps-ed svg{width:16px;height:16px}
 body.light .apps-ed{background:#E5F2FF;color:#0071EB}
 body.mv-mode .apps-h{display:none!important}
+.apps-ed{padding:6px 14px}
 </style>
 </head>
 <body>
@@ -1259,8 +1260,8 @@ body.mv-mode .apps-h{display:none!important}
         <button class="gl" data-key="PLAY" id="playBtn" aria-label="Reproducir o pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l10.5-6.5z" fill="currentColor"/><path class="i-pause" d="M7 5.5h3.6v13H7zM13.4 5.5H17v13h-3.6z" fill="currentColor"/></svg></button>
         <button class="gl" data-key="FF" aria-label="Adelantar 30 segundos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5v11l7.7-5.5zM12.5 6.5v11l7.7-5.5z" fill="currentColor"/></svg></button>
       </div>
-        <!-- v8.15 · 4 apps elegidas en cuadros + CTA «Elegir» para editarlas -->
-        <div class="apps-h"><b>Mis apps</b><button class="apps-ed" data-act="setApps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Elegir</button></div>
+        <!-- v8.16 · 4 apps elegidas en cuadros + CTA «Editar» -->
+        <div class="apps-h"><b>Mis apps</b><button class="apps-ed" data-act="setApps">Editar</button></div>
         <div class="apps" id="appsRow"></div>
       </div>
     </div>
@@ -1317,12 +1318,12 @@ body.mv-mode .apps-h{display:none!important}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.15"></script>
-<script src="../src/services/firestore-rest.js?v=8.15"></script>
-<script src="tmdb.js?v=8.15"></script>
-<script src="content.js?v=8.15"></script>
-<script src="logos.js?v=8.15"></script>
-<script src="store.js?v=8.15"></script>
-<script src="phone.js?v=8.15"></script>
+<script src="../src/services/http.js?v=8.16"></script>
+<script src="../src/services/firestore-rest.js?v=8.16"></script>
+<script src="tmdb.js?v=8.16"></script>
+<script src="content.js?v=8.16"></script>
+<script src="logos.js?v=8.16"></script>
+<script src="store.js?v=8.16"></script>
+<script src="phone.js?v=8.16"></script>
 </body>
 </html>
