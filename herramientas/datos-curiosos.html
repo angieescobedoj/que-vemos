@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Generador de datos curiosos · Companion</title>
+<style>
+  :root { --bg:#0E0F13; --card:#181A21; --line:#2A2D37; --tx:#ECEDF1; --mut:#9A9DAA; --acc:#3D8BFF; --ok:#2EBD6B; --bad:#FF5A5A; }
+  * { box-sizing:border-box }
+  body { margin:0; font:15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--tx) }
+  main { max-width:980px; margin:0 auto; padding:32px 20px 80px }
+  h1 { font-size:26px; margin:0 0 4px } h2 { font-size:17px; margin:0 0 12px }
+  p.sub { color:var(--mut); margin:0 0 24px }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:16px }
+  label { display:block; color:var(--mut); font-size:13px; margin-bottom:6px }
+  input[type=password], input[type=text] { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:#0B0C10; color:var(--tx); font:inherit }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center }
+  button { padding:10px 16px; border-radius:10px; border:0; background:var(--acc); color:#fff; font:600 14px/1 inherit; cursor:pointer }
+  button.g { background:#2A2D37 } button.r { background:#5A2323 }
+  button:disabled { opacity:.4; cursor:default }
+  .provs { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:6px; max-height:260px; overflow:auto; margin:10px 0 }
+  .provs label { display:flex; gap:8px; align-items:center; color:var(--tx); font-size:14px; margin:0; padding:6px 8px; border-radius:8px; background:#111318 }
+  .provs img { width:22px; height:22px; border-radius:5px }
+  .stats { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px }
+  .stat { background:#111318; border-radius:10px; padding:10px 12px } .stat small { color:var(--mut); display:block; font-size:12px } .stat b { font-size:20px }
+  .bar { height:8px; background:#111318; border-radius:4px; overflow:hidden; margin:12px 0 4px } .bar i { display:block; height:100%; width:0; background:var(--acc); transition:width .4s }
+  #phase { font-weight:600 } #eta { color:var(--mut) }
+  #log { font:12px/1.5 ui-monospace, Menlo, monospace; color:var(--mut); max-height:220px; overflow:auto; white-space:pre-wrap; background:#0B0C10; border-radius:10px; padding:10px; margin-top:12px }
+  #files a { display:inline-block; margin:6px 10px 0 0; color:var(--acc) }
+  .note { color:var(--mut); font-size:13px } .warn { color:#FFB547 }
+  details summary { cursor:pointer; color:var(--mut) }
+  pre.sample { font:12px/1.5 ui-monospace, Menlo, monospace; background:#0B0C10; padding:10px; border-radius:10px; overflow:auto; max-height:320px }
+</style>
+</head>
+<body>
+<main>
+  <h1>Generador de datos curiosos</h1>
+  <p class="sub">Arma la base de películas, series y episodios disponibles en México (por app) con hasta 10 datos curiosos cada uno.
+    Corre en este navegador; puedes pausar, cerrar y continuar después sin perder lo avanzado. No toca el prototipo.</p>
+
+  <section>
+    <h2>1. Llave de TMDB</h2>
+    <label for="key">La misma llave que usa el proxy (la encuentras en themoviedb.org → Configuración → API). Solo se usa en esta pestaña y no se guarda.</label>
+    <div class="row"><input type="password" id="key" placeholder="Pega aquí la llave (API Key v3)" autocomplete="off" style="flex:1;min-width:260px"><button id="bProv">Cargar apps de México</button></div>
+    <p class="note" id="keyMsg"></p>
+  </section>
+
+  <section>
+    <h2>2. Apps a incluir</h2>
+    <p class="note">Marcadas: las principales de suscripción. Las versiones «con anuncios» y los canales dentro de otras apps repiten títulos; déjalas sin marcar.</p>
+    <div class="row"><button class="g" id="bAll">Marcar todas</button><button class="g" id="bNone">Quitar todas</button></div>
+    <div class="provs" id="provs"><span class="note">Primero carga las apps con tu llave.</span></div>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:8px"><input type="checkbox" id="eps" checked> Incluir episodios de las series (tarda más, pero da datos por capítulo)</label>
+  </section>
+
+  <section>
+    <h2>3. Generar</h2>
+    <div class="row">
+      <button id="bTest" disabled>Prueba rápida (20 por app)</button>
+      <button id="bFull" disabled>Catálogo completo</button>
+      <button class="g" id="bPause" disabled>Pausar</button>
+      <button class="r" id="bReset">Borrar todo y empezar de cero</button>
+    </div>
+    <p class="note">Recomendado: corre primero la prueba rápida (unos minutos) y revisa el resultado. Luego el catálogo completo: puede tardar varias horas; deja la pestaña abierta y la compu sin dormir.
+      Si se corta, vuelve a abrir esta página, pega la llave y da clic en el mismo botón: sigue donde se quedó.</p>
+    <div class="bar"><i id="barI"></i></div>
+    <div class="row" style="justify-content:space-between"><span id="phase">Sin iniciar</span><span id="eta"></span></div>
+    <div class="stats" style="margin-top:12px">
+      <div class="stat"><small>Películas</small><b id="sMov">0</b></div>
+      <div class="stat"><small>Series</small><b id="sTv">0</b></div>
+      <div class="stat"><small>Episodios</small><b id="sEp">0</b></div>
+      <div class="stat"><small>Con detalles</small><b id="sDet">0</b></div>
+      <div class="stat"><small>Listos (con Wikidata)</small><b id="sReady">0</b></div>
+      <div class="stat"><small>Consultas hechas</small><b id="sReq">0</b></div>
+    </div>
+    <div id="log"></div>
+  </section>
+
+  <section>
+    <h2>4. Descargar</h2>
+    <p class="note">Genera los archivos con lo que haya hasta ahora (puedes descargar a medio camino). Son JSON con el mismo estilo del <code>content.json</code> del Companion:
+      <code>peliculas</code>, <code>series</code> y los episodios en varias partes.</p>
+    <div class="row"><button id="bExport">Preparar archivos</button></div>
+    <div id="files"></div>
+    <details style="margin-top:12px"><summary>Ver un ejemplo de lo generado</summary><pre class="sample" id="sample">Aún no hay datos.</pre></details>
+  </section>
+
+  <p class="note">Fuentes: catálogo, fichas, episodios y disponibilidad por app de <b>TMDB</b> (la disponibilidad por app la provee <b>JustWatch</b>); premios, locaciones, música,
+    «basada en» y secuelas de <b>Wikidata</b> (dominio público, CC0). Los datos curiosos se arman con plantillas a partir de esos datos, sin IA, así que no inventan nada,
+    pero no incluyen anécdotas de rodaje (esas solo vienen de IMDb con licencia o de wikis). Cada dato trae su fuente.</p>
+</main>
+
+<script>
+'use strict';
+/* =========================================================================================
+   Generador de datos curiosos · Companion (v1)
+   Fases: 1) lista por app (TMDB discover, México) → 2) detalles + temporadas/episodios (TMDB)
+          → 3) Wikidata (premios, locaciones, música, basada en, secuelas) → 4) datos curiosos (≤10) y JSON.
+   Todo queda en IndexedDB para pausar y continuar. Sin IA: solo plantillas sobre datos verificables.
+   ========================================================================================= */
+const TMDB = 'https://api.themoviedb.org/3';
+const IMG = 'https://image.tmdb.org/t/p/';
+const WD = 'https://query.wikidata.org/sparql';
+const REGION = 'MX', LANG = 'es-MX';
+const MAX_FACTS = 10;
+const $ = id => document.getElementById(id);
+const S = { key: '', running: false, pause: false, req: 0, provs: [], t0: 0, done0: 0 };
+
+/* ---------------- utilidades ---------------- */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function log(m) { const el = $('log'); el.textContent = (new Date().toLocaleTimeString() + '  ' + m + '\n' + el.textContent).slice(0, 12000); }
+const langName = (() => { try { const d = new Intl.DisplayNames(['es'], { type: 'language' }); return c => { try { return d.of(c); } catch (e) { return c; } }; } catch (e) { return c => c; } })();
+const regionName = (() => { try { const d = new Intl.DisplayNames(['es'], { type: 'region' }); return c => { try { return d.of(c); } catch (e) { return c; } }; } catch (e) { return c => c; } })();
+function list(a) { a = a.filter(Boolean); if (a.length < 2) return a[0] || ''; return a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1]; }
+function q(s) { return '«' + s + '»'; }
+function money(n) { const m = n / 1e6; return 'US$' + (m >= 100 ? Math.round(m) : m >= 10 ? Math.round(m) : m.toFixed(1)).toLocaleString('es-MX') + ' millones'; }
+function fmtDate(d) { if (!d) return ''; const x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }); }
+function yr(d) { return d ? String(d).substring(0, 4) : ''; }
+function uniq(a) { return Array.from(new Set(a.filter(Boolean))); }
+
+/* ---------------- TMDB con límite de velocidad (≈35/s, 10 a la vez) ---------------- */
+let active = 0, lastT = [], waiters = [];
+async function slot() {
+  while (active >= 10) await new Promise(r => waiters.push(r));
+  active++;
+  const now = Date.now(); lastT = lastT.filter(t => now - t < 1000);
+  if (lastT.length >= 35) await sleep(1000 - (now - lastT[0]) + 5);
+  lastT.push(Date.now());
+}
+function release() { active--; const w = waiters.shift(); if (w) w(); }
+async function tmdb(path, query) {
+  const url = TMDB + path + '?api_key=' + encodeURIComponent(S.key) + (query ? '&' + query : '');
+  for (let attempt = 0; attempt < 6; attempt++) {
+    await slot();
+    let r;
+    try { r = await fetch(url); } catch (e) { release(); await sleep(1000 * (attempt + 1)); continue; }
+    release(); S.req++;
+    if (r.status === 401) throw new Error('La llave de TMDB no es válida');
+    if (r.status === 404) return null;
+    if (r.status === 429) { await sleep((+r.headers.get('Retry-After') || 2) * 1000); continue; }
+    if (r.status >= 500) { await sleep(1000 * (attempt + 1)); continue; }
+    if (!r.ok) return null;
+    return r.json();
+  }
+  throw new Error('TMDB no respondió');
+}
+
+/* ---------------- IndexedDB ---------------- */
+let DB;
+function openDB() {
+  return new Promise((res, rej) => {
+    const o = indexedDB.open('datos-curiosos', 1);
+    o.onupgradeneeded = () => {
+      const d = o.result;
+      const t = d.createObjectStore('titles', { keyPath: 'k' }); t.createIndex('status', 'status'); t.createIndex('kind', 'kind');
+      const e = d.createObjectStore('episodes', { keyPath: 'k' }); e.createIndex('sid', 'sid');
+      d.createObjectStore('meta', { keyPath: 'k' });
+    };
+    o.onsuccess = () => { DB = o.result; res(DB); }; o.onerror = () => rej(o.error);
+  });
+}
+function tx(store, mode, fn) {
+  return new Promise((res, rej) => { const t = DB.transaction(store, mode); const s = t.objectStore(store); const out = fn(s); t.oncomplete = () => res(out && out.result !== undefined ? out.result : out); t.onerror = () => rej(t.error); });
+}
+const getMeta = k => tx('meta', 'readonly', s => s.get(k)).then(r => r && r.v);
+const setMeta = (k, v) => tx('meta', 'readwrite', s => s.put({ k, v }));
+function countStatus(st) { return tx('titles', 'readonly', s => s.index('status').count(st)); }
+function countKind(k) { return tx('titles', 'readonly', s => s.index('kind').count(k)); }
+function countAll(store) { return tx(store, 'readonly', s => s.count()); }
+function keysByStatus(st, n) {
+  return new Promise((res, rej) => {
+    const out = [], t = DB.transaction('titles', 'readonly'), r = t.objectStore('titles').index('status').openCursor(IDBKeyRange.only(st));
+    r.onsuccess = () => { const c = r.result; if (c && out.length < n) { out.push(c.value); c.continue(); } else res(out); }; r.onerror = () => rej(r.error);
+  });
+}
+function putMany(store, items) { return tx(store, 'readwrite', s => { items.forEach(i => s.put(i)); }); }
+/* agrega títulos de una página de resultados sumando la app donde aparecen */
+function upsertListed(kind, results, provName) {
+  return new Promise((res, rej) => {
+    const t = DB.transaction('titles', 'readwrite'), s = t.objectStore('titles');
+    results.forEach(x => {
+      const k = kind + ':' + x.id, g = s.get(k);
+      g.onsuccess = () => {
+        const cur = g.result;
+        if (cur) { if (cur.apps.indexOf(provName) < 0) { cur.apps.push(provName); s.put(cur); } }
+        else s.put({ k, kind, id: x.id, title: x.title || x.name, pop: x.popularity || 0, apps: [provName], status: 'listed' });
+      };
+    });
+    t.oncomplete = () => res(); t.onerror = () => rej(t.error);
+  });
+}
+
+/* ---------------- 1) apps de México ---------------- */
+const MAIN = /^(Netflix|Amazon Prime Video|Disney Plus|Max|HBO Max|Apple TV\+?|Apple TV Plus|Paramount Plus|Paramount\+|ViX|ViX Premium|Mubi|MUBI|Crunchyroll|Claro video|Pluto TV|Universal\+|Totalplay|Star Plus)$/i;
+async function loadProviders() {
+  S.key = $('key').value.trim();
+  if (!S.key) { $('keyMsg').textContent = 'Pega la llave primero.'; return; }
+  $('keyMsg').textContent = 'Cargando…';
+  try {
+    const [m, t] = await Promise.all([tmdb('/watch/providers/movie', 'watch_region=' + REGION + '&language=' + LANG), tmdb('/watch/providers/tv', 'watch_region=' + REGION + '&language=' + LANG)]);
+    const map = {};
+    [].concat((m && m.results) || [], (t && t.results) || []).forEach(p => { map[p.provider_id] = map[p.provider_id] || p; });
+    S.provs = Object.values(map).sort((a, b) => ((a.display_priorities || {})[REGION] || 999) - ((b.display_priorities || {})[REGION] || 999));
+    const saved = await getMeta('provSel');
+    $('provs').innerHTML = S.provs.map(p => '<label><input type="checkbox" value="' + p.provider_id + '"' + ((saved ? saved.indexOf(p.provider_id) >= 0 : MAIN.test(p.provider_name)) ? ' checked' : '') + '>' +
+      (p.logo_path ? '<img src="' + IMG + 'w92' + p.logo_path + '" alt="">' : '') + '<span>' + p.provider_name + '</span></label>').join('');
+    $('keyMsg').textContent = '✓ ' + S.provs.length + ' apps con catálogo en México.';
+    $('bTest').disabled = $('bFull').disabled = false;
+  } catch (e) { $('keyMsg').textContent = '✗ ' + e.message; }
+}
+function selectedProvs() { return Array.from($('provs').querySelectorAll('input:checked')).map(i => +i.value); }
+
+/* ---------------- 2) lista por app (discover) ---------------- */
+function discQuery(kind, prov, page, from, to) {
+  let qy = 'watch_region=' + REGION + '&with_watch_providers=' + prov + '&with_watch_monetization_types=flatrate%7Cfree%7Cads&sort_by=popularity.desc&include_adult=false&language=' + LANG + '&page=' + page;
+  if (from) qy += kind === 'movie' ? '&primary_release_date.gte=' + from + '&primary_release_date.lte=' + to : '&first_air_date.gte=' + from + '&first_air_date.lte=' + to;
+  return qy;
+}
+function midDate(a, b) { const x = new Date(a).getTime(), y = new Date(b).getTime(); return new Date(Math.floor((x + y) / 2)).toISOString().slice(0, 10); }
+function nextDay(d) { return new Date(new Date(d).getTime() + 86400000).toISOString().slice(0, 10); }
+async function listTask(t, cap) {
+  const name = (S.provs.find(p => p.provider_id === t.prov) || {}).provider_name || ('app ' + t.prov);
+  let got = 0;
+  async function pages(from, to, first) {
+    const total = Math.min(first.total_pages || 1, 500);
+    await upsertListed(t.kind, first.results || [], name); got += (first.results || []).length;
+    for (let p = 2; p <= total; p += 10) {
+      if (S.pause) throw new Error('pausa');
+      if (cap && got >= cap) return;
+      const batch = [];
+      for (let i = p; i < p + 10 && i <= total; i++) batch.push(tmdb('/discover/' + t.kind, discQuery(t.kind, t.prov, i, from, to)));
+      const rs = await Promise.all(batch);
+      for (const r of rs) if (r && r.results) { await upsertListed(t.kind, cap ? r.results.slice(0, Math.max(0, cap - got)) : r.results, name); got += r.results.length; }
+    }
+  }
+  async function range(from, to) {
+    const first = await tmdb('/discover/' + t.kind, discQuery(t.kind, t.prov, 1, from, to));
+    if (!first) return;
+    if (first.total_pages > 500 && from !== to) { const m = midDate(from, to); await range(from, m); await range(nextDay(m), to); return; }
+    await pages(from, to, first);
+  }
+  if (cap) { const first = await tmdb('/discover/' + t.kind, discQuery(t.kind, t.prov, 1)); if (first) { first.results = (first.results || []).slice(0, cap); first.total_pages = Math.ceil(cap / 20); await pages(null, null, first); } }
+  else await range('1874-01-01', (new Date().getFullYear() + 2) + '-12-31');
+  log('Lista lista: ' + name + ' · ' + (t.kind === 'movie' ? 'películas' : 'series') + ' · ' + got);
+}
+
+/* ---------------- 3) detalles ---------------- */
+const KW = { 'based on novel or book': 'un libro', 'based on true story': 'hechos reales', 'based on comic': 'un cómic', 'based on manga': 'un manga', 'based on video game': 'un videojuego',
+  'based on play or musical': 'una obra de teatro o un musical', 'based on young adult novel': 'una novela juvenil', 'based on short story': 'un cuento', 'based on tv series': 'una serie de televisión', 'biography': null, 'remake': null };
+function kwFlags(list) {
+  const out = { based: [], biography: false, remake: false };
+  (list || []).forEach(k => { const n = (k.name || '').toLowerCase(); if (KW[n]) out.based.push(KW[n]); if (n === 'biography') out.biography = true; if (n === 'remake') out.remake = true; });
+  out.based = uniq(out.based); return out;
+}
+async function detailMovie(t) {
+  const d = await tmdb('/movie/' + t.id, 'language=' + LANG + '&append_to_response=external_ids,keywords');
+  if (!d) { t.status = 'gone'; return t; }
+  Object.assign(t, {
+    title: d.title || t.title, otitle: d.original_title, date: d.release_date, runtime: d.runtime, budget: d.budget, revenue: d.revenue, tagline: d.tagline, overview: d.overview,
+    poster: d.poster_path, backdrop: d.backdrop_path, genres: (d.genres || []).map(g => g.name), olang: d.original_language, nlangs: (d.spoken_languages || []).length,
+    countries: (d.production_countries || []).map(c => c.iso_3166_1), collection: d.belongs_to_collection && d.belongs_to_collection.name,
+    vote: d.vote_average, votes: d.vote_count, imdb: d.imdb_id || (d.external_ids || {}).imdb_id, qid: (d.external_ids || {}).wikidata_id, kw: kwFlags((d.keywords || {}).keywords), status: 'detailed'
+  });
+  return t;
+}
+const GENERIC = /^(himself|herself|self|themselves|narrator|voice|doctor|dr\.?|nurse|waiter|waitress|man|woman|girl|boy|guy|cop|officer|police( officer)?|reporter|customer|receptionist|bartender|driver|guard|security guard|announcer|host|judge|priest|student|teacher|kid|child|mom|dad|mother|father|(.* )?#\d+|(.* )?\d+|el mismo|ella misma|narrador|mesero|mesera|policía|enfermera|reportero)$/i;
+function normChar(c) { return (c || '').replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim(); }
+async function detailTv(t, withEps) {
+  const d = await tmdb('/tv/' + t.id, 'language=' + LANG + '&append_to_response=external_ids,keywords');
+  if (!d) { t.status = 'gone'; return t; }
+  Object.assign(t, {
+    title: d.name || t.title, otitle: d.original_name, date: d.first_air_date, last: d.last_air_date, tvstatus: d.status, nseasons: d.number_of_seasons, neps: d.number_of_episodes,
+    creators: (d.created_by || []).map(c => c.name), networks: (d.networks || []).map(n => n.name), overview: d.overview, poster: d.poster_path, backdrop: d.backdrop_path,
+    genres: (d.genres || []).map(g => g.name), olang: d.original_language, countries: d.origin_country || [], runtime: (d.episode_run_time || [])[0],
+    vote: d.vote_average, votes: d.vote_count, imdb: (d.external_ids || {}).imdb_id, qid: (d.external_ids || {}).wikidata_id, kw: kwFlags((d.keywords || {}).results), status: 'detailed'
+  });
+  if (!withEps) return t;
+  const seasons = (d.seasons || []).filter(s => s.season_number > 0 && s.episode_count > 0);
+  const data = await Promise.all(seasons.map(s => tmdb('/tv/' + t.id + '/season/' + s.season_number, 'language=' + LANG).catch(() => null)));
+  const eps = [];
+  data.forEach(sd => (sd && sd.episodes || []).forEach(e => eps.push(e)));
+  eps.sort((a, b) => a.season_number - b.season_number || a.episode_number - b.episode_number);
+  const out = episodeFacts(t, eps);
+  await putMany('episodes', out.items);
+  t.agg = out.agg; t.epsDone = out.items.length;
+  return t;
+}
+
+/* ---------------- datos curiosos de episodios (calculados comparando todos los episodios de la serie) ---------------- */
+function crewOf(e, jobs) { return uniq((e.crew || []).filter(c => jobs.indexOf(c.job) >= 0).map(c => c.name)); }
+const WJOBS = ['Writer', 'Teleplay', 'Story', 'Screenplay'];
+function episodeFacts(t, eps) {
+  const guests = {}, chars = {}, dirs = {}, wris = {}, seasonsLast = {}, seasonsCount = {};
+  eps.forEach((e, i) => {
+    seasonsLast[e.season_number] = Math.max(seasonsLast[e.season_number] || 0, e.episode_number);
+    seasonsCount[e.season_number] = (seasonsCount[e.season_number] || 0) + 1;
+    (e.guest_stars || []).forEach(g => {
+      (guests[g.id] = guests[g.id] || { name: g.name, pop: g.popularity || 0, apps: [] }).apps.push({ i, ch: normChar(g.character) });
+      const ch = normChar(g.character);
+      if (ch && ch.length > 2 && !GENERIC.test(ch) && /^[A-ZÁÉÍÓÚÑ]/.test(ch)) { const key = ch.toLowerCase(); (chars[key] = chars[key] || { ch, byActor: {} }); (chars[key].byActor[g.id] = chars[key].byActor[g.id] || { name: g.name, eps: [] }).eps.push(i); }
+    });
+    crewOf(e, ['Director']).forEach(n => (dirs[n] = dirs[n] || []).push(i));
+    crewOf(e, WJOBS).forEach(n => (wris[n] = wris[n] || []).push(i));
+  });
+  const rts = eps.map(e => e.runtime).filter(x => x > 0).sort((a, b) => a - b), medRt = rts.length ? rts[Math.floor(rts.length / 2)] : 0;
+  const vcs = eps.map(e => e.vote_count || 0).sort((a, b) => a - b), minVotes = Math.max(5, vcs.length ? vcs[Math.floor(vcs.length / 2)] * 0.5 : 5);
+  const rated = eps.map((e, i) => ({ e, i })).filter(x => (x.e.vote_count || 0) >= minVotes && x.e.vote_average > 0);
+  const bestAll = rated.slice().sort((a, b) => b.e.vote_average - a.e.vote_average)[0];
+  const bestSeason = {};
+  rated.forEach(x => { const s = x.e.season_number; if (!bestSeason[s] || x.e.vote_average > bestSeason[s].e.vote_average) bestSeason[s] = x; });
+  const ended = /Ended|Canceled/i.test(t.tvstatus || '');
+  const lastIdx = eps.length - 1;
+  const items = eps.map((e, i) => {
+    const f = [], add = (x, src) => { if (x && f.length < MAX_FACTS) f.push({ t: x, f: src || 'TMDB' }); };
+    const s = e.season_number, n = e.episode_number;
+    if (s === 1 && n === 1) add('Es el primer episodio de la serie.');
+    else if (i === lastIdx && ended) add('Es el último episodio de la serie.');
+    else if (n === 1) add('Abre la temporada ' + s + '.');
+    else if (n === seasonsLast[s] && seasonsCount[s] > 2) add('Cierra la temporada ' + s + '.');
+    else if (e.episode_type === 'mid_season') add('Es el final de mitad de temporada.');
+    const gs = e.guest_stars || [];
+    gs.forEach(g => {
+      const G = guests[g.id]; if (!G || G.apps.length < 2 || G.apps[0].i !== i) return;
+      const ch = normChar(g.character), C = ch && chars[ch.toLowerCase()];
+      const before = C && Object.keys(C.byActor).some(a => +a !== g.id && C.byActor[a].eps[0] < i);   // el personaje ya había salido con otro actor
+      if (before) add('Primer episodio de ' + g.name + ' como ' + ch + ' (lo interpreta en ' + G.apps.length + ' episodios).');
+      else add('Primera aparición de ' + (ch ? ch + ' (' + g.name + ')' : g.name) + ', que sale en ' + G.apps.length + ' episodios de la serie.');
+    });
+    gs.forEach(g => {
+      const ch = normChar(g.character), C = ch && chars[ch.toLowerCase()];
+      if (!C) return; const others = Object.keys(C.byActor).filter(a => +a !== g.id);
+      if (!others.length) return;
+      const o = C.byActor[others.sort((a, b) => C.byActor[b].eps.length - C.byActor[a].eps.length)[0]], mine = C.byActor[g.id].eps.length;
+      if (mine >= o.eps.length) return;   // el dato va donde salió el actor «distinto», no en todos
+      add('Aquí el personaje de ' + C.ch + ' lo interpreta ' + g.name + '; en ' + (o.eps.length === 1 ? 'otro episodio' : 'otros ' + o.eps.length + ' episodios') + ' fue ' + o.name + '.');
+    });
+    crewOf(e, ['Director']).forEach(d => { const L = dirs[d]; if (L.length >= 3 && L[0] === i) add('Es el primero de los ' + L.length + ' episodios que dirigió ' + d + '.'); });
+    crewOf(e, WJOBS).forEach(w => { const L = wris[w]; if (L.length >= 3 && L[0] === i) add('Es el primer guion de ' + w + ' para la serie (escribió ' + L.length + ').'); });
+    gs.forEach(g => { const G = guests[g.id]; if (G && G.apps.length >= 3 && G.apps[G.apps.length - 1].i === i) add('Última aparición de ' + (normChar(g.character) ? normChar(g.character) + ' (' + g.name + ')' : g.name) + '.'); });
+    const star = gs.filter(g => (g.popularity || 0) >= 12 && guests[g.id] && guests[g.id].apps.length === 1).sort((a, b) => b.popularity - a.popularity)[0];
+    if (star) add('Aparece como estrella invitada ' + star.name + (normChar(star.character) ? ' (' + normChar(star.character) + ')' : '') + ', en su única aparición en la serie.');
+    if (bestAll && bestAll.i === i) add('Es el episodio mejor calificado de toda la serie en TMDB (' + e.vote_average.toFixed(1) + '/10).');
+    else if (bestSeason[s] && bestSeason[s].i === i && seasonsCount[s] >= 4) add('Es el episodio mejor calificado de la temporada ' + s + ' en TMDB (' + e.vote_average.toFixed(1) + '/10).');
+    if (medRt && e.runtime >= medRt * 1.4 && e.runtime - medRt >= 10) add('Dura ' + e.runtime + ' minutos, más de lo normal en la serie (unos ' + medRt + ').');
+    const md = (e.air_date || '').slice(5);
+    const hol = { '12-24': 'en Nochebuena', '12-25': 'en Navidad', '12-31': 'el último día del año', '01-01': 'en Año Nuevo', '10-31': 'en Halloween', '02-14': 'el Día de San Valentín', '11-02': 'en Día de Muertos', '09-15': 'en la noche del Grito', '09-16': 'el Día de la Independencia de México' }[md];
+    if (hol) add('Se estrenó ' + hol + ' (' + fmtDate(e.air_date) + ').');
+    return {
+      k: 'tv:' + t.id + ':' + s + ':' + n, sid: t.id, serie: t.title, temporada: s, episodio: n, titulo: e.name, estreno: e.air_date || null, duracionMin: e.runtime || null,
+      direccion: crewOf(e, ['Director']), guion: crewOf(e, WJOBS), invitados: gs.slice(0, 20).map(g => [g.name, normChar(g.character)]),
+      calificacion: e.vote_count ? +e.vote_average.toFixed(1) : null, sinopsis: e.overview || '', imagen: e.still_path ? IMG + 'w780' + e.still_path : null, datos: f
+    };
+  });
+  const topGuest = Object.values(guests).filter(g => g.apps.length >= 3).sort((a, b) => b.apps.length - a.apps.length)[0];
+  const topDir = Object.keys(dirs).map(d => [d, dirs[d].length]).sort((a, b) => b[1] - a[1])[0];
+  const longS = Object.keys(seasonsCount).map(s => [s, seasonsCount[s]]).sort((a, b) => b[1] - a[1])[0];
+  const agg = {
+    best: bestAll ? { s: bestAll.e.season_number, e: bestAll.e.episode_number, name: bestAll.e.name, v: bestAll.e.vote_average } : null,
+    topGuest: topGuest ? { name: topGuest.name, n: topGuest.apps.length, ch: (topGuest.apps.find(a => a.ch) || {}).ch || '' } : null,
+    topDir: topDir && topDir[1] >= 3 ? { name: topDir[0], n: topDir[1] } : null,
+    longS: Object.keys(seasonsCount).length >= 2 && longS ? { s: longS[0], n: longS[1] } : null, total: eps.length
+  };
+  return { items, agg };
+}
+
+/* ---------------- 4) Wikidata ---------------- */
+const WDP = { P144: 'based', P915: 'filming', P166: 'awards', P1411: 'noms', P86: 'composer', P840: 'narrative', P155: 'follows', P156: 'followedBy', P1080: 'universe', P462: 'color' };
+async function wikidata(qids) {
+  const values = qids.map(x => 'wd:' + x).join(' ');
+  const props = Object.keys(WDP).map(p => 'wdt:' + p).join(' ');
+  const sparql = 'SELECT ?item ?p ?valLabel WHERE { VALUES ?item { ' + values + ' } VALUES ?p { ' + props + ' } ?item ?p ?val . SERVICE wikibase:label { bd:serviceParam wikibase:language "es,en". } }';
+  for (let attempt = 0; attempt < 5; attempt++) {
+    let r;
+    try { r = await fetch(WD + '?format=json&query=' + encodeURIComponent(sparql), { headers: { Accept: 'application/sparql-results+json' } }); } catch (e) { await sleep(3000 * (attempt + 1)); continue; }
+    S.req++;
+    if (r.status === 429 || r.status >= 500) { await sleep((+r.headers.get('Retry-After') || 5) * 1000 * (attempt + 1)); continue; }
+    if (!r.ok) return {};
+    const d = await r.json(), out = {};
+    (d.results && d.results.bindings || []).forEach(b => {
+      const id = b.item.value.split('/').pop(), p = b.p.value.split('/').pop(), v = b.valLabel && b.valLabel.value;
+      if (!v || /^Q\d+$/.test(v) || /^https?:/.test(v)) return;
+      const o = (out[id] = out[id] || {}); (o[WDP[p]] = o[WDP[p]] || []); if (o[WDP[p]].indexOf(v) < 0) o[WDP[p]].push(v);
+    });
+    return out;
+  }
+  return {};
+}
+
+/* ---------------- 5) datos curiosos de películas y series (plantillas) ---------------- */
+function titleFacts(t) {
+  const f = [], add = (x, src) => { if (x && f.length < MAX_FACTS && !f.some(y => y.t === x)) f.push({ t: x, f: src || 'TMDB' }); };
+  const w = t.wd || {}, movie = t.kind === 'movie', fem = movie ? 'a' : 'a'; // «la película» / «la serie»: ambas en femenino
+  const year = +yr(t.date), now = new Date().getFullYear();
+  // basada en
+  if (w.based && w.based.length) add('Está basad' + fem + ' en ' + list(w.based.slice(0, 2).map(q)) + '.', 'Wikidata');
+  else if (t.kw && t.kw.based.length) add('Está basad' + fem + ' en ' + list(t.kw.based) + '.');
+  if (t.kw && t.kw.biography && !(t.kw.based.indexOf('hechos reales') >= 0)) add('Es una historia biográfica, basada en la vida de una persona real.');
+  // premios
+  const aw = w.awards || [], nm = w.noms || [];
+  const osc = aw.filter(a => /[ÓO]scar|Academy Award|Premio de la Academia/i.test(a)), oscN = nm.filter(a => /[ÓO]scar|Academy Award|Premio de la Academia/i.test(a));
+  const emmy = aw.filter(a => /Emmy/i.test(a)), globe = aw.filter(a => /Globo de Oro|Golden Globe/i.test(a));
+  if (osc.length) add('Ganó el Óscar en ' + (osc.length === 1 ? 'una categoría: ' + q(osc[0]) : osc.length + ' categorías, entre ellas ' + list(osc.slice(0, 2).map(q))) + '.', 'Wikidata');
+  else if (oscN.length) add('Estuvo nominad' + fem + ' al Óscar en ' + (oscN.length === 1 ? 'una categoría: ' + q(oscN[0]) : oscN.length + ' categorías') + '.', 'Wikidata');
+  if (osc.length && oscN.length > osc.length) add('En total tuvo nominaciones al Óscar en ' + oscN.length + ' categorías.', 'Wikidata');
+  if (emmy.length) add('Ganó el Emmy en ' + (emmy.length === 1 ? 'una categoría: ' + q(emmy[0]) : emmy.length + ' categorías') + '.', 'Wikidata');
+  if (globe.length) add('Ganó ' + (globe.length === 1 ? 'un Globo de Oro: ' + q(globe[0]) : 'Globos de Oro en ' + globe.length + ' categorías') + '.', 'Wikidata');
+  if (!osc.length && !emmy.length && !globe.length && aw.length >= 3) add('Recibió premios en ' + aw.length + ' categorías, entre ellos ' + list(aw.slice(0, 2).map(q)) + '.', 'Wikidata');
+  // dinero (películas)
+  if (movie && t.budget > 1e5 && t.revenue > 1e5) {
+    const x = t.revenue / t.budget;
+    if (x >= 3) add('Costó unos ' + money(t.budget) + ' y recaudó ' + money(t.revenue) + ' en el mundo: ' + (x >= 10 ? Math.round(x) : x.toFixed(1)) + ' veces lo que costó.');
+    else if (x < 1) add('Costó unos ' + money(t.budget) + ' y recaudó ' + money(t.revenue) + ': no recuperó en cines lo que costó.');
+    else add('Costó unos ' + money(t.budget) + ' y recaudó ' + money(t.revenue) + ' en el mundo.');
+  }
+  // series: duración y emisión
+  if (!movie && t.nseasons) {
+    const y1 = yr(t.date), y2 = yr(t.last);
+    add('Tiene ' + t.nseasons + (t.nseasons === 1 ? ' temporada' : ' temporadas') + ' y ' + (t.neps || '?') + ' episodios' +
+      (/Ended|Canceled/i.test(t.tvstatus || '') ? (y1 && y2 && y1 !== y2 ? ', de ' + y1 + ' a ' + y2 : '') + '.' : /Returning/i.test(t.tvstatus || '') ? ', y sigue en emisión.' : '.'));
+    if (t.networks && t.networks.length) add('Se transmitió originalmente en ' + list(t.networks.slice(0, 2)) + '.');
+    if (t.creators && t.creators.length) add('L' + fem + ' crearon ' + list(t.creators.slice(0, 3)) + '.');
+  }
+  // lugares y música
+  if (w.filming && w.filming.length) add('Se filmó en ' + list(w.filming.slice(0, 3)) + '.', 'Wikidata');
+  if (w.narrative && w.narrative.length && !(w.filming || []).some(x => w.narrative.indexOf(x) >= 0)) add('La historia transcurre en ' + list(w.narrative.slice(0, 2)) + '.', 'Wikidata');
+  if (w.composer && w.composer.length) add('La música es de ' + list(w.composer.slice(0, 2)) + '.', 'Wikidata');
+  // sagas
+  if (w.follows && w.follows.length) add('Es la continuación de ' + list(w.follows.slice(0, 1).map(q)) + '.', 'Wikidata');
+  if (w.followedBy && w.followedBy.length) add('Su continuación es ' + list(w.followedBy.slice(0, 1).map(q)) + '.', 'Wikidata');
+  else if (movie && t.collection && !(w.follows || []).length) add('Es parte de la saga ' + q(t.collection.replace(/ - Colección$| \(colección\)$|: Colección$| Collection$|^Colección\s+(de\s+)?/i, '')) + '.');
+  if (w.universe && w.universe.length) add('Pertenece al universo ' + list(w.universe.slice(0, 1).map(q)) + '.', 'Wikidata');
+  if ((w.color || []).some(c => /blanco y negro|black-and-white/i.test(c))) add('Está filmad' + fem + ' en blanco y negro.', 'Wikidata');
+  // episodios (series)
+  if (!movie && t.agg) {
+    if (t.agg.best) add('Su episodio mejor calificado en TMDB es ' + q(t.agg.best.name) + ' (T' + t.agg.best.s + ' E' + t.agg.best.e + '), con ' + t.agg.best.v.toFixed(1) + '/10.');
+    if (t.agg.topGuest) add('La estrella invitada que más aparece es ' + t.agg.topGuest.name + ': ' + t.agg.topGuest.n + ' episodios' + (t.agg.topGuest.ch ? ' como ' + t.agg.topGuest.ch : '') + '.');
+    if (t.agg.topDir && t.agg.total) add(t.agg.topDir.name + ' dirigió ' + t.agg.topDir.n + ' de sus ' + t.agg.total + ' episodios.');
+    if (t.agg.longS && t.nseasons > 1) add('Su temporada más larga es la ' + t.agg.longS.s + ', con ' + t.agg.longS.n + ' episodios.');
+  }
+  // idioma, países, duración, edad, frase
+  if (t.olang && ['es', 'en'].indexOf(t.olang) < 0) add('Es ' + (movie ? 'una película' : 'una serie') + ' en ' + langName(t.olang) + '.');
+  if (t.countries && t.countries.length >= 2) add('Es una coproducción de ' + list(t.countries.slice(0, 4).map(regionName)) + '.');
+  else if (t.countries && t.countries[0] === 'MX') add('Es una producción mexicana.');
+  if (movie && t.runtime >= 160) add('Dura ' + Math.floor(t.runtime / 60) + ' h ' + (t.runtime % 60) + ' min: de las películas más largas.');
+  else if (movie && t.runtime > 0 && t.runtime <= 80) add('Dura solo ' + t.runtime + ' minutos.');
+  if (movie && t.nlangs >= 4) add('Se hablan ' + t.nlangs + ' idiomas en la película.');
+  if (movie && t.kw && t.kw.remake) add('Es una nueva versión (remake) de una película anterior.');
+  if (year && now - year >= 40) add('Se estrenó hace ' + (now - year) + ' años, en ' + year + '.');
+  if (t.votes >= 1000 && t.vote >= 8) add('Tiene ' + t.vote.toFixed(1) + '/10 en TMDB con más de ' + Math.floor(t.votes / 1000).toLocaleString('es-MX') + ' mil votos: de ' + (movie ? 'las películas' : 'las series') + ' mejor calificadas.');
+  if (movie && t.tagline) add('Su frase promocional: ' + q(t.tagline.replace(/^[«"“]|[»"”]$/g, '').replace(/[.。]$/, '')) + '.');
+  return f;
+}
+function exportTitle(t) {
+  const base = { tipo: t.kind === 'movie' ? 'pelicula' : 'serie', tmdbId: t.id, imdbId: t.imdb || null, wikidata: t.qid || null, titulo: t.title, tituloOriginal: t.otitle || null,
+    apps: t.apps, generos: t.genres || [], sinopsis: t.overview || '', poster: t.poster ? IMG + 'w500' + t.poster : null, fondo: t.backdrop ? IMG + 'w1280' + t.backdrop : null };
+  if (t.kind === 'movie') Object.assign(base, { anio: yr(t.date) || null, estreno: t.date || null, duracionMin: t.runtime || null });
+  else Object.assign(base, { anios: yr(t.date) + (t.last && yr(t.last) !== yr(t.date) ? '–' + yr(t.last) : ''), estado: t.tvstatus || null, temporadas: t.nseasons || null, episodios: t.neps || null, creadores: t.creators || [], cadena: t.networks || [] });
+  base.datos = titleFacts(t);
+  return base;
+}
+
+/* ---------------- motor (fases reanudables) ---------------- */
+async function run(mode) {
+  if (S.running) return;
+  S.key = $('key').value.trim(); if (!S.key) { alert('Pega la llave de TMDB'); return; }
+  const provs = selectedProvs(); if (!provs.length) { alert('Marca al menos una app'); return; }
+  await setMeta('provSel', provs);
+  const withEps = $('eps').checked, cap = mode === 'test' ? 20 : 0;
+  S.running = true; S.pause = false; setButtons();
+  try {
+    // tareas de lista: una por app y tipo; se guardan para continuar
+    const tk = 'tasks-' + mode;
+    let tasks = await getMeta(tk);
+    const want = []; provs.forEach(p => ['movie', 'tv'].forEach(kind => want.push(p + ':' + kind)));
+    if (!tasks || want.some(w => !tasks.some(t => t.id === w))) tasks = want.map(w => (tasks || []).find(t => t.id === w) || { id: w, prov: +w.split(':')[0], kind: w.split(':')[1], done: false });
+    await setMeta(tk, tasks);
+    phase('1/3 · Listando lo que hay en cada app');
+    for (const t of tasks) {
+      if (t.done) continue; if (S.pause) throw new Error('pausa');
+      await listTask(t, cap); t.done = true; await setMeta(tk, tasks);
+    }
+    phase('2/3 · Fichas' + (withEps ? ', temporadas y episodios' : ''));
+    S.t0 = Date.now(); S.done0 = await countStatus('detailed') + await countStatus('ready');
+    for (;;) {
+      if (S.pause) throw new Error('pausa');
+      const batch = await keysByStatus('listed', 30); if (!batch.length) break;
+      const res = await Promise.all(batch.map(t => (t.kind === 'movie' ? detailMovie(t) : detailTv(t, withEps)).catch(e => {
+        if (/llave/i.test(e.message)) throw e;
+        t.tries = (t.tries || 0) + 1; if (t.tries >= 3) t.status = 'gone';
+        log('Error en ' + t.title + ': ' + e.message + (t.status === 'gone' ? ' (se omite)' : ' (se reintenta)')); return t;
+      })));
+      await putMany('titles', res.filter(Boolean));
+    }
+    phase('3/3 · Wikidata (premios, locaciones, música, sagas)');
+    for (;;) {
+      if (S.pause) throw new Error('pausa');
+      const batch = await keysByStatus('detailed', 60); if (!batch.length) break;
+      const qids = uniq(batch.map(t => t.qid));
+      const wd = qids.length ? await wikidata(qids) : {};
+      batch.forEach(t => { t.wd = (t.qid && wd[t.qid]) || {}; t.status = 'ready'; });
+      await putMany('titles', batch);
+    }
+    phase('✓ Terminado · ya puedes descargar los archivos'); log('Terminado.');
+  } catch (e) {
+    if (e.message === 'pausa') { phase('En pausa · da clic en el mismo botón para continuar'); log('En pausa.'); }
+    else { phase('✗ ' + e.message); log('Se detuvo: ' + e.message); }
+  }
+  S.running = false; setButtons();
+}
+function phase(t) { $('phase').textContent = t; refreshStats(); }
+function setButtons() { $('bTest').disabled = $('bFull').disabled = S.running || !S.provs.length; $('bPause').disabled = !S.running; $('bReset').disabled = S.running; }
+async function refreshStats() {
+  if (!DB) return;
+  const [listed, detailed, ready, gone, eps] = await Promise.all([countStatus('listed'), countStatus('detailed'), countStatus('ready'), countStatus('gone'), countAll('episodes')]);
+  const all = await Promise.all([countKind('movie'), countKind('tv')]);
+  $('sMov').textContent = all[0].toLocaleString('es-MX'); $('sTv').textContent = all[1].toLocaleString('es-MX'); $('sEp').textContent = eps.toLocaleString('es-MX');
+  $('sDet').textContent = (detailed + ready).toLocaleString('es-MX'); $('sReady').textContent = ready.toLocaleString('es-MX'); $('sReq').textContent = S.req.toLocaleString('es-MX');
+  const tot = listed + detailed + ready + gone, pct = tot ? (detailed * 0.8 + ready + gone) / tot : 0;
+  $('barI').style.width = Math.round(pct * 100) + '%';
+  if (S.running && S.t0 && listed) { const doneNow = detailed + ready - S.done0, secs = (Date.now() - S.t0) / 1000; if (doneNow > 20) { const left = listed / (doneNow / secs); $('eta').textContent = 'Faltan unos ' + (left > 5400 ? Math.round(left / 3600) + ' h' : Math.max(1, Math.round(left / 60)) + ' min') + ' de fichas'; } }
+  else $('eta').textContent = '';
+}
+
+/* ---------------- descarga ---------------- */
+async function exportFiles() {
+  $('files').innerHTML = '<span class="note">Preparando…</span>';
+  const movies = {}, series = {}, gen = new Date().toISOString(), head = (n) => ({ version: 1, generado: gen, region: REGION, idioma: LANG, contenido: n,
+    fuentes: { TMDB: 'Catálogo, fichas, episodios y calificaciones (themoviedb.org). Requiere licencia comercial de TMDB para producción.', JustWatch: 'Disponibilidad por app (vía TMDB).', Wikidata: 'Premios, locaciones, música, «basada en» y sagas (CC0, dominio público).' },
+    nota: 'Datos curiosos armados con plantillas sobre datos verificables, sin IA. Máximo ' + MAX_FACTS + ' por título o episodio. Cada dato indica su fuente en "f".' });
+  await new Promise(res => { const r = DB.transaction('titles').objectStore('titles').openCursor(); r.onsuccess = () => { const c = r.result; if (c) { const t = c.value; if (t.status === 'ready' || t.status === 'detailed') (t.kind === 'movie' ? movies : series)[t.kind + ':' + t.id] = Object.assign({ pop: t.pop }, exportTitle(t)); c.continue(); } else res(); }; });
+  const sortObj = o => { const out = {}; Object.keys(o).sort((a, b) => o[b].pop - o[a].pop).forEach(k => { delete o[k].pop; out[k] = o[k]; }); return out; };
+  const links = [];
+  const mk = (name, obj) => { const b = new Blob([JSON.stringify(obj)], { type: 'application/json' }); links.push('<a download="' + name + '" href="' + URL.createObjectURL(b) + '">⬇ ' + name + ' (' + (b.size / 1048576).toFixed(1) + ' MB)</a>'); };
+  const mv = sortObj(movies), sr = sortObj(series);
+  mk('datos-curiosos-peliculas.json', Object.assign(head('películas'), { total: Object.keys(mv).length, items: mv }));
+  mk('datos-curiosos-series.json', Object.assign(head('series'), { total: Object.keys(sr).length, items: sr }));
+  // episodios en partes de ~40 mil
+  let part = 1, chunk = {}, n = 0;
+  await new Promise(res => { const r = DB.transaction('episodes').objectStore('episodes').openCursor(); r.onsuccess = () => { const c = r.result; if (c) { const e = Object.assign({}, c.value); const k = e.k; delete e.k; delete e.sid; chunk[k] = e; n++; if (n % 40000 === 0) { mk('datos-curiosos-episodios-' + part + '.json', Object.assign(head('episodios (parte ' + part + ')'), { items: chunk })); part++; chunk = {}; } c.continue(); } else res(); }; });
+  if (Object.keys(chunk).length || part === 1) mk('datos-curiosos-episodios-' + part + '.json', Object.assign(head('episodios (parte ' + part + ')'), { items: chunk }));
+  $('files').innerHTML = links.join('') + '<p class="note">' + Object.keys(mv).length.toLocaleString('es-MX') + ' películas · ' + Object.keys(sr).length.toLocaleString('es-MX') + ' series · ' + n.toLocaleString('es-MX') + ' episodios</p>';
+  const ex = Object.values(mv).find(x => x.datos.length >= 4) || Object.values(mv)[0], exS = Object.values(sr).find(x => x.datos.length >= 4) || Object.values(sr)[0];
+  $('sample').textContent = JSON.stringify({ pelicula: ex || null, serie: exS || null }, null, 2).slice(0, 8000);
+}
+
+/* ---------------- arranque ---------------- */
+$('bProv').onclick = loadProviders;
+$('key').addEventListener('keydown', e => { if (e.key === 'Enter') loadProviders(); });
+$('bAll').onclick = () => $('provs').querySelectorAll('input').forEach(i => { i.checked = true; });
+$('bNone').onclick = () => $('provs').querySelectorAll('input').forEach(i => { i.checked = false; });
+$('bTest').onclick = () => run('test');
+$('bFull').onclick = () => run('full');
+$('bPause').onclick = () => { S.pause = true; phase('Pausando… (termina lo que está en curso)'); };
+$('bReset').onclick = async () => { if (!confirm('¿Borrar todo lo generado y empezar de cero?')) return; DB.close(); await new Promise(r => { const d = indexedDB.deleteDatabase('datos-curiosos'); d.onsuccess = d.onerror = d.onblocked = r; }); await openDB(); log('Se borró todo.'); phase('Sin iniciar'); refreshStats(); };
+$('bExport').onclick = () => exportFiles().catch(e => { $('files').textContent = '✗ ' + e.message; });
+window.addEventListener('beforeunload', e => { if (S.running) { e.preventDefault(); e.returnValue = ''; } });
+openDB().then(refreshStats); setInterval(refreshStats, 2000);
+</script>
+</body>
+</html>
