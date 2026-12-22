@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.17">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.17">
+<link rel="manifest" href="manifest.webmanifest?v=8.18">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.18">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1174,37 +1174,13 @@ body.light .apps-ed{background:#E5F2FF;color:#0071EB}
 body.mv-mode .apps-h{display:none!important}
 .apps-ed{padding:6px 14px}
 
-/* ---------- v8.17 · búsqueda entre regresar e inicio, volumen y CH en arco alrededor del círculo, reproducción más compacta ---------- */
-.vhide{display:none}
-.midrow{justify-content:center!important}
-.midrow .midc{flex:none;width:100%}
-.midrow .padwrap{width:224px!important;height:224px!important;margin:0 auto!important;overflow:visible}
-.midrow .pad{transform:scale(.9032)!important}
-.bh{max-width:224px!important;justify-content:space-between}
-.arcs{position:absolute;left:-56px;top:-56px;width:336px;height:336px;pointer-events:none;z-index:2}
-.arc-bg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.arc-bg path{fill:none;stroke-width:48;stroke-linecap:round}
-.arc-v{stroke:#0071EB}
-.arc-c-l{stroke:rgba(255,255,255,.14);stroke-width:50!important}
-.arc-c{stroke:#1C1C1E}
-body.light .arc-c-l{stroke:#DCDCE3}
-body.light .arc-c{stroke:#FFFFFF}
-.arc-b{position:absolute;width:40px;height:40px;border-radius:50%;border:0;padding:0;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;pointer-events:auto}
-.arc-b svg{width:22px;height:22px}
-.arc-b.ac{color:#fff}
-body.light .arc-b.ac,body.light .arc-ch{color:#333}
-.arc-b.av:active,.arc-b.av.pressed{background:rgba(255,255,255,.22)}
-.arc-b.ac:active,.arc-b.ac.pressed{background:rgba(0,113,235,.3)}
-.arc-ch{position:absolute;width:20px;text-align:center;font-size:13px;line-height:20px;font-weight:700;color:#fff;pointer-events:none;margin-left:-10px}
-#muteBtn .mut{display:none}
-#muteBtn.on .mut{display:inline}#muteBtn.on .snd{display:none}
-/* reproducción: una sola cápsula compacta */
-.keypad .keys3{display:flex!important;justify-content:center;gap:4px!important;width:186px!important;max-width:186px!important;box-sizing:border-box;margin:0 auto 12px!important;padding:4px;border-radius:999px;background:var(--card,#1C1C1E);border:1px solid var(--line,rgba(255,255,255,.08))}
-body.light .keypad .keys3{background:#fff;border-color:#E3E3E8}
-.keypad .keys3 button{flex:none!important;margin:0!important;width:56px!important;height:40px!important;min-height:0!important;padding:0!important;border-radius:999px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+/* ---------- v8.18 · búsqueda en medio de regresar e inicio; volumen y CH más cortos; reproducción más pequeña ---------- */
+.midrow{align-items:flex-end!important}
+.vpill,.chpill{height:200px!important;min-height:0!important;align-self:flex-end}
+@media (min-width:380px){.vpill,.chpill{height:212px!important}}
+.bh{max-width:224px!important}
+.keypad .keys3 button{height:44px!important;min-height:0!important;padding:0!important}
 .keypad .keys3 button svg{width:20px!important;height:20px!important}
-.keypad .keys3 button:active,.keypad .keys3 button.pressed{background:rgba(0,113,235,.25)!important}
-.midrow .midc .bh{margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -1255,7 +1231,11 @@ body.light .keypad .keys3{background:#fff;border-color:#E3E3E8}
       </div>
       <!-- v7.62 · volumen vertical | flechas | canales -->
       <div class="midrow">
-        <div class="vhide" aria-hidden="true"><div class="vslider" id="vSlider" role="slider" aria-label="Volumen" aria-valuemin="0" aria-valuemax="100"><span class="vtrack"><i class="vfill" id="vFill"></i></span><b class="vthumb" id="vThumb"></b></div></div>
+        <div class="vpill gl" aria-label="Volumen">
+          <button class="vp-btn" data-vol="5" aria-label="Subir volumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2h3.8L12 5.4v13.2l-4.7-3.8H3.5z" fill="currentColor"/><path d="M15.5 9.5a3.6 3.6 0 0 1 0 5M18.3 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="vslider" id="vSlider" role="slider" aria-label="Volumen" aria-valuemin="0" aria-valuemax="100"><span class="vtrack"><i class="vfill" id="vFill"></i></span><b class="vthumb" id="vThumb"></b></div>
+          <button class="vp-btn" data-act="mute" id="muteBtn" aria-label="Silenciar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2h3.8L12 5.4v13.2l-4.7-3.8H3.5z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
         <div class="midc">
           <div class="bh">
             <button class="bh-b gl" data-key="BACK" aria-label="Regresar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5L4.5 12 9 16.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12h10a4.5 4.5 0 0 1 4.5 4.5V18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -1263,9 +1243,6 @@ body.light .keypad .keys3{background:#fff;border-color:#E3E3E8}
             <button class="bh-b gl" data-cmd="home" aria-label="Inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
           <div class="padwrap">
-          <!-- v8.17 · volumen y canales en arco alrededor del botón circular -->
-          <div class="arcs"><svg class="arc-bg" viewBox="0 0 336 336" aria-hidden="true"><path class="arc-v" d="M64.8 64.8A146 146 0 0 0 64.8 271.2"/><path class="arc-c-l" d="M271.2 64.8A146 146 0 0 1 271.2 271.2"/><path class="arc-c" d="M271.2 64.8A146 146 0 0 1 271.2 271.2"/></svg><button class="arc-b av" style="left:22px;top:75px" data-vol="5" aria-label="Subir volumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="arc-b av am" id="muteBtn" style="left:2px;top:148px" data-act="mute" aria-label="Silenciar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2h3.8L12 5.4v13.2l-4.7-3.8H3.5z" fill="currentColor"/><path class="snd" d="M15.5 9.5a3.6 3.6 0 0 1 0 5M18.3 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="mut" d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button class="arc-b av" style="left:22px;top:221px" data-vol="-5" aria-label="Bajar volumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="arc-b ac" style="left:274px;top:75px" data-ch="1" aria-label="Canal siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 14.5L12 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="arc-ch" style="left:314px;top:158px">CH</span><button class="arc-b ac" style="left:274px;top:221px" data-ch="-1" aria-label="Canal anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.5L12 15l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-
         <div class="pad">
           <button class="u" data-key="UP" aria-label="Arriba"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 14.5L12 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <button class="l" data-key="LEFT" aria-label="Izquierda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5L9 12l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -1279,6 +1256,11 @@ body.light .keypad .keys3{background:#fff;border-color:#E3E3E8}
         <div class="mvfeat" id="mvFeat">
           <div class="mvbh"><button class="bh-b gl" data-key="BACK" aria-label="Regresar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5L4.5 12 9 16.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12h10a4.5 4.5 0 0 1 4.5 4.5V18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="bh-b gl" data-cmd="home" aria-label="Inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><button class="mvf gl" data-act="voice"><span class="mvf-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>Control por voz</b><small id="mvfV">Toca y di «pausa» o «sube el volumen»</small></button>
           <button class="mvf gl" data-act="openSubs"><span class="mvf-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><b>Títulos y subtítulos</b><small id="mvfS">Desactivados</small></button>
+        </div>
+        <div class="chpill gl" aria-label="Canales">
+          <button class="vp-btn" data-ch="1" aria-label="Canal siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 14.5L12 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <span class="ch-lbl">CH</span>
+          <button class="vp-btn" data-ch="-1" aria-label="Canal anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.5L12 15l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
       </div>
       <div class="keypad">
@@ -1345,12 +1327,12 @@ body.light .keypad .keys3{background:#fff;border-color:#E3E3E8}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.17"></script>
-<script src="../src/services/firestore-rest.js?v=8.17"></script>
-<script src="tmdb.js?v=8.17"></script>
-<script src="content.js?v=8.17"></script>
-<script src="logos.js?v=8.17"></script>
-<script src="store.js?v=8.17"></script>
-<script src="phone.js?v=8.17"></script>
+<script src="../src/services/http.js?v=8.18"></script>
+<script src="../src/services/firestore-rest.js?v=8.18"></script>
+<script src="tmdb.js?v=8.18"></script>
+<script src="content.js?v=8.18"></script>
+<script src="logos.js?v=8.18"></script>
+<script src="store.js?v=8.18"></script>
+<script src="phone.js?v=8.18"></script>
 </body>
 </html>
