@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.18">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.18">
+<link rel="manifest" href="manifest.webmanifest?v=8.19">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.19">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1181,6 +1181,38 @@ body.mv-mode .apps-h{display:none!important}
 .bh{max-width:224px!important}
 .keypad .keys3 button{height:44px!important;min-height:0!important;padding:0!important}
 .keypad .keys3 button svg{width:20px!important;height:20px!important}
+
+/* ---------- v8.19 · fila superior más grande (regresar · buscar · voz · inicio) y reproducción de 56 px ---------- */
+.bh.bh4{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px;width:100%!important;max-width:none!important;margin:0 0 12px}
+.bh.bh4 .bh-b{width:100%!important;height:56px!important;border-radius:999px}
+.bh.bh4 .bh-b svg{width:26px;height:26px}
+.vpill,.chpill{height:224px!important}
+.keypad .keys3 button{height:56px!important}
+.keypad .keys3 button svg{width:24px!important;height:24px!important}
+body.mv-mode .bh4{display:none!important}
+/* buscador en el celular */
+.sr-box{display:flex;align-items:center;gap:8px;margin:8px 0 16px;padding:0 16px;height:52px;border-radius:16px;background:var(--card,#1C1C1E);border:1px solid var(--line,rgba(255,255,255,.1))}
+body.light .sr-box{background:#fff;border-color:#E3E3E8}
+.sr-box svg{width:22px;height:22px;flex:none;color:var(--ink-2,#9a9a9a)}
+.sr-box input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--ink,#fff);font:500 16px/24px var(--sans,inherit);outline:none}
+body.light .sr-box input{color:#333}
+.sr-box input::placeholder{color:var(--ink-2,#8a8a8a)}
+.sr-x{border:0;background:transparent;color:var(--ink-2,#9a9a9a);padding:6px;display:none}
+.sr-x.on{display:block}
+.sr-h{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2,#8a8a8a);margin:8px 0 8px}
+.sr-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.sr-chips button{border:1px solid var(--line,rgba(255,255,255,.15));background:transparent;color:var(--ink,#fff);border-radius:999px;padding:8px 14px;font-size:14px;line-height:20px}
+body.light .sr-chips button{color:#333;border-color:#DCDCE3}
+.sr-list{display:flex;flex-direction:column;gap:8px}
+.sr-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;border-radius:16px;background:var(--card,#1C1C1E);color:var(--ink,#fff);text-align:left}
+body.light .sr-row{background:#fff;color:#333}
+.sr-ic{width:44px;height:44px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff;background:#0071EB;background-size:cover;background-position:center}
+.sr-row .grow{min-width:0;flex:1}
+.sr-row b{display:block;font-size:16px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-row small{display:block;font-size:12px;line-height:16px;color:var(--ink-2,#8a8a8a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-row .go{color:#4DA3FF;font-size:13px;font-weight:600;flex:none}
+body.light .sr-row .go{color:#0071EB}
+.sr-empty{color:var(--ink-2,#8a8a8a);font-size:14px;line-height:20px;text-align:center;padding:24px 0}
 </style>
 </head>
 <body>
@@ -1230,6 +1262,13 @@ body.mv-mode .apps-h{display:none!important}
         <button class="pwr" id="pwr" data-act="power" aria-label="Encender o apagar la TV"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button>
       </div>
       <!-- v7.62 · volumen vertical | flechas | canales -->
+      <!-- v8.19 · fila superior: regresar, buscar, voz e inicio, a todo lo ancho -->
+            <div class="bh bh4">
+            <button class="bh-b gl" data-key="BACK" aria-label="Regresar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5L4.5 12 9 16.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12h10a4.5 4.5 0 0 1 4.5 4.5V18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="bh-b gl" data-act="openSearch" aria-label="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            <button class="bh-b gl" data-act="voice" aria-label="Control por voz"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            <button class="bh-b gl" data-cmd="home" aria-label="Inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
       <div class="midrow">
         <div class="vpill gl" aria-label="Volumen">
           <button class="vp-btn" data-vol="5" aria-label="Subir volumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2h3.8L12 5.4v13.2l-4.7-3.8H3.5z" fill="currentColor"/><path d="M15.5 9.5a3.6 3.6 0 0 1 0 5M18.3 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -1237,11 +1276,7 @@ body.mv-mode .apps-h{display:none!important}
           <button class="vp-btn" data-act="mute" id="muteBtn" aria-label="Silenciar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2h3.8L12 5.4v13.2l-4.7-3.8H3.5z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
         <div class="midc">
-          <div class="bh">
-            <button class="bh-b gl" data-key="BACK" aria-label="Regresar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5L4.5 12 9 16.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12h10a4.5 4.5 0 0 1 4.5 4.5V18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            <button class="bh-b gl" data-cmd="search" aria-label="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-            <button class="bh-b gl" data-cmd="home" aria-label="Inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          </div>
+
           <div class="padwrap">
         <div class="pad">
           <button class="u" data-key="UP" aria-label="Arriba"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 14.5L12 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -1327,12 +1362,12 @@ body.mv-mode .apps-h{display:none!important}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.18"></script>
-<script src="../src/services/firestore-rest.js?v=8.18"></script>
-<script src="tmdb.js?v=8.18"></script>
-<script src="content.js?v=8.18"></script>
-<script src="logos.js?v=8.18"></script>
-<script src="store.js?v=8.18"></script>
-<script src="phone.js?v=8.18"></script>
+<script src="../src/services/http.js?v=8.19"></script>
+<script src="../src/services/firestore-rest.js?v=8.19"></script>
+<script src="tmdb.js?v=8.19"></script>
+<script src="content.js?v=8.19"></script>
+<script src="logos.js?v=8.19"></script>
+<script src="store.js?v=8.19"></script>
+<script src="phone.js?v=8.19"></script>
 </body>
 </html>

@@ -1582,6 +1582,43 @@
   function cfgBar(title, back) {
     return '<div class="dv-bar"><button class="dv-back" data-act="' + back + '" aria-label="Regresar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="dv-title">' + title + '</span><span></span></div>';
   }
+  /* ---------- v8.19 · buscador en el celular: escribes un título y la TV busca a la par; tocas un resultado y se abre ---------- */
+  var SR_SUG = ['Los Pecadores', 'Avengers', 'Cruz Azul', 'Big Buck Bunny', 'Recetas', 'Canal 7'];
+  function srResults(q) {
+    q = String(q || '').toLowerCase().replace(/^\s+|\s+$/g, '');
+    var nq = q.normalize ? q.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : q;
+    function hit(t) { t = t.toLowerCase(); if (t.normalize) t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return t.indexOf(nq) >= 0; }
+    if (!q) return '';
+    var items = C.all(), h = '', n = 0;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i]; if (!it || !it.title) continue;
+      if (hit(it.title + ' ' + (it.sub || '') + ' ' + (it.tag || ''))) { n++; h += '<button class="sr-row" data-open="' + esc(it.id) + '" data-from="start"><span class="sr-ic"' + (it.poster ? ' style="background-image:url(' + esc(it.poster) + ')"' : '') + '>' + (it.poster ? '' : esc(it.title.charAt(0))) + '</span><span class="grow"><b>' + esc(it.title) + '</b><small>' + esc(it.sub || it.tag || '') + '</small></span><span class="go">Ver</span></button>'; }
+    }
+    for (var c = 0; c < C.CHANNELS.length; c++) {
+      var ch = C.CHANNELS[c];
+      if (hit('canal ' + ch.n + ' ' + ch.name + ' ' + ch.show)) { n++; h += '<button class="sr-row" data-chan="' + ch.n + '"><span class="sr-ic" style="background:linear-gradient(140deg,' + ch.art[0] + ',' + ch.art[1] + ')">' + ch.n + '</span><span class="grow"><b>' + esc(ch.show) + '</b><small>Canal ' + ch.n + ' · ' + esc(ch.name) + '</small></span><span class="go">Sintonizar</span></button>'; }
+    }
+    return n ? h : '<p class="sr-empty">No encontramos «' + esc(q) + '». Prueba con otro título.</p>';
+  }
+  function openSearch(q) {
+    q = q || '';
+    var chips = ''; for (var i = 0; i < SR_SUG.length; i++) chips += '<button data-srch="' + esc(SR_SUG[i]) + '">' + esc(SR_SUG[i]) + '</button>';
+    cfgShow('search', cfgBar('Buscar', 'cfgClose') +
+      '<label class="sr-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
+      '<input id="srQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Escribe un título, canal o deporte" value="' + esc(q) + '">' +
+      '<button class="sr-x' + (q ? ' on' : '') + '" data-act="srClear" aria-label="Borrar">✕</button></label>' +
+      '<div id="srSug"' + (q ? ' hidden' : '') + '><p class="sr-h">Sugerencias</p><div class="sr-chips">' + chips + '</div></div>' +
+      '<div class="sr-list" id="srList">' + srResults(q) + '</div>');
+    send({ t: 'search', q: q });
+    var inp = $('srQ'); inp.addEventListener('input', function () { srType(inp.value); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(S.srT); send({ t: 'search', q: inp.value }); inp.blur(); } });
+    setTimeout(function () { try { inp.focus(); } catch (e) { /* ignore */ } }, 250);
+  }
+  function srType(v) {
+    $('srList').innerHTML = srResults(v); $('srSug').hidden = !!v;
+    var x = document.querySelector('.sr-x'); if (x) x.classList.toggle('on', !!v);
+    clearTimeout(S.srT); S.srT = setTimeout(function () { send({ t: 'search', q: v }); }, 350);
+  }
   function cfgShow(page, html) {
     S.cfgPage = page; closeSheet();
     $('cfgView').innerHTML = html;
@@ -1653,7 +1690,7 @@
     else if (g('data-pref')) { var pk = g('data-pref'); PREF[pk] = !PREF[pk]; ls.set('cp-prefs', JSON.stringify(PREF)); if (pk === 'vib' && PREF.vib) buzz(); openPrefs(); }
     else if (g('data-theme')) { ls.set('cp-theme', g('data-theme')); applyTheme(); openLook(); }
     else if (cmd) { send({ t: cmd }); if (cmd === 'menu' && !S.fake) toast(S.room && S.room.menu ? 'Cerrando el menú' : 'Menú abierto en la TV'); }
-    else if (open) { send({ t: 'open', id: open, from: g('data-from') || '' }); toast('Abriendo en la TV…'); }
+    else if (open) { send({ t: 'open', id: open, from: g('data-from') || '' }); toast('Abriendo en la TV…'); if (S.tab === 'cfg' && S.cfgPage === 'search') setTab('control'); }
     else if (go) setTab(go);
     else if (seg && S.ndKind === 'match' && !$('nowDetail').hidden) { S.seg = seg; var nst = $('ndList').scrollTop; $('nowDetail').classList.add('nd-still'); ndFill('match', null); $('ndList').scrollTop = nst; }
     else if (seg) { S.seg = seg; if (S.sheet === 'match') reSheet(openMatchSheet); else if (S.sheet === 'mpre') reSheet(openPre); else renderAhora(); }
@@ -1693,6 +1730,10 @@
     else if (act === 'settings') openSettings();
     else if (act === 'ahoraGo') { closeSheet(); setTab('ahora'); }
     else if (act === 'cfgClose') setTab('control');
+    else if (act === 'openSearch') { buzz(); openSearch(''); }
+    else if (act === 'srClear') { var sq = $('srQ'); if (sq) { sq.value = ''; srType(''); sq.focus(); } }
+    else if (g('data-srch')) { var sq2 = $('srQ'); if (sq2) { sq2.value = g('data-srch'); srType(sq2.value); clearTimeout(S.srT); send({ t: 'search', q: sq2.value }); } }
+    else if (g('data-chan')) { send({ t: 'channel', n: Number(g('data-chan')) }); toast('Sintonizando el canal ' + g('data-chan') + '…'); setTab('control'); }
     else if (act === 'mvToEnd') { closeSheet(); closeNowDetail(); send({ t: 'toEnd' }); }
     else if (g('data-mvmore')) { var mm = g('data-mvmore').split(':'); openMusicMenu(mvSongs(mm[0])[Number(mm[1])]); }
     else if (g('data-music')) { var mu = MUSIC[Number(g('data-music'))], sg = S.mSong; ls.set('cp-music-app', mu[0]); closeMusicMenu(); toast('Abriendo «' + sg.t + '» en ' + mu[1]); window.open(mu[3](sg.t + ' ' + sg.a), '_blank'); }
