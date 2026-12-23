@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.19">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.19">
+<link rel="manifest" href="manifest.webmanifest?v=8.20">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.20">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1213,6 +1213,87 @@ body.light .sr-row{background:#fff;color:#333}
 .sr-row .go{color:#4DA3FF;font-size:13px;font-weight:600;flex:none}
 body.light .sr-row .go{color:#0071EB}
 .sr-empty{color:var(--ink-2,#8a8a8a);font-size:14px;line-height:20px;text-align:center;padding:24px 0}
+
+/* ---------- v8.20 · EXPERIMENTO Big Buck Bunny: reproductor tipo YouTube Music ---------- */
+.ytm{position:fixed;inset:0;z-index:48;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#fff;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--yt-a,#1E3A1E) 55%,#0F0F0F) 0%,#0F0F0F 46%,#0F0F0F 100%);transition:background .8s ease}
+.ytm[hidden]{display:none}
+.ytm.in{animation:ytUp .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes ytUp{from{transform:translateY(60%);opacity:.4}to{transform:none;opacity:1}}
+body.yt-on{overflow:hidden}
+.yt-head{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 8px 8px}
+.yt-head p{flex:1;margin:0;text-align:center;font-size:11px;line-height:14px;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:.06em}
+.yt-head p b{display:block;text-transform:none;letter-spacing:0;font-size:14px;line-height:20px;font-weight:600;color:#fff}
+.yt-ic{width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;padding:0;flex:none;position:relative}
+.yt-ic svg{width:26px;height:26px}
+.yt-ic:active{background:rgba(255,255,255,.12)}
+.yt-media{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;touch-action:pan-y;user-select:none}
+.yt-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.yt-art{position:absolute;inset:0;margin:auto;width:62%;aspect-ratio:1;height:auto;top:0;bottom:0;border-radius:12px;background:#222 center/cover;box-shadow:0 18px 40px rgba(0,0,0,.6);opacity:0;transform:scale(.9);transition:opacity .35s,transform .35s;pointer-events:none}
+.ytm.audio .yt-media{aspect-ratio:1/0.82;background:transparent}
+.ytm.audio .yt-media video{opacity:0}
+.ytm.audio .yt-art{opacity:1;transform:none}
+.ytm.audio .yt-gear,.ytm.audio .yt-full{display:none}
+.yt-gear{position:absolute;top:4px;right:4px}
+.yt-full{position:absolute;bottom:4px;right:4px}
+.yt-gear svg,.yt-full svg{width:24px;height:24px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.yt-rip{position:absolute;top:50%;transform:translateY(-50%);padding:10px 16px;border-radius:999px;background:rgba(0,0,0,.55);font-size:14px;font-weight:700;opacity:0;pointer-events:none}
+.yt-rip.l{left:12%}.yt-rip.r{right:12%}
+.yt-rip.on{animation:ytRip .7s ease-out}
+@keyframes ytRip{0%{opacity:0;transform:translateY(-50%) scale(.8)}25%{opacity:1;transform:translateY(-50%) scale(1)}100%{opacity:0}}
+.yt-body{padding:12px 20px calc(24px + env(safe-area-inset-bottom))}
+.yt-sw{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;line-height:20px;font-weight:600;padding:8px 16px 8px 12px}
+.yt-sw svg{width:20px;height:20px}
+.yt-track{display:flex;align-items:center;gap:12px;margin-top:12px}
+.yt-th{width:56px;height:56px;border-radius:8px;background:#333 center/cover;flex:none}
+.yt-track .grow{min-width:0;flex:1}
+.yt-track b{display:block;font-size:22px;line-height:28px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yt-track .grow span{display:block;font-size:15px;line-height:22px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yt-add svg{width:30px;height:30px}
+.yt-add.on{color:#fff}
+.yt-prog{padding:16px 0 4px;touch-action:none;cursor:pointer}
+.yt-bar{position:relative;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}
+.yt-bar i{position:absolute;left:0;top:0;bottom:0;background:#fff;border-radius:2px}
+.yt-bar b{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;transition:transform .15s}
+.yt-prog.drag .yt-bar b{transform:scale(1.4)}
+.yt-prog.drag .yt-bar{height:6px}
+.yt-tm{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;line-height:16px;color:rgba(255,255,255,.7);font-variant-numeric:tabular-nums}
+.yt-ctl{display:flex;align-items:center;justify-content:space-between;margin:8px -6px 0}
+.yt-ic.sm{color:rgba(255,255,255,.65)}
+.yt-ic.sm.on{color:#fff}
+.yt-ic.sm.on:after{content:'';position:absolute;bottom:4px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#fff}
+.yt-ic.md svg{width:34px;height:34px}
+#ytRep i{display:none;position:absolute;top:13px;left:50%;margin-left:-3px;font-style:normal;font-size:9px;font-weight:800}
+#ytRep.one i{display:block}
+.yt-play{width:72px;height:72px;border-radius:50%;border:0;background:#fff;color:#0F0F0F;display:flex;align-items:center;justify-content:center;padding:0;flex:none;transition:transform .12s}
+.yt-play svg{width:32px;height:32px}
+.yt-play:active{transform:scale(.94)}
+.yt-row2{display:flex;align-items:center;margin:12px -10px 0}
+.yt-row2 .grow{flex:1}
+.yt-card{margin-top:20px;border-radius:16px;background:rgba(255,255,255,.08);padding:16px;position:relative;overflow:hidden}
+.yt-ch{display:flex;align-items:center;justify-content:space-between}
+.yt-ch b{font-size:18px;line-height:24px}
+.yt-ch button{border:0;background:transparent;color:#3EA6FF;font-size:14px;font-weight:700;padding:4px 0}
+.yt-nx{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:#fff;padding:12px 0 0;text-align:left}
+.yt-nth{width:112px;height:64px;border-radius:8px;flex:none}
+.yt-nx .grow{min-width:0;flex:1}
+.yt-nx b{display:block;font-size:16px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yt-nx .grow span{display:block;font-size:13px;line-height:18px;color:rgba(255,255,255,.65)}
+.yt-about{padding:0;min-height:220px}
+.yt-abg{position:absolute;inset:0;background:#333 center/cover;opacity:.45}
+.yt-about:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,15,15,.1),rgba(15,15,15,.9))}
+.yt-ain{position:relative;z-index:1;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;min-height:220px;box-sizing:border-box}
+.yt-ain b{font-size:18px;line-height:24px}
+.yt-ain p{font-size:14px;line-height:20px;color:rgba(255,255,255,.8);margin:6px 0 12px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.yt-ain button{align-self:flex-start;border:0;border-radius:999px;background:#fff;color:#0F0F0F;font-size:14px;font-weight:700;padding:8px 16px}
+.yt-mini{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:45;display:flex;align-items:center;gap:4px;padding:8px 8px 10px;border-radius:12px;background:#212121;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.45);overflow:hidden;animation:ytUp .3s ease}
+.yt-mini[hidden]{display:none}
+.yt-mx{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:transparent;color:#fff;text-align:left;padding:0}
+.yt-mx .yt-th{width:44px;height:44px;border-radius:6px}
+.yt-mx .grow{min-width:0}
+.yt-mx b{display:block;font-size:14px;line-height:20px}
+.yt-mx .grow span{display:block;font-size:12px;line-height:16px;color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yt-mbar{position:absolute;left:0;bottom:0;height:2px;background:#fff}
 </style>
 </head>
 <body>
@@ -1362,12 +1443,12 @@ body.light .sr-row .go{color:#0071EB}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.19"></script>
-<script src="../src/services/firestore-rest.js?v=8.19"></script>
-<script src="tmdb.js?v=8.19"></script>
-<script src="content.js?v=8.19"></script>
-<script src="logos.js?v=8.19"></script>
-<script src="store.js?v=8.19"></script>
-<script src="phone.js?v=8.19"></script>
+<script src="../src/services/http.js?v=8.20"></script>
+<script src="../src/services/firestore-rest.js?v=8.20"></script>
+<script src="tmdb.js?v=8.20"></script>
+<script src="content.js?v=8.20"></script>
+<script src="logos.js?v=8.20"></script>
+<script src="store.js?v=8.20"></script>
+<script src="phone.js?v=8.20"></script>
 </body>
 </html>

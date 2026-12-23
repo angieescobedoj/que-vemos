@@ -1372,6 +1372,12 @@
     if (S.off) { if (c.t === 'key' && c.k === 'OK') setOff(false); return; }   /* en reposo solo se puede encender */
     if (c.t === 'key') handleKey(c.k);
     else if (c.t === 'search') openSearch(c.q || '');
+    /* v8.20 · ir a un segundo exacto (barra de progreso del celular) */
+    else if (c.t === 'seekTo' && S.screen === 'player') {
+      var sp = Math.max(0, Number(c.p) || 0);
+      if (S.content === 'video') { var sv = $('vid'), sB = vItem(); try { sv.currentTime = Math.min(sB.dur - 0.5, sp); } catch (e) { /* ignore */ } pokeUI(); }
+      else if (vod()) { setPos(sp, S.playing); paintPlayer(); pushState(); }
+    }
     else if (c.t === 'open') openContent(c.id, c.from || null);
     else if (c.t === 'app') openContent(c.id);
     else if (c.t === 'channel') tune(Number(c.n));

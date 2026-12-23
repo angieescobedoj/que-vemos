@@ -277,6 +277,7 @@
      el control intermedio ya no se muestra. Al salir de la película se regresa al control (si terminó, se queda abierto con el final). */
   function mvAutoDetail(r) {
     var el = $('nowDetail'), mk = mvKind(r), inMv = !!mk && newsMode();
+    ytSync(r); if (mk === 'bunny') inMv = false;   /* v8.20 · Big Buck Bunny usa el reproductor experimental tipo YouTube Music */
     /* v8.03 · si sales del partido (o de otro contenido) con Inicio o Regresar, la información se cierra; solo se queda si dejó un final */
     if (S.ndKind === 'match' && r && nowDetailsKind(r) !== 'match' && !el.classList.contains('nd-lock')) { S.news = []; closeNowDetail(); renderNow(r); }
     if (inMv) {
@@ -286,6 +287,161 @@
       el.classList.remove('nd-lock');
       if (!(S.news[0] && S.news[0].name === 'mv-end')) { S.news = []; if (MOVK[S.ndKind]) closeNowDetail(); renderNow(r); }
     }
+  }
+  /* ---------- v8.20 · EXPERIMENTO: Big Buck Bunny como reproductor tipo YouTube Music ----------
+     Video espejo (silenciado y sincronizado con la TV) · Cambiar a audio/video · guardar (⊕) · barra para adelantar ·
+     aleatorio · anterior/siguiente por capítulo · repetir (todo / uno) · doble toque ±10 s · deslizar para cambiar de capítulo ·
+     deslizar hacia abajo o ⌄ para minimizar (mini reproductor) · dispositivo, compartir, fila «A continuación». */
+  var YT = { open: false, min: false, audio: false, shuffle: false, rep: 0, drag: null, built: false, lastTap: 0 };
+  var YIC = {
+    down: '<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    more: '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="19" r="1.8" fill="currentColor"/></svg>',
+    gear: '<svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13.5l1.6 1.2-1.8 3.1-1.9-.6a7.6 7.6 0 0 1-1.9 1.1L15 20.5h-3.6l-.4-2a7.6 7.6 0 0 1-1.9-1.1l-1.9.6-1.8-3.1 1.6-1.2a7.4 7.4 0 0 1 0-2.2L5.4 10.3l1.8-3.1 1.9.6a7.6 7.6 0 0 1 1.9-1.1l.4-2.2H15l.4 2a7.6 7.6 0 0 1 1.9 1.1l1.9-.6 1.8 3.1-1.6 1.2a7.4 7.4 0 0 1 0 2.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    full: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    note: '<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="16" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    vid: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>',
+    add: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5v9M7.5 12h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    added: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#121212" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    shuf: '<svg viewBox="0 0 24 24"><path d="M3 7h3.5c2 0 3.2 1 4.3 2.6l2.4 4.8C14.3 16 15.5 17 17.5 17H21M3 17h3.5c1.4 0 2.4-.5 3.2-1.4M14.3 8.4C15 7.5 16 7 17.5 7H21M18.5 4.5L21 7l-2.5 2.5M18.5 14.5L21 17l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    prev: '<svg viewBox="0 0 24 24"><path d="M6 5v14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M19 5.5v13L8.5 12z" fill="currentColor"/></svg>',
+    next: '<svg viewBox="0 0 24 24"><path d="M18 5v14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M5 5.5v13L15.5 12z" fill="currentColor"/></svg>',
+    play: '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
+    pause: '<svg viewBox="0 0 24 24"><path d="M7 5.5h3.6v13H7zM13.4 5.5H17v13h-3.6z" fill="currentColor"/></svg>',
+    rep: '<svg viewBox="0 0 24 24"><path d="M17 3.5L20 6.5 17 9.5M4 12v-1.5a4 4 0 0 1 4-4h12M7 20.5L4 17.5 7 14.5M20 12v1.5a4 4 0 0 1-4 4H4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    dev: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="11" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="8" width="7.5" height="12" rx="1.8" fill="currentColor" opacity=".25" stroke="currentColor" stroke-width="1.8"/><circle cx="17.25" cy="16" r="1.6" fill="currentColor"/></svg>',
+    share: '<svg viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="18.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1" stroke="currentColor" stroke-width="1.8"/></svg>',
+    queue: '<svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 13.5h16M4 18.5h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+  };
+  function ytChs() { return mvScenes('bunny'); }
+  function ytDur() { return (C.BUNNY && C.BUNNY.dur) || 60; }
+  function ytCh(p) { return mvSceneAt('bunny', p == null ? pos() : p); }
+  function ytBuild() {
+    if (YT.built) return; YT.built = true;
+    var el = document.createElement('div'); el.id = 'ytm'; el.className = 'ytm'; el.hidden = true;
+    el.innerHTML = '<div class="yt-head"><button class="yt-ic" data-act="ytMin" aria-label="Minimizar">' + YIC.down + '</button><p>Reproduciendo desde<b>Recomendaciones para ti</b></p><button class="yt-ic" data-act="ytMore" aria-label="Más opciones">' + YIC.more + '</button></div>' +
+      '<div class="yt-media" id="ytMedia"><video id="ytVid" muted playsinline preload="auto"></video><div class="yt-art" id="ytArt"></div>' +
+      '<button class="yt-ic yt-gear" data-act="ytGear" aria-label="Calidad">' + YIC.gear + '</button><button class="yt-ic yt-full" data-act="ytFull" aria-label="Pantalla completa">' + YIC.full + '</button>' +
+      '<span class="yt-rip l" id="ytRipL">« 10 s</span><span class="yt-rip r" id="ytRipR">10 s »</span></div>' +
+      '<div class="yt-body"><button class="yt-sw" data-act="ytAudio" id="ytSw"></button>' +
+      '<div class="yt-track"><span class="yt-th" id="ytTh"></span><span class="grow"><b id="ytT"></b><span id="ytS"></span></span><button class="yt-ic yt-add" data-act="ytSave" id="ytAdd" aria-label="Guardar"></button></div>' +
+      '<div class="yt-prog" id="ytProg"><div class="yt-bar"><i id="ytFill"></i><b id="ytKnob"></b></div><div class="yt-tm"><span id="ytPos">0:00</span><span id="ytDur">0:00</span></div></div>' +
+      '<div class="yt-ctl"><button class="yt-ic sm" data-act="ytShuf" id="ytShuf" aria-label="Aleatorio">' + YIC.shuf + '</button><button class="yt-ic md" data-act="ytPrev" aria-label="Anterior">' + YIC.prev + '</button>' +
+      '<button class="yt-play" data-key="PLAY" id="ytPlay" aria-label="Reproducir o pausar"></button><button class="yt-ic md" data-act="ytNext" aria-label="Siguiente">' + YIC.next + '</button>' +
+      '<button class="yt-ic sm" data-act="ytRep" id="ytRep" aria-label="Repetir">' + YIC.rep + '<i>1</i></button></div>' +
+      '<div class="yt-row2"><button class="yt-ic sm" data-act="ytDev" aria-label="Dispositivo">' + YIC.dev + '</button><span class="grow"></span><button class="yt-ic sm" data-act="ytShare" aria-label="Compartir">' + YIC.share + '</button><button class="yt-ic sm" data-act="ytQueue" aria-label="Fila">' + YIC.queue + '</button></div>' +
+      '<div class="yt-card"><div class="yt-ch"><b>A continuación</b><button data-act="ytQueue">Abrir la fila</button></div><button class="yt-nx" data-act="ytNext" id="ytNx"></button></div>' +
+      '<div class="yt-card yt-about" id="ytAbout"></div></div>';
+    document.body.appendChild(el);
+    var mini = document.createElement('div'); mini.id = 'ytMini'; mini.className = 'yt-mini'; mini.hidden = true;
+    mini.innerHTML = '<button class="yt-mx" data-act="ytExpand"><span class="yt-th" id="ytMTh"></span><span class="grow"><b>Big Buck Bunny</b><span id="ytMS"></span></span></button><button class="yt-ic" data-key="PLAY" id="ytMPlay" aria-label="Reproducir o pausar"></button><i class="yt-mbar" id="ytMBar"></i>';
+    document.body.appendChild(mini);
+    var v = $('ytVid'); v.src = (C.BUNNY && C.BUNNY.src) || 'video/big-buck-bunny.mp4'; v.poster = (C.BUNNY && C.BUNNY.poster) || '';
+    $('ytArt').style.backgroundImage = 'url(' + ((C.BUNNY && C.BUNNY.poster) || '') + ')';
+    ytWire();
+  }
+  function ytWire() {
+    var media = $('ytMedia'), sx = 0, sy = 0, st = 0;
+    /* doble toque a los lados: ±10 s; deslizar a los lados: cambia de capítulo */
+    media.addEventListener('pointerdown', function (e) { sx = e.clientX; sy = e.clientY; st = Date.now(); });
+    media.addEventListener('pointerup', function (e) {
+      if (e.target.closest && e.target.closest('.yt-ic')) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) { if (dx < 0) ytNext(); else ytPrev(true); return; }
+      if (Date.now() - st > 300) return;
+      var t = Date.now(), r = media.getBoundingClientRect(), side = e.clientX < r.left + r.width / 2 ? 'L' : 'R';
+      if (t - YT.lastTap < 320 && YT.lastSide === side) { send({ t: 'key', k: side === 'L' ? 'REW' : 'FF' }); buzz(); var rp = $('ytRip' + side); rp.classList.remove('on'); void rp.offsetWidth; rp.classList.add('on'); YT.lastTap = 0; }
+      else { YT.lastTap = t; YT.lastSide = side; }
+    });
+    /* deslizar hacia abajo desde el encabezado: minimizar */
+    var head = document.querySelector('#ytm .yt-head'), hy = 0;
+    head.addEventListener('touchstart', function (e) { hy = e.touches[0].clientY; }, { passive: true });
+    head.addEventListener('touchend', function (e) { if (e.changedTouches[0].clientY - hy > 70) ytMin(); }, { passive: true });
+    /* barra de progreso: arrastrar para adelantar o regresar */
+    var pr = $('ytProg');
+    function at(e) { var b = pr.querySelector('.yt-bar').getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)); }
+    pr.addEventListener('pointerdown', function (e) { YT.drag = at(e) * ytDur(); try { pr.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } pr.classList.add('drag'); ytPaint(); });
+    pr.addEventListener('pointermove', function (e) { if (YT.drag != null) { YT.drag = at(e) * ytDur(); ytPaint(); } });
+    function end() { if (YT.drag == null) return; send({ t: 'seekTo', p: Math.round(YT.drag * 10) / 10 }); S.ytSeekAt = Date.now(); S.ytSeekP = YT.drag; YT.drag = null; pr.classList.remove('drag'); buzz(); }
+    pr.addEventListener('pointerup', end); pr.addEventListener('pointercancel', end);
+  }
+  function ytPos() { return (S.ytSeekAt && Date.now() - S.ytSeekAt < 1500) ? S.ytSeekP + (Date.now() - S.ytSeekAt) / 1000 : pos(); }
+  function ytSync(r) {
+    var on = mvKind(r) === 'bunny' && !S.fake && newsMode();
+    if (on) {
+      ytBuild();
+      if (!YT.open && !YT.min) { YT.open = true; S.ytK = (S.ytK || 0) + 1; }
+      $('ytm').hidden = !YT.open; $('ytMini').hidden = !YT.min || S.tab !== 'control';
+      document.body.classList.toggle('yt-on', YT.open);
+      ytPaint();
+    } else if (YT.built && (YT.open || YT.min)) { YT.open = YT.min = false; $('ytm').hidden = true; $('ytMini').hidden = true; document.body.classList.remove('yt-on'); try { $('ytVid').pause(); } catch (e) { /* ignore */ } }
+  }
+  function ytPaint() {
+    if (!YT.built || (!YT.open && !YT.min)) return;
+    var r = S.room || {}, playing = !!(r.now ? r.now.playing : r.playing), dur = ytDur(), p = YT.drag != null ? YT.drag : Math.max(0, Math.min(dur, ytPos()));
+    var chs = ytChs(), i = ytCh(p), ch = chs[i] || {}, art = ch.art || ['#3E7A3A', '#1A2A1A', '#0F0F0F'];
+    $('ytm').style.setProperty('--yt-a', art[1]);
+    $('ytFill').style.width = (p / dur * 100) + '%'; $('ytKnob').style.left = (p / dur * 100) + '%';
+    $('ytPos').textContent = C.fmt(Math.floor(p)); $('ytDur').textContent = C.fmt(dur);
+    $('ytT').textContent = 'Big Buck Bunny'; $('ytS').textContent = (ch.place || 'Blender Foundation') + ' · Cap. ' + (i + 1) + ' de ' + chs.length;
+    var th = 'url(' + ((C.BUNNY && C.BUNNY.poster) || '') + ')'; $('ytTh').style.backgroundImage = th; $('ytMTh').style.backgroundImage = th;
+    $('ytMS').textContent = ch.place || 'Blender Foundation'; $('ytMBar').style.width = (p / dur * 100) + '%';
+    var pi = playing ? YIC.pause : YIC.play; if ($('ytPlay')._p !== playing) { $('ytPlay')._p = playing; $('ytPlay').innerHTML = pi; $('ytMPlay').innerHTML = pi; }
+    $('ytSw').innerHTML = (YT.audio ? YIC.vid + 'Cambiar a video' : YIC.note + 'Cambiar a audio');
+    $('ytm').classList.toggle('audio', YT.audio);
+    var saved = ls.get('cp-yt-saved') === '1'; $('ytAdd').innerHTML = saved ? YIC.added : YIC.add; $('ytAdd').classList.toggle('on', saved);
+    $('ytShuf').classList.toggle('on', YT.shuffle); $('ytRep').classList.toggle('on', YT.rep > 0); $('ytRep').classList.toggle('one', YT.rep === 2);
+    var ni = ytNextIdx(i), nx = chs[ni];
+    var nxHtml = nx ? '<span class="yt-nth" style="background:linear-gradient(150deg,' + nx.art[0] + ',' + nx.art[2] + ')"></span><span class="grow"><b>' + esc(nx.place) + '</b><span>Big Buck Bunny · Cap. ' + (ni + 1) + ' · ' + C.fmt(nx.from) + '</span></span>' : '<span class="grow"><b>Fin de la fila</b><span>Activa repetir para volver a empezar</span></span>';
+    if ($('ytNx')._h !== nxHtml) { $('ytNx')._h = nxHtml; $('ytNx').innerHTML = nxHtml; }
+    if (!$('ytAbout')._d) { var m = MV.bunny || {}, fb = m.fallback || {}; $('ytAbout')._d = 1; $('ytAbout').innerHTML = '<div class="yt-abg" style="background-image:url(' + ((C.BUNNY && C.BUNNY.poster) || '') + ')"></div><div class="yt-ain"><b>Acerca del corto</b><p>' + esc(fb.overview || '') + '</p><button data-act="ytInfo">Ver información y datos curiosos</button></div>'; }
+    /* video espejo, silenciado, sincronizado con la TV */
+    var v = $('ytVid');
+    if (!YT.audio && YT.open) {
+      try { if (Math.abs((v.currentTime || 0) - p) > 0.8 && YT.drag == null) v.currentTime = p; if (playing && v.paused) { var pp = v.play(); if (pp && pp.catch) pp.catch(function () {}); } if (!playing && !v.paused) v.pause(); } catch (e) { /* ignore */ }
+    } else if (!v.paused) v.pause();
+    /* repetir uno: vuelve al inicio del capítulo; repetir todo: vuelve al inicio antes de que termine */
+    if (playing && YT.drag == null && !(S.ytSeekAt && Date.now() - S.ytSeekAt < 2000)) {
+      if (YT.rep === 2 && ch.to && p >= ch.to - 0.6) ytGo(ch.from);
+      else if (YT.rep === 1 && p >= dur - 1.4) ytGo(0);
+      else if (YT.shuffle && ch.to && p >= ch.to - 0.6 && i < chs.length - 1 && S.ytShufFrom !== i) { S.ytShufFrom = i; ytNext(); }
+    }
+  }
+  setInterval(function () { if (YT.open || YT.min) ytPaint(); }, 500);
+  function ytNextIdx(i) {
+    var n = ytChs().length;
+    if (YT.shuffle) { var o = []; for (var k = 0; k < n; k++) if (k !== i) o.push(k); if (S.ytShufNext == null || S.ytShufNext === i) S.ytShufNext = o[Math.floor(Math.random() * o.length)]; return S.ytShufNext; }
+    return i + 1 < n ? i + 1 : (YT.rep === 1 ? 0 : -1);
+  }
+  function ytGo(p) { S.ytSeekAt = Date.now(); S.ytSeekP = p; send({ t: 'seekTo', p: p }); ytPaint(); }
+  function ytNext() { var i = ytCh(ytPos()), n = ytNextIdx(i); S.ytShufNext = null; if (n < 0) { toast('Es el último capítulo'); return; } ytGo(ytChs()[n].from + 0.05); buzz(); }
+  function ytPrev(swipe) { var p = ytPos(), i = ytCh(p), ch = ytChs()[i]; if (!swipe && p - ch.from > 3) { ytGo(ch.from + 0.05); } else ytGo(ytChs()[Math.max(0, i - 1)].from + 0.05); buzz(); }
+  function ytMin() { YT.open = false; YT.min = true; $('ytm').hidden = true; document.body.classList.remove('yt-on'); $('ytMini').hidden = S.tab !== 'control'; try { $('ytVid').pause(); } catch (e) { /* ignore */ } buzz(); }
+  function ytExpand() { YT.min = false; YT.open = true; $('ytMini').hidden = true; $('ytm').hidden = false; document.body.classList.add('yt-on'); $('ytm').classList.remove('in'); void $('ytm').offsetWidth; $('ytm').classList.add('in'); ytPaint(); }
+  function ytQueueSheet() {
+    var chs = ytChs(), cur = ytCh(ytPos()), h = '<p class="eyebrow">A continuación</p><h2>Fila de Big Buck Bunny</h2><p class="sub">' + (YT.shuffle ? 'Aleatorio activado' : 'En orden') + (YT.rep ? ' · ' + (YT.rep === 2 ? 'Repetir este capítulo' : 'Repetir todo') : '') + '</p><div class="mv-list" style="margin-top:12px">';
+    for (var i = 0; i < chs.length; i++) h += '<button class="opt' + (i === cur ? ' on' : '') + '" data-ytch="' + i + '"><span class="ic" style="background:linear-gradient(150deg,' + chs[i].art[0] + ',' + chs[i].art[2] + ');color:#fff">' + (i === cur ? '♪' : i + 1) + '</span><span class="grow"><span class="t">' + esc(chs[i].place) + '</span><span class="s">Capítulo ' + (i + 1) + ' · ' + C.fmt(chs[i].from) + '–' + C.fmt(chs[i].to) + '</span></span></button>';
+    openSheet('ytq', h + '</div><button class="btn" data-act="closeSheet" style="margin-top:16px">Listo</button>');
+  }
+  function ytAct(act, el) {
+    if (act === 'ytMin') ytMin();
+    else if (act === 'ytExpand') ytExpand();
+    else if (act === 'ytAudio') { YT.audio = !YT.audio; ytPaint(); toast(YT.audio ? 'Modo audio: se ve la portada' : 'Modo video'); }
+    else if (act === 'ytSave') { var sv = ls.get('cp-yt-saved') === '1'; ls.set('cp-yt-saved', sv ? '0' : '1'); buzz(); ytPaint(); toast(sv ? 'Se quitó de tu biblioteca' : 'Guardado en tu biblioteca'); }
+    else if (act === 'ytShuf') { YT.shuffle = !YT.shuffle; S.ytShufNext = null; ytPaint(); toast(YT.shuffle ? 'Aleatorio activado' : 'Aleatorio desactivado'); }
+    else if (act === 'ytRep') { YT.rep = (YT.rep + 1) % 3; ytPaint(); toast(['Repetir desactivado', 'Repetir todo', 'Repetir este capítulo'][YT.rep]); }
+    else if (act === 'ytNext') ytNext();
+    else if (act === 'ytPrev') ytPrev(false);
+    else if (act === 'ytQueue') ytQueueSheet();
+    else if (act === 'ytFull') { var v = $('ytVid'); try { (v.requestFullscreen || v.webkitEnterFullscreen || v.webkitRequestFullscreen).call(v); } catch (e) { toast('Pantalla completa no disponible'); } }
+    else if (act === 'ytGear') openSheet('ytq', '<h2>Calidad del video</h2><p class="sub">Solo en tu celular; la TV mantiene su calidad</p><div class="mv-list" style="margin-top:12px">' + ['Automática (recomendada)', 'Alta · 1080p', 'Normal · 480p', 'Ahorro de datos · 144p'].map(function (q, i) { return '<button class="opt' + ((S.ytQ || 0) === i ? ' on' : '') + '" data-ytq="' + i + '"><span class="grow"><span class="t">' + q + '</span></span>' + ((S.ytQ || 0) === i ? '<span class="ic">✓</span>' : '') + '</button>'; }).join('') + '</div>');
+    else if (act === 'ytDev') openSheet('ytq', '<h2>Conectar a un dispositivo</h2><div class="mv-list" style="margin-top:12px"><button class="opt on" data-act="closeSheet"><span class="ic">📺</span><span class="grow"><span class="t">' + esc((S.room && S.room.name) || 'Sala') + '</span><span class="s">Reproduciendo ahora</span></span><span class="ic">✓</span></button><button class="opt" data-act="ytHere"><span class="ic">📱</span><span class="grow"><span class="t">Este celular</span><span class="s">Ver aquí con sonido</span></span></button></div>');
+    else if (act === 'ytHere') { closeSheet(); var hv = $('ytVid'); YT.audio = false; hv.muted = false; ytPaint(); toast('Ahora también suena en tu celular'); }
+    else if (act === 'ytShare') { var url = 'https://www.bigbuckbunny.org'; if (navigator.share) { try { navigator.share({ title: 'Big Buck Bunny', url: url }).catch(function () {}); } catch (e) { /* ignore */ } } else { openSheet('ytq', '<h2>Compartir</h2><div class="mv-list" style="margin-top:12px"><button class="opt" data-act="ytCopy"><span class="ic">🔗</span><span class="grow"><span class="t">Copiar enlace</span></span></button><button class="opt" data-act="ytCopy"><span class="ic">💬</span><span class="grow"><span class="t">WhatsApp</span></span></button><button class="opt" data-act="ytCopy"><span class="ic">✉️</span><span class="grow"><span class="t">Mensajes</span></span></button></div>'); } }
+    else if (act === 'ytCopy') { closeSheet(); try { navigator.clipboard.writeText('https://www.bigbuckbunny.org'); } catch (e) { /* ignore */ } toast('Enlace copiado'); }
+    else if (act === 'ytMore') openSheet('ytq', '<h2>Big Buck Bunny</h2><div class="mv-list" style="margin-top:12px"><button class="opt" data-act="ytSave"><span class="ic">＋</span><span class="grow"><span class="t">' + (ls.get('cp-yt-saved') === '1' ? 'Quitar de tu biblioteca' : 'Guardar en tu biblioteca') + '</span></span></button><button class="opt" data-act="ytInfo"><span class="ic">ℹ</span><span class="grow"><span class="t">Información y datos curiosos</span></span></button><button class="opt" data-act="ytQueue"><span class="ic">☰</span><span class="grow"><span class="t">Ver la fila de capítulos</span></span></button><button class="opt" data-act="ytShare"><span class="ic">↗</span><span class="grow"><span class="t">Compartir</span></span></button><button class="opt" data-cmd="home"><span class="ic">⏹</span><span class="grow"><span class="t">Dejar de ver en la TV</span></span></button></div><p class="sub" style="margin-top:12px">' + esc((C.BUNNY && C.BUNNY.credit) || '') + '</p>');
+    else if (act === 'ytInfo') { closeSheet(); openNowDetail(); }
+    else return false;
+    return true;
   }
   function closeNowDetail() {
     var el = $('nowDetail'); if (el.hidden) return;
@@ -821,7 +977,7 @@
     var m = MV[k], fb = m.fallback, rt = d && d.runtime ? d.runtime : fb.runtime, rate = d && d.vote_average ? d.vote_average : fb.rating;
     var h = '<p class="mvx-syn">' + esc(d && d.overview ? d.overview : fb.overview) + '</p>';
     h += '<div class="mvx-stats"><div><small>Duración</small><b>' + (rt ? mvRt(rt) : 'Estreno') + '</b></div><div><small>Dirección</small><b>' + esc(mvDir(d, fb)) + '</b></div>' +
-      '<div><small>Calificación</small><b>' + (rate ? '★ ' + Number(rate).toFixed(1) + '<i>/10</i>' : 'Pronto') + '</b></div></div>';
+      '<div><small>Calificación</small><b>' + (rate ? '★ ' + Number(rate).toFixed(1) + '<i>/10</i>' : (k === 'avengers' ? 'Pronto' : '—')) + '</b></div></div>';
     var cast = d && d.credits && d.credits.cast && d.credits.cast.length ? d.credits.cast.slice(0, 10).map(function (p) { return [p.name, p.character]; }) : (fb.cast && fb.cast.length ? fb.cast : (m.characters || []));
     if (cast.length) {
       h += '<p class="mvx-h">' + (fb.cast && fb.cast.length || (d && d.credits && d.credits.cast && d.credits.cast.length) ? 'Reparto' : 'Personajes') + '</p><div class="mvx-cast">';
@@ -1730,6 +1886,9 @@
     else if (act === 'settings') openSettings();
     else if (act === 'ahoraGo') { closeSheet(); setTab('ahora'); }
     else if (act === 'cfgClose') setTab('control');
+    else if (act && act.indexOf('yt') === 0 && ytAct(act, el)) { /* v8.20 · reproductor experimental */ }
+    else if (g('data-ytch')) { closeSheet(); ytGo(ytChs()[+g('data-ytch')].from + 0.05); }
+    else if (g('data-ytq')) { S.ytQ = +g('data-ytq'); closeSheet(); toast('Calidad: ' + ['Automática', 'Alta', 'Normal', 'Ahorro de datos'][S.ytQ]); }
     else if (act === 'openSearch') { buzz(); openSearch(''); }
     else if (act === 'srClear') { var sq = $('srQ'); if (sq) { sq.value = ''; srType(''); sq.focus(); } }
     else if (g('data-srch')) { var sq2 = $('srQ'); if (sq2) { sq2.value = g('data-srch'); srType(sq2.value); clearTimeout(S.srT); send({ t: 'search', q: sq2.value }); } }
@@ -1785,6 +1944,7 @@
   $('scrim').onclick = closeSheet;
 
   function setTab(t) {
+    if (YT.built && YT.min) $('ytMini').hidden = t !== 'control';
     S.tab = t;
     var panes = document.querySelectorAll('[data-tab]'); for (var i = 0; i < panes.length; i++) panes[i].hidden = panes[i].getAttribute('data-tab') !== t;
     var tabs = document.querySelectorAll('.tab'); for (var j = 0; j < tabs.length; j++) tabs[j].classList.toggle('on', tabs[j].getAttribute('data-go') === t);

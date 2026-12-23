@@ -178,6 +178,7 @@ Todos llevan `t` y `seq`. Con la TV en reposo (`off`) solo funcionan `power` y `
 | `app` | `id` | Abre una app (`netflix`, `prime`, `youtube`, `ondemand`…) | — |
 | `open` | `id`, `from` (opcional: `"start"`) | Abre contenido: `series`, `bunny`, `avengers`, `friends`, `recipe`, `match`, `tv`, `game`, `ship`, `swipe`, o una app | id desconocido |
 | `search` | `q` | Busca en la TV | — |
+| `seekTo` | `p` (segundos) | Va a un segundo exacto del video o película en curso (barra de progreso del celular) | — |
 | `offer` | `ch` (canal o `"match"`) | Abre la oferta en la TV (renta On Demand / Anytime) | canal sin oferta |
 | `notice` | `text` | Muestra un aviso en la TV | — |
 | `vote` | `who` | Aviso en la TV: votó por el jugador del primer tiempo | — |
