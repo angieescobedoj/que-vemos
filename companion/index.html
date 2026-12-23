@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.20">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.20">
+<link rel="manifest" href="manifest.webmanifest?v=8.21">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.21">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1294,6 +1294,14 @@ body.yt-on{overflow:hidden}
 .yt-mx b{display:block;font-size:14px;line-height:20px}
 .yt-mx .grow span{display:block;font-size:12px;line-height:16px;color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yt-mbar{position:absolute;left:0;bottom:0;height:2px;background:#fff}
+
+/* v8.21 · Big Buck Bunny tipo YouTube Music: imagen 1:1 arriba (sin video ni ajustes) y los botones de siempre */
+.ytm .yt-media{aspect-ratio:auto!important;background:transparent!important;padding:8px 24px 0;overflow:visible}
+.ytm .yt-art{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:1/1;margin:0;opacity:1;transform:none;border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.55);background-size:cover;background-position:center}
+.ytm .yt-rip{top:calc(50% + 4px)}
+.ytm .yt-track{margin-top:20px}
+.ytm .yt-row2{margin-top:8px}
+.ytm .yt-ctl .yt-ic.sm{color:#fff}
 </style>
 </head>
 <body>
@@ -1443,12 +1451,12 @@ body.yt-on{overflow:hidden}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.20"></script>
-<script src="../src/services/firestore-rest.js?v=8.20"></script>
-<script src="tmdb.js?v=8.20"></script>
-<script src="content.js?v=8.20"></script>
-<script src="logos.js?v=8.20"></script>
-<script src="store.js?v=8.20"></script>
-<script src="phone.js?v=8.20"></script>
+<script src="../src/services/http.js?v=8.21"></script>
+<script src="../src/services/firestore-rest.js?v=8.21"></script>
+<script src="tmdb.js?v=8.21"></script>
+<script src="content.js?v=8.21"></script>
+<script src="logos.js?v=8.21"></script>
+<script src="store.js?v=8.21"></script>
+<script src="phone.js?v=8.21"></script>
 </body>
 </html>

@@ -318,24 +318,22 @@
   function ytBuild() {
     if (YT.built) return; YT.built = true;
     var el = document.createElement('div'); el.id = 'ytm'; el.className = 'ytm'; el.hidden = true;
-    el.innerHTML = '<div class="yt-head"><button class="yt-ic" data-act="ytMin" aria-label="Minimizar">' + YIC.down + '</button><p>Reproduciendo desde<b>Recomendaciones para ti</b></p><button class="yt-ic" data-act="ytMore" aria-label="Más opciones">' + YIC.more + '</button></div>' +
-      '<div class="yt-media" id="ytMedia"><video id="ytVid" muted playsinline preload="auto"></video><div class="yt-art" id="ytArt"></div>' +
-      '<button class="yt-ic yt-gear" data-act="ytGear" aria-label="Calidad">' + YIC.gear + '</button><button class="yt-ic yt-full" data-act="ytFull" aria-label="Pantalla completa">' + YIC.full + '</button>' +
+    el.innerHTML = '<div class="yt-head"><span class="yt-ic"></span><p>Reproduciendo desde<b>Recomendaciones para ti</b></p><button class="yt-ic" data-act="ytMore" aria-label="Más opciones">' + YIC.more + '</button></div>' +
+      '<div class="yt-media" id="ytMedia"><div class="yt-art" id="ytArt"></div>' +
       '<span class="yt-rip l" id="ytRipL">« 10 s</span><span class="yt-rip r" id="ytRipR">10 s »</span></div>' +
-      '<div class="yt-body"><button class="yt-sw" data-act="ytAudio" id="ytSw"></button>' +
+      '<div class="yt-body">' +
       '<div class="yt-track"><span class="yt-th" id="ytTh"></span><span class="grow"><b id="ytT"></b><span id="ytS"></span></span><button class="yt-ic yt-add" data-act="ytSave" id="ytAdd" aria-label="Guardar"></button></div>' +
       '<div class="yt-prog" id="ytProg"><div class="yt-bar"><i id="ytFill"></i><b id="ytKnob"></b></div><div class="yt-tm"><span id="ytPos">0:00</span><span id="ytDur">0:00</span></div></div>' +
-      '<div class="yt-ctl"><button class="yt-ic sm" data-act="ytShuf" id="ytShuf" aria-label="Aleatorio">' + YIC.shuf + '</button><button class="yt-ic md" data-act="ytPrev" aria-label="Anterior">' + YIC.prev + '</button>' +
-      '<button class="yt-play" data-key="PLAY" id="ytPlay" aria-label="Reproducir o pausar"></button><button class="yt-ic md" data-act="ytNext" aria-label="Siguiente">' + YIC.next + '</button>' +
-      '<button class="yt-ic sm" data-act="ytRep" id="ytRep" aria-label="Repetir">' + YIC.rep + '<i>1</i></button></div>' +
-      '<div class="yt-row2"><button class="yt-ic sm" data-act="ytDev" aria-label="Dispositivo">' + YIC.dev + '</button><span class="grow"></span><button class="yt-ic sm" data-act="ytShare" aria-label="Compartir">' + YIC.share + '</button><button class="yt-ic sm" data-act="ytQueue" aria-label="Fila">' + YIC.queue + '</button></div>' +
+      '<div class="yt-ctl"><button class="yt-ic sm" data-act="openSubs" aria-label="Títulos y subtítulos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="yt-ic md" data-key="REW" aria-label="Retroceder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 6.5v11L3.8 12zM20.5 6.5v11L12.8 12z" fill="currentColor"/></svg></button>' +
+      '<button class="yt-play" data-key="PLAY" id="ytPlay" aria-label="Reproducir o pausar"></button><button class="yt-ic md" data-key="FF" aria-label="Adelantar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5v11l7.7-5.5zM12.5 6.5v11l7.7-5.5z" fill="currentColor"/></svg></button>' +
+      '<button class="yt-ic sm" data-act="voice" aria-label="Control por voz"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
+      '<div class="yt-row2"><button class="yt-ic sm" data-key="BACK" aria-label="Regresar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5L4.5 12 9 16.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12h10a4.5 4.5 0 0 1 4.5 4.5V18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="yt-ic sm" data-cmd="home" aria-label="Inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="grow"></span><button class="yt-ic sm" data-vol="-10" aria-label="Bajar volumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 12h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="yt-ic sm" data-vol="10" aria-label="Subir volumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 12h5M18 9.5v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
       '<div class="yt-card"><div class="yt-ch"><b>A continuación</b><button data-act="ytQueue">Abrir la fila</button></div><button class="yt-nx" data-act="ytNext" id="ytNx"></button></div>' +
       '<div class="yt-card yt-about" id="ytAbout"></div></div>';
     document.body.appendChild(el);
-    var mini = document.createElement('div'); mini.id = 'ytMini'; mini.className = 'yt-mini'; mini.hidden = true;
+    var mini = document.createElement('div'); mini.id = 'ytMini'; /* v8.21 · sin mini reproductor: no hay control intermedio */ mini.className = 'yt-mini'; mini.hidden = true;
     mini.innerHTML = '<button class="yt-mx" data-act="ytExpand"><span class="yt-th" id="ytMTh"></span><span class="grow"><b>Big Buck Bunny</b><span id="ytMS"></span></span></button><button class="yt-ic" data-key="PLAY" id="ytMPlay" aria-label="Reproducir o pausar"></button><i class="yt-mbar" id="ytMBar"></i>';
     document.body.appendChild(mini);
-    var v = $('ytVid'); v.src = (C.BUNNY && C.BUNNY.src) || 'video/big-buck-bunny.mp4'; v.poster = (C.BUNNY && C.BUNNY.poster) || '';
     $('ytArt').style.backgroundImage = 'url(' + ((C.BUNNY && C.BUNNY.poster) || '') + ')';
     ytWire();
   }
@@ -355,7 +353,7 @@
     /* deslizar hacia abajo desde el encabezado: minimizar */
     var head = document.querySelector('#ytm .yt-head'), hy = 0;
     head.addEventListener('touchstart', function (e) { hy = e.touches[0].clientY; }, { passive: true });
-    head.addEventListener('touchend', function (e) { if (e.changedTouches[0].clientY - hy > 70) ytMin(); }, { passive: true });
+
     /* barra de progreso: arrastrar para adelantar o regresar */
     var pr = $('ytProg');
     function at(e) { var b = pr.querySelector('.yt-bar').getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)); }
@@ -370,10 +368,14 @@
     if (on) {
       ytBuild();
       if (!YT.open && !YT.min) { YT.open = true; S.ytK = (S.ytK || 0) + 1; }
-      $('ytm').hidden = !YT.open; $('ytMini').hidden = !YT.min || S.tab !== 'control';
+      YT.open = true; YT.min = false; $('ytm').hidden = false; $('ytMini').hidden = true;
       document.body.classList.toggle('yt-on', YT.open);
       ytPaint();
-    } else if (YT.built && (YT.open || YT.min)) { YT.open = YT.min = false; $('ytm').hidden = true; $('ytMini').hidden = true; document.body.classList.remove('yt-on'); try { $('ytVid').pause(); } catch (e) { /* ignore */ } }
+    } else if (YT.built && (YT.open || YT.min)) {
+      YT.open = YT.min = false; $('ytm').hidden = true; $('ytMini').hidden = true; document.body.classList.remove('yt-on');
+      /* saliste con Inicio o Regresar: la tarjeta solo se queda si dejó el final */
+      if (!(S.news[0] && S.news[0].name === 'mv-end')) { S.news = []; if (S.ndKind === 'bunny') closeNowDetail(); renderNow(r); }
+    }
   }
   function ytPaint() {
     if (!YT.built || (!YT.open && !YT.min)) return;
@@ -386,19 +388,11 @@
     var th = 'url(' + ((C.BUNNY && C.BUNNY.poster) || '') + ')'; $('ytTh').style.backgroundImage = th; $('ytMTh').style.backgroundImage = th;
     $('ytMS').textContent = ch.place || 'Blender Foundation'; $('ytMBar').style.width = (p / dur * 100) + '%';
     var pi = playing ? YIC.pause : YIC.play; if ($('ytPlay')._p !== playing) { $('ytPlay')._p = playing; $('ytPlay').innerHTML = pi; $('ytMPlay').innerHTML = pi; }
-    $('ytSw').innerHTML = (YT.audio ? YIC.vid + 'Cambiar a video' : YIC.note + 'Cambiar a audio');
-    $('ytm').classList.toggle('audio', YT.audio);
     var saved = ls.get('cp-yt-saved') === '1'; $('ytAdd').innerHTML = saved ? YIC.added : YIC.add; $('ytAdd').classList.toggle('on', saved);
-    $('ytShuf').classList.toggle('on', YT.shuffle); $('ytRep').classList.toggle('on', YT.rep > 0); $('ytRep').classList.toggle('one', YT.rep === 2);
     var ni = ytNextIdx(i), nx = chs[ni];
     var nxHtml = nx ? '<span class="yt-nth" style="background:linear-gradient(150deg,' + nx.art[0] + ',' + nx.art[2] + ')"></span><span class="grow"><b>' + esc(nx.place) + '</b><span>Big Buck Bunny · Cap. ' + (ni + 1) + ' · ' + C.fmt(nx.from) + '</span></span>' : '<span class="grow"><b>Fin de la fila</b><span>Activa repetir para volver a empezar</span></span>';
     if ($('ytNx')._h !== nxHtml) { $('ytNx')._h = nxHtml; $('ytNx').innerHTML = nxHtml; }
     if (!$('ytAbout')._d) { var m = MV.bunny || {}, fb = m.fallback || {}; $('ytAbout')._d = 1; $('ytAbout').innerHTML = '<div class="yt-abg" style="background-image:url(' + ((C.BUNNY && C.BUNNY.poster) || '') + ')"></div><div class="yt-ain"><b>Acerca del corto</b><p>' + esc(fb.overview || '') + '</p><button data-act="ytInfo">Ver información y datos curiosos</button></div>'; }
-    /* video espejo, silenciado, sincronizado con la TV */
-    var v = $('ytVid');
-    if (!YT.audio && YT.open) {
-      try { if (Math.abs((v.currentTime || 0) - p) > 0.8 && YT.drag == null) v.currentTime = p; if (playing && v.paused) { var pp = v.play(); if (pp && pp.catch) pp.catch(function () {}); } if (!playing && !v.paused) v.pause(); } catch (e) { /* ignore */ }
-    } else if (!v.paused) v.pause();
     /* repetir uno: vuelve al inicio del capítulo; repetir todo: vuelve al inicio antes de que termine */
     if (playing && YT.drag == null && !(S.ytSeekAt && Date.now() - S.ytSeekAt < 2000)) {
       if (YT.rep === 2 && ch.to && p >= ch.to - 0.6) ytGo(ch.from);
@@ -415,7 +409,7 @@
   function ytGo(p) { S.ytSeekAt = Date.now(); S.ytSeekP = p; send({ t: 'seekTo', p: p }); ytPaint(); }
   function ytNext() { var i = ytCh(ytPos()), n = ytNextIdx(i); S.ytShufNext = null; if (n < 0) { toast('Es el último capítulo'); return; } ytGo(ytChs()[n].from + 0.05); buzz(); }
   function ytPrev(swipe) { var p = ytPos(), i = ytCh(p), ch = ytChs()[i]; if (!swipe && p - ch.from > 3) { ytGo(ch.from + 0.05); } else ytGo(ytChs()[Math.max(0, i - 1)].from + 0.05); buzz(); }
-  function ytMin() { YT.open = false; YT.min = true; $('ytm').hidden = true; document.body.classList.remove('yt-on'); $('ytMini').hidden = S.tab !== 'control'; try { $('ytVid').pause(); } catch (e) { /* ignore */ } buzz(); }
+  function ytMin() { YT.open = false; YT.min = true; $('ytm').hidden = true; document.body.classList.remove('yt-on'); $('ytMini').hidden = S.tab !== 'control'; buzz(); }
   function ytExpand() { YT.min = false; YT.open = true; $('ytMini').hidden = true; $('ytm').hidden = false; document.body.classList.add('yt-on'); $('ytm').classList.remove('in'); void $('ytm').offsetWidth; $('ytm').classList.add('in'); ytPaint(); }
   function ytQueueSheet() {
     var chs = ytChs(), cur = ytCh(ytPos()), h = '<p class="eyebrow">A continuación</p><h2>Fila de Big Buck Bunny</h2><p class="sub">' + (YT.shuffle ? 'Aleatorio activado' : 'En orden') + (YT.rep ? ' · ' + (YT.rep === 2 ? 'Repetir este capítulo' : 'Repetir todo') : '') + '</p><div class="mv-list" style="margin-top:12px">';
