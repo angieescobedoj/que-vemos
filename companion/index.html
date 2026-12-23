@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.21">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.21">
+<link rel="manifest" href="manifest.webmanifest?v=8.22">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.22">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1302,6 +1302,44 @@ body.yt-on{overflow:hidden}
 .ytm .yt-track{margin-top:20px}
 .ytm .yt-row2{margin-top:8px}
 .ytm .yt-ctl .yt-ic.sm{color:#fff}
+
+/* v8.22 · Big Buck Bunny: sin portada; la información y los momentos van dentro del reproductor (estilo oscuro) */
+.ytm .yt-head{position:sticky;top:0;z-index:3;background:color-mix(in srgb,var(--yt-a,#1E3A1E) 55%,#0F0F0F)}
+.ytm .yt-body{padding-top:8px}
+.ytm .yt-track{margin-top:8px}
+.ytm .yt-track .yt-th{width:64px;height:64px}
+#ytFeed:not(:empty){margin-top:20px;display:flex;flex-direction:column;gap:12px}
+.ytm .ndsheet{position:static!important;background:rgba(255,255,255,.08)!important;color:#fff!important;border-radius:16px!important;padding:16px!important;margin:0!important;box-shadow:none!important}
+.ytm .yt-info .ndsheet{background:transparent!important;padding:0!important}
+.ytm .ndsheet > *{opacity:1!important;transform:none!important;animation:none!important}
+.ytm .ndsheet.nd-news{border-bottom:0!important;margin-bottom:0!important}
+.ytm .ndsheet h2,.ytm .nd-news h2{color:#fff!important}
+.ytm .sub,.ytm .mvx-also,.ytm .nd-tag{color:rgba(255,255,255,.6)!important}
+.ytm .mvx-syn{color:rgba(255,255,255,.85)}
+.ytm .mvx-stats{background:rgba(255,255,255,.08)}
+.ytm .mvx-stats > div + div{border-left-color:rgba(255,255,255,.12)}
+.ytm .mvx-stats small,.ytm .mvx-person small,.ytm .mvx-ahead span{color:rgba(255,255,255,.6)}
+.ytm .mvx-stats b,.ytm .mvx-person b,.ytm .mvx-ahead b,.ytm .mvx-h{color:#fff}
+.ytm .mvx-stats b i{color:rgba(255,255,255,.6)}
+.ytm .mvx-av{background-color:rgba(62,166,255,.18);color:#3EA6FF}
+.ytm .mvx-actor{border-bottom-color:rgba(255,255,255,.1)}
+.ytm .mvx-films span{background:rgba(255,255,255,.08)}
+.ytm .mvx-films b{color:#fff}.ytm .mvx-films small{color:rgba(255,255,255,.6)}
+.ytm .mvx-q{color:#3EA6FF}
+.ytm .mv-list .opt{background:rgba(255,255,255,.06)!important;color:#fff!important}
+.ytm .mv-list .opt .t{color:#fff!important}.ytm .mv-list .opt .s{color:rgba(255,255,255,.6)!important}
+.ytm .mv-list .ic{background:rgba(255,255,255,.1)!important;color:#fff!important}
+.ytm .mv-list .dots{color:#fff!important}
+.ytm .mv-rec b{color:#fff!important}.ytm .mv-rec small{color:rgba(255,255,255,.6)!important}
+.ytm .mvx-rate button{color:rgba(255,255,255,.25)}.ytm .mvx-rate button.on{color:#F5A623}
+.ytm .mvx-rate span{color:rgba(255,255,255,.7)}
+.ytm .mvx-cast,.ytm .mvx-films,.ytm .nd-news .mv-recs{margin:0 -16px;padding:0 16px 4px}
+.ytm .yt-info{padding:16px}
+.yt-sec{font-size:18px;line-height:24px;font-weight:700;color:#fff;margin:0 0 12px}
+.ytm .yt-song{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:4}
+.ytm:has(.yt-song:not([hidden])) .yt-body{padding-bottom:96px}
+.ytm .mv-list .dots{background:transparent!important;color:#fff!important}
+.ytm .yt-x[hidden],.ytm .yt-sp[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -1451,12 +1489,12 @@ body.yt-on{overflow:hidden}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.21"></script>
-<script src="../src/services/firestore-rest.js?v=8.21"></script>
-<script src="tmdb.js?v=8.21"></script>
-<script src="content.js?v=8.21"></script>
-<script src="logos.js?v=8.21"></script>
-<script src="store.js?v=8.21"></script>
-<script src="phone.js?v=8.21"></script>
+<script src="../src/services/http.js?v=8.22"></script>
+<script src="../src/services/firestore-rest.js?v=8.22"></script>
+<script src="tmdb.js?v=8.22"></script>
+<script src="content.js?v=8.22"></script>
+<script src="logos.js?v=8.22"></script>
+<script src="store.js?v=8.22"></script>
+<script src="phone.js?v=8.22"></script>
 </body>
 </html>

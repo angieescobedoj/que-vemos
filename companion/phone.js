@@ -318,9 +318,8 @@
   function ytBuild() {
     if (YT.built) return; YT.built = true;
     var el = document.createElement('div'); el.id = 'ytm'; el.className = 'ytm'; el.hidden = true;
-    el.innerHTML = '<div class="yt-head"><span class="yt-ic"></span><p>Reproduciendo desde<b>Recomendaciones para ti</b></p><button class="yt-ic" data-act="ytMore" aria-label="Más opciones">' + YIC.more + '</button></div>' +
-      '<div class="yt-media" id="ytMedia"><div class="yt-art" id="ytArt"></div>' +
-      '<span class="yt-rip l" id="ytRipL">« 10 s</span><span class="yt-rip r" id="ytRipR">10 s »</span></div>' +
+    el.innerHTML = '<div class="yt-head"><button class="yt-ic yt-x" data-act="ytClose" aria-label="Cerrar" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><span class="yt-ic yt-sp"></span><p>Reproduciendo desde<b>Recomendaciones para ti</b></p><button class="yt-ic" data-act="ytMore" aria-label="Más opciones">' + YIC.more + '</button></div>' +
+      '<div class="yt-media" id="ytMedia" hidden><div class="yt-art" id="ytArt"></div><span class="yt-rip l" id="ytRipL"></span><span class="yt-rip r" id="ytRipR"></span></div>' +
       '<div class="yt-body">' +
       '<div class="yt-track"><span class="yt-th" id="ytTh"></span><span class="grow"><b id="ytT"></b><span id="ytS"></span></span><button class="yt-ic yt-add" data-act="ytSave" id="ytAdd" aria-label="Guardar"></button></div>' +
       '<div class="yt-prog" id="ytProg"><div class="yt-bar"><i id="ytFill"></i><b id="ytKnob"></b></div><div class="yt-tm"><span id="ytPos">0:00</span><span id="ytDur">0:00</span></div></div>' +
@@ -328,8 +327,9 @@
       '<button class="yt-play" data-key="PLAY" id="ytPlay" aria-label="Reproducir o pausar"></button><button class="yt-ic md" data-key="FF" aria-label="Adelantar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5v11l7.7-5.5zM12.5 6.5v11l7.7-5.5z" fill="currentColor"/></svg></button>' +
       '<button class="yt-ic sm" data-act="voice" aria-label="Control por voz"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
       '<div class="yt-row2"><button class="yt-ic sm" data-key="BACK" aria-label="Regresar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5L4.5 12 9 16.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12h10a4.5 4.5 0 0 1 4.5 4.5V18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="yt-ic sm" data-cmd="home" aria-label="Inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="grow"></span><button class="yt-ic sm" data-vol="-10" aria-label="Bajar volumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 12h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="yt-ic sm" data-vol="10" aria-label="Subir volumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 12h5M18 9.5v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
+      '<div id="ytFeed"></div>' +
       '<div class="yt-card"><div class="yt-ch"><b>A continuación</b><button data-act="ytQueue">Abrir la fila</button></div><button class="yt-nx" data-act="ytNext" id="ytNx"></button></div>' +
-      '<div class="yt-card yt-about" id="ytAbout"></div></div>';
+      '<div class="yt-card yt-info" id="ytInfoBox"></div></div><div class="nd-song yt-song" id="ytSong" hidden></div>';
     document.body.appendChild(el);
     var mini = document.createElement('div'); mini.id = 'ytMini'; /* v8.21 · sin mini reproductor: no hay control intermedio */ mini.className = 'yt-mini'; mini.hidden = true;
     mini.innerHTML = '<button class="yt-mx" data-act="ytExpand"><span class="yt-th" id="ytMTh"></span><span class="grow"><b>Big Buck Bunny</b><span id="ytMS"></span></span></button><button class="yt-ic" data-key="PLAY" id="ytMPlay" aria-label="Reproducir o pausar"></button><i class="yt-mbar" id="ytMBar"></i>';
@@ -362,17 +362,32 @@
     function end() { if (YT.drag == null) return; send({ t: 'seekTo', p: Math.round(YT.drag * 10) / 10 }); S.ytSeekAt = Date.now(); S.ytSeekP = YT.drag; YT.drag = null; pr.classList.remove('drag'); buzz(); }
     pr.addEventListener('pointerup', end); pr.addEventListener('pointercancel', end);
   }
+  /* v8.22 · lo que en Los Pecadores va en la pantalla de información, aquí vive dentro del reproductor:
+     respuestas por voz y final (lo más nuevo arriba), luego capítulos y «Acerca del corto» (sinopsis, datos, personajes) */
+  function ytFeed() {
+    var f = $('ytFeed'); if (!f) return; YT.fed = true;
+    S.newsQuiet = true; try { newsRefresh(); } finally { S.newsQuiet = false; }
+    f.innerHTML = newsHtml();
+    var d = MVD.bunny || null;
+    $('ytInfoBox').innerHTML = '<div class="sheet ndsheet mvx"><p class="yt-sec">Acerca del corto</p>' + mvTopHtml('bunny', d) + '</div>';
+    if (!d && !YT.loading) { YT.loading = true; mvLoad('bunny', function () { YT.loading = false; ytFeed(); }); }
+  }
+  function ytToFeed() { var f = $('ytFeed'), m = $('ytm'); if (!f || !m) return; var top = f.offsetTop - 64; try { m.scrollTo({ top: top, behavior: 'smooth' }); } catch (e) { m.scrollTop = top; } }
   function ytPos() { return (S.ytSeekAt && Date.now() - S.ytSeekAt < 1500) ? S.ytSeekP + (Date.now() - S.ytSeekAt) / 1000 : pos(); }
   function ytSync(r) {
     var on = mvKind(r) === 'bunny' && !S.fake && newsMode();
     if (on) {
       ytBuild();
+      if (YT.ended) { YT.ended = false; document.querySelector('#ytm .yt-x').hidden = true; document.querySelector('#ytm .yt-sp').hidden = false; $('ytm').querySelector('.yt-head p').innerHTML = 'Reproduciendo desde<b>Recomendaciones para ti</b>'; }
       if (!YT.open && !YT.min) { YT.open = true; S.ytK = (S.ytK || 0) + 1; }
       YT.open = true; YT.min = false; $('ytm').hidden = false; $('ytMini').hidden = true;
       document.body.classList.toggle('yt-on', YT.open);
       ytPaint();
+    } else if (YT.built && YT.open && S.news[0] && S.news[0].name === 'mv-end' && S.cardKind === 'bunny') {
+      /* terminó: el final se queda dentro del reproductor (sin pantalla extra) hasta que lo cierres con ✕ */
+      if (!YT.ended) { YT.ended = true; document.querySelector('#ytm .yt-x').hidden = false; document.querySelector('#ytm .yt-sp').hidden = true; $('ytm').querySelector('.yt-head p').innerHTML = 'Terminó en la TV<b>Big Buck Bunny</b>'; ndSongHide(); ytFeed(); setTimeout(ytToFeed, 150); }
     } else if (YT.built && (YT.open || YT.min)) {
-      YT.open = YT.min = false; $('ytm').hidden = true; $('ytMini').hidden = true; document.body.classList.remove('yt-on');
+      YT.open = YT.min = false; YT.fed = false; $('ytm').hidden = true; $('ytMini').hidden = true; document.body.classList.remove('yt-on');
       /* saliste con Inicio o Regresar: la tarjeta solo se queda si dejó el final */
       if (!(S.news[0] && S.news[0].name === 'mv-end')) { S.news = []; if (S.ndKind === 'bunny') closeNowDetail(); renderNow(r); }
     }
@@ -380,6 +395,7 @@
   function ytPaint() {
     if (!YT.built || (!YT.open && !YT.min)) return;
     var r = S.room || {}, playing = !!(r.now ? r.now.playing : r.playing), dur = ytDur(), p = YT.drag != null ? YT.drag : Math.max(0, Math.min(dur, ytPos()));
+    if (YT.ended) p = dur;
     var chs = ytChs(), i = ytCh(p), ch = chs[i] || {}, art = ch.art || ['#3E7A3A', '#1A2A1A', '#0F0F0F'];
     $('ytm').style.setProperty('--yt-a', art[1]);
     $('ytFill').style.width = (p / dur * 100) + '%'; $('ytKnob').style.left = (p / dur * 100) + '%';
@@ -392,7 +408,7 @@
     var ni = ytNextIdx(i), nx = chs[ni];
     var nxHtml = nx ? '<span class="yt-nth" style="background:linear-gradient(150deg,' + nx.art[0] + ',' + nx.art[2] + ')"></span><span class="grow"><b>' + esc(nx.place) + '</b><span>Big Buck Bunny · Cap. ' + (ni + 1) + ' · ' + C.fmt(nx.from) + '</span></span>' : '<span class="grow"><b>Fin de la fila</b><span>Activa repetir para volver a empezar</span></span>';
     if ($('ytNx')._h !== nxHtml) { $('ytNx')._h = nxHtml; $('ytNx').innerHTML = nxHtml; }
-    if (!$('ytAbout')._d) { var m = MV.bunny || {}, fb = m.fallback || {}; $('ytAbout')._d = 1; $('ytAbout').innerHTML = '<div class="yt-abg" style="background-image:url(' + ((C.BUNNY && C.BUNNY.poster) || '') + ')"></div><div class="yt-ain"><b>Acerca del corto</b><p>' + esc(fb.overview || '') + '</p><button data-act="ytInfo">Ver información y datos curiosos</button></div>'; }
+    if (!YT.fed) ytFeed();
     /* repetir uno: vuelve al inicio del capítulo; repetir todo: vuelve al inicio antes de que termine */
     if (playing && YT.drag == null && !(S.ytSeekAt && Date.now() - S.ytSeekAt < 2000)) {
       if (YT.rep === 2 && ch.to && p >= ch.to - 0.6) ytGo(ch.from);
@@ -419,6 +435,7 @@
   function ytAct(act, el) {
     if (act === 'ytMin') ytMin();
     else if (act === 'ytExpand') ytExpand();
+    else if (act === 'ytClose') { YT.ended = false; YT.open = false; YT.fed = false; $('ytm').hidden = true; document.body.classList.remove('yt-on'); document.querySelector('#ytm .yt-x').hidden = true; document.querySelector('#ytm .yt-sp').hidden = false; $('ytm').querySelector('.yt-head p').innerHTML = 'Reproduciendo desde<b>Recomendaciones para ti</b>'; S.news = []; renderNow(S.room); }
     else if (act === 'ytAudio') { YT.audio = !YT.audio; ytPaint(); toast(YT.audio ? 'Modo audio: se ve la portada' : 'Modo video'); }
     else if (act === 'ytSave') { var sv = ls.get('cp-yt-saved') === '1'; ls.set('cp-yt-saved', sv ? '0' : '1'); buzz(); ytPaint(); toast(sv ? 'Se quitó de tu biblioteca' : 'Guardado en tu biblioteca'); }
     else if (act === 'ytShuf') { YT.shuffle = !YT.shuffle; S.ytShufNext = null; ytPaint(); toast(YT.shuffle ? 'Aleatorio activado' : 'Aleatorio desactivado'); }
@@ -433,7 +450,7 @@
     else if (act === 'ytShare') { var url = 'https://www.bigbuckbunny.org'; if (navigator.share) { try { navigator.share({ title: 'Big Buck Bunny', url: url }).catch(function () {}); } catch (e) { /* ignore */ } } else { openSheet('ytq', '<h2>Compartir</h2><div class="mv-list" style="margin-top:12px"><button class="opt" data-act="ytCopy"><span class="ic">🔗</span><span class="grow"><span class="t">Copiar enlace</span></span></button><button class="opt" data-act="ytCopy"><span class="ic">💬</span><span class="grow"><span class="t">WhatsApp</span></span></button><button class="opt" data-act="ytCopy"><span class="ic">✉️</span><span class="grow"><span class="t">Mensajes</span></span></button></div>'); } }
     else if (act === 'ytCopy') { closeSheet(); try { navigator.clipboard.writeText('https://www.bigbuckbunny.org'); } catch (e) { /* ignore */ } toast('Enlace copiado'); }
     else if (act === 'ytMore') openSheet('ytq', '<h2>Big Buck Bunny</h2><div class="mv-list" style="margin-top:12px"><button class="opt" data-act="ytSave"><span class="ic">＋</span><span class="grow"><span class="t">' + (ls.get('cp-yt-saved') === '1' ? 'Quitar de tu biblioteca' : 'Guardar en tu biblioteca') + '</span></span></button><button class="opt" data-act="ytInfo"><span class="ic">ℹ</span><span class="grow"><span class="t">Información y datos curiosos</span></span></button><button class="opt" data-act="ytQueue"><span class="ic">☰</span><span class="grow"><span class="t">Ver la fila de capítulos</span></span></button><button class="opt" data-act="ytShare"><span class="ic">↗</span><span class="grow"><span class="t">Compartir</span></span></button><button class="opt" data-cmd="home"><span class="ic">⏹</span><span class="grow"><span class="t">Dejar de ver en la TV</span></span></button></div><p class="sub" style="margin-top:12px">' + esc((C.BUNNY && C.BUNNY.credit) || '') + '</p>');
-    else if (act === 'ytInfo') { closeSheet(); openNowDetail(); }
+    else if (act === 'ytInfo') { closeSheet(); var ib = $('ytInfoBox'); if (ib) { try { $('ytm').scrollTo({ top: ib.offsetTop - 64, behavior: 'smooth' }); } catch (e) { $('ytm').scrollTop = ib.offsetTop - 64; } } }
     else return false;
     return true;
   }
@@ -989,7 +1006,7 @@
     if (song && p >= sc[i].from + 1 && S.songSeen.t !== song.t) { S.songSeen.t = song.t; ndSongShow(k, song); }
   }
   function ndSongShow(k, song) {
-    var el = $('ndSong'); if (!el) return;
+    var el = (k === 'bunny' && YT.open && $('ytSong')) ? $('ytSong') : $('ndSong'); if (!el) return;
     var ix = mvSongIdx(k, song);
     el.innerHTML = '<span class="nds-eq"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></span><span class="nds-tx"><small>Está sonando</small><b>' + esc(song.t) + '</b><span>' + esc(song.a) + '</span></span>' +
       '<button class="nd-ic' + (songSaved(song) ? ' on' : '') + '" data-ndlike="' + k + ':' + ix + '" aria-label="Guardar">' + HEART + '</button><button class="nd-ic" data-mvmore="' + k + ':' + ix + '" aria-label="Abrir en otras apps">' + DOTS + '</button>';
@@ -997,7 +1014,7 @@
     $('nowDetail').classList.add('has-song');
     if (ndOpenNow()) buzz();
   }
-  function ndSongHide() { var el = $('ndSong'); if (el) el.hidden = true; $('nowDetail').classList.remove('has-song'); }
+  function ndSongHide() { var el = $('ndSong'); if (el) el.hidden = true; if ($('ytSong')) $('ytSong').hidden = true; $('nowDetail').classList.remove('has-song'); }
   setInterval(function () { if (!mvKind(S.room)) { if ($('ndSong') && !$('ndSong').hidden) ndSongHide(); } else if (S.songSeen && S.songSeen.key !== S.newsKey) ndSongHide(); }, 1000);
   setInterval(mvSongWatch, 1000);
   /* barra de progreso de los controles de película */
@@ -1038,7 +1055,7 @@
     if (!newsMode()) { openSheet('vask', html); return; }
     putNews((kind === 'actor' ? 'vactor-' : 'vloc-') + S.askN, html, kind === 'actor' ? 'Quién sale en esta escena' : 'Locación de la escena');
     send({ t: 'peek', what: kind === 'actor' ? 'quién sale en esta escena' : 'dónde es esta escena' });
-    setTimeout(function () { if (!ndOpenNow() && S.cardKind === k) openNowDetail(); else if (ndOpenNow()) ndToNewest(); }, 900);
+    setTimeout(function () { if (k === 'bunny' && YT.open) return; if (!ndOpenNow() && S.cardKind === k) openNowDetail(); else if (ndOpenNow()) ndToNewest(); }, 900);
   }
   /* al terminar: calificar, todas las canciones, datos curiosos y películas recomendadas */
   function mvEndMovieHtml(k, d) {
@@ -1410,6 +1427,7 @@
     if (fresh) { it.late = ndOpenNow(); it.unread = true; it.hot = true; newsPing(); }
     if (S.news.length > 6) S.news.length = 6;
     paintNews();
+    if (YT.open && S.cardKind === 'bunny' && !S.newsQuiet) { ytFeed(); if (fresh && !NEWS_BASE[name]) setTimeout(ytToFeed, 150); }
     if (ndOpenNow() && !S.newsQuiet) { var l = $('ndList'), st = l.scrollTop; $('nowDetail').classList.add('nd-still'); ndFill(S.ndKind, MVD[S.ndKind] || null); l.scrollTop = st; if (fresh) ndToNewest(); }
   }
   /* v7.93 · cada momento ilumina y sacude la tarjeta, y vibra el celular */
