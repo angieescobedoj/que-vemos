@@ -252,7 +252,7 @@
     var po = d && d.poster_path ? 'url(' + TP + 'w342' + d.poster_path + ')' : (n.image ? 'url("' + n.image + '")' : '');
     $('ndPo').style.backgroundImage = po; $('ndBg').style.backgroundImage = n.image ? 'url("' + n.image + '")' : po;
     newsRefresh();
-    $('ndList').innerHTML = ndListHtml(k, d);
+    $('ndList').innerHTML = ndListHtml(k, d); paintPlatLogos($('ndList'));
     var kids = $('ndList').querySelectorAll('.ndsheet > *');
     for (var ki = 0; ki < kids.length; ki++) kids[ki].style.setProperty('--i', Math.min(ki, 14));
   }
@@ -321,7 +321,7 @@
   function ytBuild() {
     if (YT.built) return; YT.built = true;
     var el = document.createElement('div'); el.id = 'ytm'; el.className = 'ytm'; el.hidden = true;
-    el.innerHTML = '<div class="yt-head"><button class="yt-ic yt-x" data-act="ytClose" aria-label="Cerrar" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><span class="yt-ic yt-sp"></span><p>Reproduciendo desde<b>Recomendaciones para ti</b></p><button class="yt-ic" data-act="ytMore" aria-label="Más opciones">' + YIC.more + '</button></div>' +
+    el.innerHTML = '<div class="yt-head"><button class="yt-ic yt-x" data-act="ytClose" aria-label="Cerrar" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><span class="yt-ic yt-sp"></span><p>Reproduciendo desde<b>Recomendaciones para ti</b></p><span class="yt-ic"></span></div>' +
       '<div class="yt-media" id="ytMedia" hidden><div class="yt-art" id="ytArt"></div><span class="yt-rip l" id="ytRipL"></span><span class="yt-rip r" id="ytRipR"></span></div>' +
       '<div class="yt-body">' +
       '<div class="yt-track"><span class="yt-th" id="ytTh"></span><span class="grow"><b id="ytT"></b><span id="ytS"></span></span><button class="yt-ic yt-add" data-act="ytSave" id="ytAdd" aria-label="Guardar"></button></div>' +
@@ -331,7 +331,7 @@
       '<button class="yt-ic sm" data-act="voice" aria-label="Control por voz"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
       '<div class="yt-row2"><button class="yt-ic sm" data-key="BACK" aria-label="Regresar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5L4.5 12 9 16.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12h10a4.5 4.5 0 0 1 4.5 4.5V18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="yt-ic sm" data-cmd="home" aria-label="Inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="grow"></span><button class="yt-ic sm" data-vol="-10" aria-label="Bajar volumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 12h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="yt-ic sm" data-vol="10" aria-label="Subir volumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 12h5M18 9.5v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
       '<div id="ytFeed"></div>' +
-      '<div class="yt-card"><div class="yt-ch"><b>A continuación</b></div><button class="yt-nx" data-act="ytNext" id="ytNx"></button></div>' +
+      '<div class="yt-card" hidden><button class="yt-nx" id="ytNx"></button></div>' +
       '<div class="yt-card yt-info" id="ytInfoBox"></div></div><div class="nd-song yt-song" id="ytSong" hidden></div>';
     document.body.appendChild(el);
     var mini = document.createElement('div'); mini.id = 'ytMini'; /* v8.21 · sin mini reproductor: no hay control intermedio */ mini.className = 'yt-mini'; mini.hidden = true;
@@ -369,7 +369,7 @@
   function ytFeed() {
     var f = $('ytFeed'); if (!f) return; YT.fed = true;
     S.newsQuiet = true; try { newsRefresh(); } finally { S.newsQuiet = false; }
-    f.innerHTML = newsHtml();
+    f.innerHTML = newsHtml(); paintPlatLogos(f);
     var k = ytK(), d = MVD[k] || null;
     if (k === 'match') { $('ytInfoBox').innerHTML = '<p class="yt-sec">Acerca del partido</p>' + ndBaseHtml('match', null); return; }
     $('ytInfoBox').innerHTML = '<div class="sheet ndsheet mvx"><p class="yt-sec">' + (k === 'bunny' ? 'Acerca del corto' : k === 'friends' ? 'Acerca del episodio' : 'Acerca de la película') + '</p>' + mvTopHtml(k, d) + '</div>';
@@ -419,7 +419,7 @@
     if (ytLive()) { var mc = S.room && S.room.matchStart ? mck() : { label: '', score: [0, 0] }, M = C.MATCH || {}; $('ytPos').textContent = mc.label; $('ytDur').innerHTML = '<span class="yt-live">● EN VIVO</span>'; }
     else { $('ytPos').textContent = C.fmt(Math.floor(p)); $('ytDur').textContent = C.fmt(dur); }
     $('ytT').textContent = ytName(); $('ytMT').textContent = ytName(); $('ytS').textContent = !ytLive() && MOVK[ytK()] ? ytMeta(ytK()) : ytLive() ? (M.home ? M.home.name : '') + ' ' + mc.score[0] + '–' + mc.score[1] + ' ' + (M.away ? M.away.name : '') + ' · ' + mc.label : chs.length ? (ch.place || '') + ' · Escena ' + (i + 1) + ' de ' + chs.length : ((S.cardNow && S.cardNow.subtitle) || '');
-    document.querySelector('#ytm .yt-card').hidden = !chs.length;
+
     var th = 'url(' + ytPoster() + ')'; $('ytTh').style.backgroundImage = th; $('ytMTh').style.backgroundImage = th;
     $('ytMS').textContent = ch.place || 'Blender Foundation'; $('ytMBar').style.width = (p / dur * 100) + '%';
     var pi = playing ? YIC.pause : YIC.play; if ($('ytPlay')._p !== playing) { $('ytPlay')._p = playing; $('ytPlay').innerHTML = pi; $('ytMPlay').innerHTML = pi; }
@@ -1048,11 +1048,11 @@
   /* activo (control por voz): quién sale en esta escena y en qué películas ha salido */
   function mvActorHtml(k, q) {
     var scs = mvScenes(k), sc = scs[mvSceneAt(k, pos())], m = MV[k], people = m.people || {};
-    var h = '<p class="mvx-q">«' + esc(q) + '»</p><h2>En esta escena · ' + C.fmt(Math.floor(pos())) + '</h2><p class="sub">' + esc(sc.loc ? sc.loc.name : sc.place) + '</p>';
+    var h = '';
     for (var i = 0; i < sc.cast.length; i++) {
       var who = sc.cast[i][1], films = people[who] || [], anim = !who;
       h += '<div class="mvx-actor"><div class="mvx-ahead">' + avatar(who || sc.cast[i][0], 'mvx-av lg', k) + '<div><b>' + esc(who || sc.cast[i][0]) + '</b><span>' + (anim ? 'Personaje animado' : 'como ' + esc(sc.cast[i][0])) + '</span></div></div>';
-      if (films.length) { h += '<p class="mvx-also">También lo viste en</p><div class="mvx-films">'; for (var f = 0; f < films.length; f++) h += '<span><b>' + esc(films[f][0]) + '</b><small>' + esc(films[f][1]) + '</small></span>'; h += '</div>'; }
+      if (films.length) { h += '<p class="mvx-also">También lo viste en</p><div class="mvx-films">'; for (var f = 0; f < films.length; f++) { var pl = PLAT[films[f][0]]; h += (pl ? '<button class="mvx-film" data-app="' + pl + '">' : '<span class="mvx-film">') + '<b>' + esc(films[f][0]) + '</b><small>' + esc(films[f][1]) + '</small>' + (pl ? '<em class="mvx-pl"><i class="mvx-pli" data-plogo="' + pl + '"></i>' + esc(APP_NAMES[pl] || pl) + '</em>' : '<em class="mvx-pl off">No disponible en tus apps</em>') + (pl ? '</button>' : '</span>'); } h += '</div>'; }
       else if (anim) h += (i === sc.cast.length - 1 && m.animNote ? '<p class="mvx-also" style="text-transform:none;letter-spacing:0;font-weight:600">' + esc(m.animNote) + '</p>' : '');
       else if (!m.tv) h += '<p class="mvx-also">' + esc(mvTitle(k)) + ' es su debut en el cine</p>';
       h += '</div>';
@@ -1060,6 +1060,21 @@
     return h;
   }
   /* activo (control por voz): la locación de la escena y sus datos curiosos */
+  /* v8.27 · en qué plataforma está cada película del actor (ilustrativo: la disponibilidad cambia por país y fecha) */
+  var PLAT = {
+    'Pantera Negra': 'disney', 'Avengers: Endgame': 'disney', 'Iron Man': 'disney', 'Thor': 'disney', 'Capitán América: Un nuevo mundo': 'disney',
+    'Falcon y el Soldado del Invierno (serie)': 'disney', 'Deadpool & Wolverine': 'disney', 'Loki (serie)': 'disney', 'Thunderbolts*': 'disney',
+    'Los 4 Fantásticos: Primeros pasos': 'disney', 'Hawkeye (serie)': 'disney', 'Up: Una aventura de altura (voz)': 'disney', 'The Mandalorian (serie)': 'disney',
+    'The Batman': 'max', 'Furiosa': 'max', 'Sherlock Holmes': 'max', 'Malcolm X': 'max', 'The Last of Us (serie)': 'max',
+    'Tyler Rake': 'netflix', 'Da 5 Bloods': 'netflix', 'The Crown (serie)': 'netflix', 'His House': 'netflix',
+    'Creed III': 'prime', 'Till': 'prime', 'Get Shorty': 'prime',
+    'Gladiador II': 'paramount', 'Misión imposible: Repercusión': 'paramount', 'Bumblebee': 'paramount', 'Temple de acero': 'paramount',
+    'Napoleón': 'appletv'
+  };
+  function paintPlatLogos(root) {
+    var is = (root || document).querySelectorAll('[data-plogo]');
+    for (var i = 0; i < is.length; i++) { if (is[i]._d) continue; var im = CP.logos.img(is[i].getAttribute('data-plogo'), 'w92', 'logo'); if (im) { is[i]._d = 1; is[i].innerHTML = im; } }
+  }
   function mvLocHtml(k, q) {
     var scs = mvScenes(k), sc = scs[mvSceneAt(k, pos())], L = sc.loc || { name: sc.place, when: '', facts: [] }, art = sc.art || ['#333', '#222', '#111'], h = '<p class="mvx-q">«' + esc(q) + '»</p>';
     h += '<div class="mvx-loc" style="background:linear-gradient(150deg,' + art[0] + ',' + art[1] + ' 60%,' + art[2] + ')"><span class="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21z" fill="currentColor"/><circle cx="12" cy="10" r="2.4" fill="#000" opacity=".35"/></svg></span><b>' + esc(L.name) + '</b><small>' + esc(L.when) + '</small></div>';
@@ -1479,7 +1494,8 @@
     /* v7.99 · lo más reciente queda hasta arriba */
     for (var i = 0; i < S.news.length; i++) {
       var it = S.news[i]; if (NEWS_BASE[it.name]) continue;
-      h += '<div class="sheet ndsheet nd-news' + (/^(match|mgoal|mht)$/.test(it.name) ? ' sport' : '') + '"><p class="nd-tag">' + (it.hot ? '<span>Nuevo</span>' : '') + esc(it.label) + '</p>' + it.html + '</div>';
+      var actr = /^vactor/.test(it.name);
+      h += '<div class="sheet ndsheet nd-news' + (/^(match|mgoal|mht)$/.test(it.name) ? ' sport' : '') + '">' + (actr ? '<p class="nd-ttl">¿Quién sale en esta escena?</p>' : '<p class="nd-tag">' + (it.hot ? '<span>Nuevo</span>' : '') + esc(it.label) + '</p>') + it.html + '</div>';
     }
     return h;
   }
