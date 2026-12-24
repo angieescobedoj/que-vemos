@@ -1076,9 +1076,9 @@
     for (var i = 0; i < is.length; i++) { if (is[i]._d) continue; var im = CP.logos.img(is[i].getAttribute('data-plogo'), 'w92', 'logo'); if (im) { is[i]._d = 1; is[i].innerHTML = im; } }
   }
   function mvLocHtml(k, q) {
-    var scs = mvScenes(k), sc = scs[mvSceneAt(k, pos())], L = sc.loc || { name: sc.place, when: '', facts: [] }, art = sc.art || ['#333', '#222', '#111'], h = '<p class="mvx-q">«' + esc(q) + '»</p>';
+    var scs = mvScenes(k), sc = scs[mvSceneAt(k, pos())], L = sc.loc || { name: sc.place, when: '', facts: [] }, art = sc.art || ['#333', '#222', '#111'], h = '';
     h += '<div class="mvx-loc" style="background:linear-gradient(150deg,' + art[0] + ',' + art[1] + ' 60%,' + art[2] + ')"><span class="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21z" fill="currentColor"/><circle cx="12" cy="10" r="2.4" fill="#000" opacity=".35"/></svg></span><b>' + esc(L.name) + '</b><small>' + esc(L.when) + '</small></div>';
-    h += '<p class="mvx-also">Datos curiosos de la locación</p><div class="mv-list">';
+    h += '<div class="mv-list" style="margin-top:12px">';
     for (var f = 0; f < L.facts.length; f++) h += '<div class="opt"><span class="ic">' + (f + 1) + '</span><span class="grow"><span class="t" style="font-weight:600">' + esc(L.facts[f]) + '</span></span></div>';
     return h + '</div>';
   }
@@ -1494,8 +1494,8 @@
     /* v7.99 · lo más reciente queda hasta arriba */
     for (var i = 0; i < S.news.length; i++) {
       var it = S.news[i]; if (NEWS_BASE[it.name]) continue;
-      var actr = /^vactor/.test(it.name);
-      h += '<div class="sheet ndsheet nd-news' + (/^(match|mgoal|mht)$/.test(it.name) ? ' sport' : '') + '">' + (actr ? '<p class="nd-ttl">¿Quién sale en esta escena?</p>' : '<p class="nd-tag">' + (it.hot ? '<span>Nuevo</span>' : '') + esc(it.label) + '</p>') + it.html + '</div>';
+      var actr = /^vactor/.test(it.name) ? '¿Quién sale en esta escena?' : /^vloc/.test(it.name) ? '¿Dónde es esta escena?' : '';
+      h += '<div class="sheet ndsheet nd-news' + (/^(match|mgoal|mht)$/.test(it.name) ? ' sport' : '') + '">' + (actr ? '<p class="nd-ttl">' + actr + '</p>' : '<p class="nd-tag">' + (it.hot ? '<span>Nuevo</span>' : '') + esc(it.label) + '</p>') + it.html + '</div>';
     }
     return h;
   }
