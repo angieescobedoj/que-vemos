@@ -314,7 +314,7 @@
   };
   function ytK() { return YT.k || 'bunny'; }
   function ytChs() { return mvScenes(ytK()); }
-  function ytDur() { return mvDur(ytK()) || 60; }
+  function ytDur() { return ytK() === 'match' ? 90 : (mvDur(ytK()) || 60); }
   function ytCh(p) { return mvSceneAt(ytK(), p == null ? pos() : p); }
   function ytName() { return mvTitle(ytK()) || (S.cardNow && S.cardNow.title) || ''; }
   function ytPoster() { var it = C.byId ? C.byId(ytK()) : null; return (S.cardNow && S.cardNow.image) || (it && it.poster) || ''; }
@@ -359,7 +359,7 @@
     /* barra de progreso: arrastrar para adelantar o regresar */
     var pr = $('ytProg');
     function at(e) { var b = pr.querySelector('.yt-bar').getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)); }
-    pr.addEventListener('pointerdown', function (e) { YT.drag = at(e) * ytDur(); try { pr.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } pr.classList.add('drag'); ytPaint(); });
+    pr.addEventListener('pointerdown', function (e) { if (ytLive()) { toast('Es una transmisión en vivo'); return; } YT.drag = at(e) * ytDur(); try { pr.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } pr.classList.add('drag'); ytPaint(); });
     pr.addEventListener('pointermove', function (e) { if (YT.drag != null) { YT.drag = at(e) * ytDur(); ytPaint(); } });
     function end() { if (YT.drag == null) return; send({ t: 'seekTo', p: Math.round(YT.drag * 10) / 10 }); S.ytSeekAt = Date.now(); S.ytSeekP = YT.drag; YT.drag = null; pr.classList.remove('drag'); buzz(); }
     pr.addEventListener('pointerup', end); pr.addEventListener('pointercancel', end);
@@ -371,17 +371,23 @@
     S.newsQuiet = true; try { newsRefresh(); } finally { S.newsQuiet = false; }
     f.innerHTML = newsHtml();
     var k = ytK(), d = MVD[k] || null;
+    if (k === 'match') { $('ytInfoBox').innerHTML = '<p class="yt-sec">Acerca del partido</p>' + ndBaseHtml('match', null); return; }
     $('ytInfoBox').innerHTML = '<div class="sheet ndsheet mvx"><p class="yt-sec">' + (k === 'bunny' ? 'Acerca del corto' : k === 'friends' ? 'Acerca del episodio' : 'Acerca de la película') + '</p>' + mvTopHtml(k, d) + '</div>';
     if (!d && !YT.loading) { YT.loading = true; mvLoad(k, function () { YT.loading = false; if (ytK() === k) ytFeed(); }); }
   }
   function ytToFeed() { var f = $('ytFeed'), m = $('ytm'); if (!f || !m) return; var top = f.offsetTop - 64; try { m.scrollTo({ top: top, behavior: 'smooth' }); } catch (e) { m.scrollTop = top; } }
-  function ytPos() { return (S.ytSeekAt && Date.now() - S.ytSeekAt < 1500) ? S.ytSeekP + (Date.now() - S.ytSeekAt) / 1000 : pos(); }
+  function ytLive() { return ytK() === 'match'; }
+  function ytPos() {
+    if (ytLive()) { var c = S.room && S.room.matchStart ? mck() : { min: 0 }; return c.min; } return (S.ytSeekAt && Date.now() - S.ytSeekAt < 1500) ? S.ytSeekP + (Date.now() - S.ytSeekAt) / 1000 : pos(); }
   function ytSync(r) {
-    var mk = mvKind(r), on = !!mk && !S.fake && newsMode();
+    var mk = mvKind(r) || (nowDetailsKind(r) === 'match' ? 'match' : ''), on = !!mk && !S.fake && newsMode();   /* v8.24 · también el partido en vivo */
     if (on && YT.k !== mk) { YT.k = mk; YT.fed = false; }
     if (on) {
       ytBuild();
-      if (YT.ended) { YT.ended = false; document.querySelector('#ytm .yt-x').hidden = true; document.querySelector('#ytm .yt-sp').hidden = false; $('ytm').querySelector('.yt-head p').innerHTML = 'Reproduciendo desde<b>Recomendaciones para ti</b>'; }
+      var hp = $('ytm').querySelector('.yt-head p'), ht = mk === 'match' ? '<span class="yt-live">● En vivo</span><b>' + 'Liga de la Ciudad · Jornada 12' + '</b>' : 'Reproduciendo desde<b>Recomendaciones para ti</b>';
+      if (!YT.ended && hp._k !== mk) { hp._k = mk; hp.innerHTML = ht; }
+      $('ytm').classList.toggle('live', mk === 'match');
+      if (YT.ended) { YT.ended = false; hp._k = null; document.querySelector('#ytm .yt-x').hidden = true; document.querySelector('#ytm .yt-sp').hidden = false; $('ytm').querySelector('.yt-head p').innerHTML = 'Reproduciendo desde<b>Recomendaciones para ti</b>'; }
       if (!YT.open && !YT.min) { YT.open = true; S.ytK = (S.ytK || 0) + 1; }
       YT.open = true; YT.min = false; $('ytm').hidden = false; $('ytMini').hidden = true;
       document.body.classList.toggle('yt-on', YT.open);
@@ -402,8 +408,9 @@
     var chs = ytChs(), i = ytCh(p), ch = chs[i] || {}, art = ch.art || ['#3E7A3A', '#1A2A1A', '#0F0F0F'];
     $('ytm').style.setProperty('--yt-a', art[1]);
     $('ytFill').style.width = (p / dur * 100) + '%'; $('ytKnob').style.left = (p / dur * 100) + '%';
-    $('ytPos').textContent = C.fmt(Math.floor(p)); $('ytDur').textContent = C.fmt(dur);
-    $('ytT').textContent = ytName(); $('ytMT').textContent = ytName(); $('ytS').textContent = chs.length ? (ch.place || '') + ' · Escena ' + (i + 1) + ' de ' + chs.length : ((S.cardNow && S.cardNow.subtitle) || '');
+    if (ytLive()) { var mc = S.room && S.room.matchStart ? mck() : { label: '', score: [0, 0] }, M = C.MATCH || {}; $('ytPos').textContent = mc.label; $('ytDur').innerHTML = '<span class="yt-live">● EN VIVO</span>'; }
+    else { $('ytPos').textContent = C.fmt(Math.floor(p)); $('ytDur').textContent = C.fmt(dur); }
+    $('ytT').textContent = ytName(); $('ytMT').textContent = ytName(); $('ytS').textContent = ytLive() ? (M.home ? M.home.name : '') + ' ' + mc.score[0] + '–' + mc.score[1] + ' ' + (M.away ? M.away.name : '') + ' · ' + mc.label : chs.length ? (ch.place || '') + ' · Escena ' + (i + 1) + ' de ' + chs.length : ((S.cardNow && S.cardNow.subtitle) || '');
     document.querySelector('#ytm .yt-card').hidden = !chs.length;
     var th = 'url(' + ytPoster() + ')'; $('ytTh').style.backgroundImage = th; $('ytMTh').style.backgroundImage = th;
     $('ytMS').textContent = ch.place || 'Blender Foundation'; $('ytMBar').style.width = (p / dur * 100) + '%';
@@ -1864,6 +1871,7 @@
     else if (cmd) { send({ t: cmd }); if (cmd === 'menu' && !S.fake) toast(S.room && S.room.menu ? 'Cerrando el menú' : 'Menú abierto en la TV'); }
     else if (open) { send({ t: 'open', id: open, from: g('data-from') || '' }); toast('Abriendo en la TV…'); if (S.tab === 'cfg' && S.cfgPage === 'search') setTab('control'); }
     else if (go) setTab(go);
+    else if (seg && YT.open && YT.k === 'match') { S.seg = seg; var yst = $('ytm').scrollTop; ytFeed(); $('ytm').scrollTop = yst; }
     else if (seg && S.ndKind === 'match' && !$('nowDetail').hidden) { S.seg = seg; var nst = $('ndList').scrollTop; $('nowDetail').classList.add('nd-still'); ndFill('match', null); $('ndList').scrollTop = nst; }
     else if (seg) { S.seg = seg; if (S.sheet === 'match') reSheet(openMatchSheet); else if (S.sheet === 'mpre') reSheet(openPre); else renderAhora(); }
     else if (act === 'mAng') { S.mAng = Number(g('data-i')); reSheet(openGoal); }

@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.23">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.23">
+<link rel="manifest" href="manifest.webmanifest?v=8.24">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.24">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1340,6 +1340,27 @@ body.yt-on{overflow:hidden}
 .ytm:has(.yt-song:not([hidden])) .yt-body{padding-bottom:96px}
 .ytm .mv-list .dots{background:transparent!important;color:#fff!important}
 .ytm .yt-x[hidden],.ytm .yt-sp[hidden]{display:none}
+
+/* v8.24 · partido en vivo en el mismo reproductor: indicador EN VIVO, sin arrastrar la barra, tarjetas oscuras */
+.yt-live{display:inline-flex;align-items:center;gap:4px;color:#FF4E45;font-weight:700;letter-spacing:.04em}
+.yt-head .yt-live{font-size:11px;text-transform:uppercase}
+.ytm.live .yt-bar b{display:none}
+.ytm.live .yt-bar i{background:#FF4E45}
+.ytm.live .yt-prog{cursor:default}
+.ytm .sheet.sport,.ytm .ndsheet{--card:rgba(255,255,255,.06);--card-2:rgba(255,255,255,.1);--ink:#fff;--ink-2:rgba(255,255,255,.65);--ink-3:rgba(255,255,255,.55);--line:rgba(255,255,255,.12);--lilac:#3EA6FF;--violet:#3EA6FF;--red:#FF6B66;--green:#6FCF7A}
+.ytm .sheet.sport .mreplay{background:rgba(255,255,255,.06);border-color:rgba(62,166,255,.3)}
+.ytm .sheet.sport .mseg2{background:rgba(255,255,255,.08)}.ytm .sheet.sport .mseg2 button{color:rgba(255,255,255,.7)}
+.ytm .sheet.sport .scorer .nth{background:rgba(245,166,35,.18);color:#F5C463}
+.ytm .sheet.sport .mrow .inj{background:rgba(255,107,102,.16);color:#FF8A85}
+.ytm .yt-info > .ndsheet{background:transparent!important;padding:0!important}
+.ytm .seg,.ytm .mseg{background:rgba(255,255,255,.08)!important}
+.ytm .seg button{color:rgba(255,255,255,.75)!important}
+.ytm .seg button.on{background:#fff!important;color:#0F0F0F!important}
+.ytm .mrow .t,.ytm .lineup b,.ytm .h2h b{color:#fff}
+.ytm .mrow .s,.ytm .sec-h,.ytm .h2h span{color:rgba(255,255,255,.6)!important}
+.ytm .mfact{background:rgba(255,255,255,.06)!important;color:rgba(255,255,255,.85)!important}
+.ytm [data-act=mAng],.ytm [data-act=mHeat],.ytm [data-act=mPlay]{background:rgba(255,255,255,.1)!important;color:#fff!important;border-color:transparent!important}
+.ytm [data-act=mAng].on,.ytm [data-act=mHeat].on,.ytm [data-act=mPlay].on{background:#3EA6FF!important;color:#0F0F0F!important}
 </style>
 </head>
 <body>
@@ -1489,12 +1510,12 @@ body.yt-on{overflow:hidden}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.23"></script>
-<script src="../src/services/firestore-rest.js?v=8.23"></script>
-<script src="tmdb.js?v=8.23"></script>
-<script src="content.js?v=8.23"></script>
-<script src="logos.js?v=8.23"></script>
-<script src="store.js?v=8.23"></script>
-<script src="phone.js?v=8.23"></script>
+<script src="../src/services/http.js?v=8.24"></script>
+<script src="../src/services/firestore-rest.js?v=8.24"></script>
+<script src="tmdb.js?v=8.24"></script>
+<script src="content.js?v=8.24"></script>
+<script src="logos.js?v=8.24"></script>
+<script src="store.js?v=8.24"></script>
+<script src="phone.js?v=8.24"></script>
 </body>
 </html>
