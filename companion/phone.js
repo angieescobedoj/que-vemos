@@ -1091,7 +1091,17 @@
     send({ t: 'peek', what: kind === 'actor' ? 'quién sale en esta escena' : 'dónde es esta escena' });
     setTimeout(function () { if (YT.open && k === YT.k) return; if (!ndOpenNow() && S.cardKind === k) openNowDetail(); else if (ndOpenNow()) ndToNewest(); }, 900);
   }
-  /* al terminar: calificar, todas las canciones, datos curiosos y películas recomendadas */
+  function mvFactsHtml(k) {
+    var m = MV[k] || {}, facts = (m.facts || []).concat(m.moreFacts || []), h = '<div class="mv-list" style="margin-top:8px">';
+    for (var f = 0; f < facts.length; f++) h += '<div class="opt"><span class="ic">' + (f + 1) + '</span><span class="grow"><span class="t" style="font-weight:600">' + esc(facts[f]) + '</span></span></div>';
+    return h + '</div>';
+  }
+  function mvFactsNews(k) {
+    var m = MV[k] || {}; if (!((m.facts || []).length + (m.moreFacts || []).length)) return;
+    if (newsMode()) { putNews('mv-facts', mvFactsHtml(k), 'Datos curiosos'); buzz(); }
+    else openSheet('mv-facts', '<h2>Datos curiosos</h2>' + mvFactsHtml(k) + '<button class="btn" data-act="closeSheet" style="margin-top:16px">Seguir viendo</button>');
+  }
+  /* al terminar: calificar, todas las canciones y películas recomendadas (los datos curiosos salen al pausar) */
   function mvEndMovieHtml(k, d) {
     if (MV[k].tv) return epEndHtml(k, d);
     var m = MV[k], facts = (m.facts || []).concat(m.moreFacts || []), h = '<h2>Terminó ' + esc(mvTitle(k)) + '</h2>', rate = +(ls.get('cp-rate-' + k) || 0);
@@ -1102,10 +1112,8 @@
     h += '<p class="mvx-also">Todas las canciones</p><div class="mv-list">';
     for (var i = 0; i < songs.length; i++) h += '<div class="opt"><span class="ic">♪</span><span class="grow"><span class="t">' + esc(songs[i].t) + '</span><span class="s">' + esc(songs[i].a) + '</span></span><button class="dots" data-mvmore="' + k + ':' + i + '" aria-label="Más opciones">⋮</button></div>';
     h += '</div>' + (m.composer ? '<p class="sub" style="margin-top:8px">Música original de ' + esc(m.composer) + '.</p>' : '');
-    h += '<p class="mvx-also">Datos curiosos</p><div class="mv-list">';
-    for (var f = 0; f < facts.length; f++) h += '<div class="opt"><span class="ic">' + (f + 1) + '</span><span class="grow"><span class="t" style="font-weight:600">' + esc(facts[f]) + '</span></span></div>';
     var recs = d && d.recommendations && d.recommendations.results && d.recommendations.results.length ? d.recommendations.results.slice(0, 8).map(function (x) { return [x.title, (x.release_date || '').substring(0, 4), x.poster_path]; }) : m.recs;
-    h += '</div><p class="mvx-also">Películas recomendadas</p><div class="mv-recs">';
+    h += '<p class="mvx-also">Películas recomendadas</p><div class="mv-recs">';
     for (var r = 0; r < recs.length; r++) h += '<button class="mv-rec" data-mvrec="' + esc(recs[r][0]) + '">' + (recs[r][2] ? '<img src="' + TP + 'w185' + recs[r][2] + '" alt="" loading="lazy">' : '<span class="ph">🎬</span>') + '<b>' + esc(recs[r][0]) + '</b>' + (recs[r][1] ? '<small>' + esc(recs[r][1]) + '</small>' : '') + '</button>';
     return h + '</div>';
   }
@@ -1243,7 +1251,8 @@
     if (k && k !== S.mvK && (k !== 'series' || newsMode())) mvOpen('info', k);   /* v7.91 · Los Pecadores ya no abre la hoja al iniciar */
     else if (k && S.mvPlay && !r.playing) {
       var nearEnd = k === 'series' ? pos() >= C.SERIES.duration - 2 : pos() >= mvDur(k) - 1.5;
-      if (!nearEnd && !MOVK[k]) mvOpen('extra', k);   /* v7.95 · Los Pecadores ya no manda información al pausar */
+      if (!nearEnd && !MOVK[k]) mvOpen('extra', k);
+      else if (!nearEnd && MOVK[k]) mvFactsNews(k);   /* v8.29 · al pausar una película aparecen sus datos curiosos */
     }
     if (S.sheet === 'mv-extra' && r.playing) closeSheet();   /* al reanudar se cierra sola */
     if (r.fin && r.fin.seq !== S.finSeen) { S.finSeen = r.fin.seq; if (r.fin.id === 'recipe') { openRecipeEnd(); buzz(); setTimeout(buzz, 180); } else mvOpen('end', r.fin.id); }
@@ -1494,7 +1503,7 @@
     /* v7.99 · lo más reciente queda hasta arriba */
     for (var i = 0; i < S.news.length; i++) {
       var it = S.news[i]; if (NEWS_BASE[it.name]) continue;
-      var actr = /^vactor/.test(it.name) ? '¿Quién sale en esta escena?' : /^vloc/.test(it.name) ? '¿Dónde es esta escena?' : '';
+      var actr = /^vactor/.test(it.name) ? '¿Quién sale en esta escena?' : /^vloc/.test(it.name) ? '¿Dónde es esta escena?' : it.name === 'mv-facts' ? 'Datos curiosos' : '';
       h += '<div class="sheet ndsheet nd-news' + (/^(match|mgoal|mht)$/.test(it.name) ? ' sport' : '') + '">' + (actr ? '<p class="nd-ttl">' + actr + '</p>' : '<p class="nd-tag">' + (it.hot ? '<span>Nuevo</span>' : '') + esc(it.label) + '</p>') + it.html + '</div>';
     }
     return h;
