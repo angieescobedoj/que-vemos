@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.25">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.25">
+<link rel="manifest" href="manifest.webmanifest?v=8.26">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.26">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1375,6 +1375,10 @@ body.yt-on{overflow:hidden}
 .ytm.live .yt-row2 [data-vol="-10"]:after{content:"Bajar"}
 .ytm.live .yt-row2 [data-vol="10"]:after{content:"Subir"}
 .ytm.live .yt-row2 .yt-ic:after{white-space:nowrap}
+
+/* v8.26 · películas sin guardar ni «Abrir la fila»; partido sin ⋮ */
+.ytm:not(.live) #ytAdd{display:none}
+.ytm.live .yt-head [data-act=ytMore]{visibility:hidden}
 </style>
 </head>
 <body>
@@ -1524,12 +1528,12 @@ body.yt-on{overflow:hidden}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.25"></script>
-<script src="../src/services/firestore-rest.js?v=8.25"></script>
-<script src="tmdb.js?v=8.25"></script>
-<script src="content.js?v=8.25"></script>
-<script src="logos.js?v=8.25"></script>
-<script src="store.js?v=8.25"></script>
-<script src="phone.js?v=8.25"></script>
+<script src="../src/services/http.js?v=8.26"></script>
+<script src="../src/services/firestore-rest.js?v=8.26"></script>
+<script src="tmdb.js?v=8.26"></script>
+<script src="content.js?v=8.26"></script>
+<script src="logos.js?v=8.26"></script>
+<script src="store.js?v=8.26"></script>
+<script src="phone.js?v=8.26"></script>
 </body>
 </html>

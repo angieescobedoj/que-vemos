@@ -331,7 +331,7 @@
       '<button class="yt-ic sm" data-act="voice" aria-label="Control por voz"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
       '<div class="yt-row2"><button class="yt-ic sm" data-key="BACK" aria-label="Regresar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7.5L4.5 12 9 16.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12h10a4.5 4.5 0 0 1 4.5 4.5V18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="yt-ic sm" data-cmd="home" aria-label="Inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="grow"></span><button class="yt-ic sm" data-vol="-10" aria-label="Bajar volumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 12h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="yt-ic sm" data-vol="10" aria-label="Subir volumen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 12h5M18 9.5v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' +
       '<div id="ytFeed"></div>' +
-      '<div class="yt-card"><div class="yt-ch"><b>A continuación</b><button data-act="ytQueue">Abrir la fila</button></div><button class="yt-nx" data-act="ytNext" id="ytNx"></button></div>' +
+      '<div class="yt-card"><div class="yt-ch"><b>A continuación</b></div><button class="yt-nx" data-act="ytNext" id="ytNx"></button></div>' +
       '<div class="yt-card yt-info" id="ytInfoBox"></div></div><div class="nd-song yt-song" id="ytSong" hidden></div>';
     document.body.appendChild(el);
     var mini = document.createElement('div'); mini.id = 'ytMini'; /* v8.21 · sin mini reproductor: no hay control intermedio */ mini.className = 'yt-mini'; mini.hidden = true;
@@ -376,6 +376,14 @@
     if (!d && !YT.loading) { YT.loading = true; mvLoad(k, function () { YT.loading = false; if (ytK() === k) ytFeed(); }); }
   }
   function ytToFeed() { var f = $('ytFeed'), m = $('ytm'); if (!f || !m) return; var top = f.offsetTop - 64; try { m.scrollTo({ top: top, behavior: 'smooth' }); } catch (e) { m.scrollTop = top; } }
+  /* v8.26 · año · género · duración junto al título */
+  function ytMeta(k) {
+    var d = MVD[k], fb = (MV[k] && MV[k].fallback) || {};
+    var y = d && (d.release_date || d.first_air_date || d.air_date) ? String(d.release_date || d.first_air_date || d.air_date).slice(0, 4) : fb.year;
+    var g = d && d.genres && d.genres.length ? d.genres.slice(0, 2).map(function (x) { return x.name; }).join(', ') : String(fb.genres || '').split(', ').slice(0, 2).join(', ');
+    var rt = d && d.runtime ? d.runtime : +fb.runtime;
+    return [y, g, rt ? mvRt(rt) : 'Estreno'].filter(Boolean).join(' · ');
+  }
   function ytLive() { return ytK() === 'match'; }
   function ytPos() {
     if (ytLive()) { var c = S.room && S.room.matchStart ? mck() : { min: 0 }; return c.min; } return (S.ytSeekAt && Date.now() - S.ytSeekAt < 1500) ? S.ytSeekP + (Date.now() - S.ytSeekAt) / 1000 : pos(); }
@@ -410,7 +418,7 @@
     $('ytFill').style.width = (p / dur * 100) + '%'; $('ytKnob').style.left = (p / dur * 100) + '%';
     if (ytLive()) { var mc = S.room && S.room.matchStart ? mck() : { label: '', score: [0, 0] }, M = C.MATCH || {}; $('ytPos').textContent = mc.label; $('ytDur').innerHTML = '<span class="yt-live">● EN VIVO</span>'; }
     else { $('ytPos').textContent = C.fmt(Math.floor(p)); $('ytDur').textContent = C.fmt(dur); }
-    $('ytT').textContent = ytName(); $('ytMT').textContent = ytName(); $('ytS').textContent = ytLive() ? (M.home ? M.home.name : '') + ' ' + mc.score[0] + '–' + mc.score[1] + ' ' + (M.away ? M.away.name : '') + ' · ' + mc.label : chs.length ? (ch.place || '') + ' · Escena ' + (i + 1) + ' de ' + chs.length : ((S.cardNow && S.cardNow.subtitle) || '');
+    $('ytT').textContent = ytName(); $('ytMT').textContent = ytName(); $('ytS').textContent = !ytLive() && MOVK[ytK()] ? ytMeta(ytK()) : ytLive() ? (M.home ? M.home.name : '') + ' ' + mc.score[0] + '–' + mc.score[1] + ' ' + (M.away ? M.away.name : '') + ' · ' + mc.label : chs.length ? (ch.place || '') + ' · Escena ' + (i + 1) + ' de ' + chs.length : ((S.cardNow && S.cardNow.subtitle) || '');
     document.querySelector('#ytm .yt-card').hidden = !chs.length;
     var th = 'url(' + ytPoster() + ')'; $('ytTh').style.backgroundImage = th; $('ytMTh').style.backgroundImage = th;
     $('ytMS').textContent = ch.place || 'Blender Foundation'; $('ytMBar').style.width = (p / dur * 100) + '%';
@@ -460,7 +468,7 @@
     else if (act === 'ytHere') { closeSheet(); var hv = $('ytVid'); YT.audio = false; hv.muted = false; ytPaint(); toast('Ahora también suena en tu celular'); }
     else if (act === 'ytShare') { var url = location.origin; if (navigator.share) { try { navigator.share({ title: ytName(), url: url }).catch(function () {}); } catch (e) { /* ignore */ } } else { openSheet('ytq', '<h2>Compartir</h2><div class="mv-list" style="margin-top:12px"><button class="opt" data-act="ytCopy"><span class="ic">🔗</span><span class="grow"><span class="t">Copiar enlace</span></span></button><button class="opt" data-act="ytCopy"><span class="ic">💬</span><span class="grow"><span class="t">WhatsApp</span></span></button><button class="opt" data-act="ytCopy"><span class="ic">✉️</span><span class="grow"><span class="t">Mensajes</span></span></button></div>'); } }
     else if (act === 'ytCopy') { closeSheet(); try { navigator.clipboard.writeText(ytName() + ' · ' + location.origin); } catch (e) { /* ignore */ } toast('Enlace copiado'); }
-    else if (act === 'ytMore') openSheet('ytq', '<h2>' + esc(ytName()) + '</h2><div class="mv-list" style="margin-top:12px"><button class="opt" data-act="ytSave"><span class="ic">＋</span><span class="grow"><span class="t">' + (ls.get('cp-yt-saved-' + ytK()) === '1' ? 'Quitar de tu biblioteca' : 'Guardar en tu biblioteca') + '</span></span></button><button class="opt" data-act="ytInfo"><span class="ic">ℹ</span><span class="grow"><span class="t">Información y datos curiosos</span></span></button><button class="opt" data-act="ytQueue"><span class="ic">☰</span><span class="grow"><span class="t">Ver la fila de capítulos</span></span></button><button class="opt" data-act="ytShare"><span class="ic">↗</span><span class="grow"><span class="t">Compartir</span></span></button><button class="opt" data-cmd="home"><span class="ic">⏹</span><span class="grow"><span class="t">Dejar de ver en la TV</span></span></button></div><p class="sub" style="margin-top:12px">' + esc((C.BUNNY && C.BUNNY.credit) || '') + '</p>');
+    else if (act === 'ytMore') openSheet('ytq', '<h2>' + esc(ytName()) + '</h2><div class="mv-list" style="margin-top:12px"><button class="opt" data-act="ytInfo"><span class="ic">ℹ</span><span class="grow"><span class="t">Información y datos curiosos</span></span></button><button class="opt" data-act="ytShare"><span class="ic">↗</span><span class="grow"><span class="t">Compartir</span></span></button><button class="opt" data-cmd="home"><span class="ic">⏹</span><span class="grow"><span class="t">Dejar de ver en la TV</span></span></button></div><p class="sub" style="margin-top:12px">' + esc((C.BUNNY && C.BUNNY.credit) || '') + '</p>');
     else if (act === 'ytInfo') { closeSheet(); var ib = $('ytInfoBox'); if (ib) { try { $('ytm').scrollTo({ top: ib.offsetTop - 64, behavior: 'smooth' }); } catch (e) { $('ytm').scrollTop = ib.offsetTop - 64; } } }
     else return false;
     return true;
@@ -1026,7 +1034,7 @@
     if (ndOpenNow()) buzz();
   }
   function ndSongHide() { var el = $('ndSong'); if (el) el.hidden = true; if ($('ytSong')) $('ytSong').hidden = true; $('nowDetail').classList.remove('has-song'); }
-  setInterval(function () { if (!mvKind(S.room)) { if ($('ndSong') && !$('ndSong').hidden) ndSongHide(); } else if (S.songSeen && S.songSeen.key !== S.newsKey) ndSongHide(); }, 1000);
+  setInterval(function () { if (!mvKind(S.room)) { if (($('ndSong') && !$('ndSong').hidden) || ($('ytSong') && !$('ytSong').hidden)) { ndSongHide(); S.songSeen = null; } } else if (S.songSeen && S.songSeen.key !== S.newsKey) ndSongHide(); }, 1000);
   setInterval(mvSongWatch, 1000);
   /* barra de progreso de los controles de película */
   function ndProg() {
