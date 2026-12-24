@@ -402,7 +402,7 @@
       ytPaint();
     } else if (YT.built && YT.open && S.news[0] && S.news[0].name === 'mv-end' && S.cardKind === YT.k) {
       /* terminó: el final se queda dentro del reproductor (sin pantalla extra) hasta que lo cierres con ✕ */
-      if (!YT.ended) { YT.ended = true; document.querySelector('#ytm .yt-x').hidden = false; document.querySelector('#ytm .yt-sp').hidden = true; $('ytm').querySelector('.yt-head p').innerHTML = 'Terminó en la TV<b>' + esc(ytName()) + '</b>'; ndSongHide(); ytFeed(); setTimeout(ytToFeed, 150); }
+      if (!YT.ended) { YT.ended = true; document.querySelector('#ytm .yt-x').hidden = false; document.querySelector('#ytm .yt-sp').hidden = true; $('ytm').querySelector('.yt-head p').innerHTML = '<b>' + esc(ytName()) + '</b>'; ndSongHide(); ytFeed(); setTimeout(ytToFeed, 150); }
     } else if (YT.built && (YT.open || YT.min)) {
       YT.open = YT.min = false; YT.fed = false; $('ytm').hidden = true; $('ytMini').hidden = true; document.body.classList.remove('yt-on');
       /* saliste con Inicio o Regresar: la tarjeta solo se queda si dejó el final */
@@ -1104,19 +1104,21 @@
   /* al terminar: calificar, todas las canciones y películas recomendadas (los datos curiosos salen al pausar) */
   function mvEndMovieHtml(k, d) {
     if (MV[k].tv) return epEndHtml(k, d);
-    var m = MV[k], facts = (m.facts || []).concat(m.moreFacts || []), h = '<h2>Terminó ' + esc(mvTitle(k)) + '</h2>', rate = +(ls.get('cp-rate-' + k) || 0);
-    h += '<p class="mvx-also">Califica la película</p><div class="mvx-rate">';
+    /* v8.30 · orden: calificar, películas recomendadas y todas las canciones; subtítulos sin mayúsculas */
+    var m = MV[k], h = '<h2>Terminó ' + esc(mvTitle(k)) + '</h2>', rate = +(ls.get('cp-rate-' + k) || 0);
+    h += '<p class="mvx-sub">Califica la película</p><div class="mvx-rate">';
     for (var st = 1; st <= 5; st++) h += '<button class="' + (st <= rate ? 'on' : '') + '" data-mvstar="' + k + ':' + st + '" aria-label="' + st + ' de 5">★</button>';
     h += '<span>' + (rate ? ['', 'No me gustó', 'Regular', 'Buena', 'Muy buena', '¡Me encantó!'][rate] : 'Toca una estrella') + '</span></div>';
-    var songs = mvSongs(k);
-    h += '<p class="mvx-also">Todas las canciones</p><div class="mv-list">';
-    for (var i = 0; i < songs.length; i++) h += '<div class="opt"><span class="ic">♪</span><span class="grow"><span class="t">' + esc(songs[i].t) + '</span><span class="s">' + esc(songs[i].a) + '</span></span><button class="dots" data-mvmore="' + k + ':' + i + '" aria-label="Más opciones">⋮</button></div>';
-    h += '</div>' + (m.composer ? '<p class="sub" style="margin-top:8px">Música original de ' + esc(m.composer) + '.</p>' : '');
     var recs = d && d.recommendations && d.recommendations.results && d.recommendations.results.length ? d.recommendations.results.slice(0, 8).map(function (x) { return [x.title, (x.release_date || '').substring(0, 4), x.poster_path]; }) : m.recs;
-    h += '<p class="mvx-also">Películas recomendadas</p><div class="mv-recs">';
+    h += '<p class="mvx-sub">Películas recomendadas</p><div class="mv-recs">';
     for (var r = 0; r < recs.length; r++) h += '<button class="mv-rec" data-mvrec="' + esc(recs[r][0]) + '">' + (recs[r][2] ? '<img src="' + TP + 'w185' + recs[r][2] + '" alt="" loading="lazy">' : '<span class="ph">🎬</span>') + '<b>' + esc(recs[r][0]) + '</b>' + (recs[r][1] ? '<small>' + esc(recs[r][1]) + '</small>' : '') + '</button>';
-    return h + '</div>';
+    h += '</div>';
+    var songs = mvSongs(k);
+    h += '<p class="mvx-sub">Todas las canciones</p><div class="mv-list">';
+    for (var i = 0; i < songs.length; i++) h += '<div class="opt"><span class="ic">♪</span><span class="grow"><span class="t">' + esc(songs[i].t) + '</span><span class="s">' + esc(songs[i].a) + '</span></span><button class="dots" data-mvmore="' + k + ':' + i + '" aria-label="Más opciones">⋮</button></div>';
+    return h + '</div>' + (m.composer ? '<p class="sub" style="margin-top:8px">Música original de ' + esc(m.composer) + '.</p>' : '');
   }
+
   /* 1) al elegir la película: la ficha del juego ¿Qué vemos? */
   function mvInfoHtml(k, d) {
     if (MV[k].tv) return mvHead(k, d, 'Estás viendo en la TV') + epTopHtml(k, d) + '<button class="btn" data-act="closeSheet" style="margin-top:16px">Ver en la TV</button>';
@@ -1504,7 +1506,8 @@
     for (var i = 0; i < S.news.length; i++) {
       var it = S.news[i]; if (NEWS_BASE[it.name]) continue;
       var actr = /^vactor/.test(it.name) ? '¿Quién sale en esta escena?' : /^vloc/.test(it.name) ? '¿Dónde es esta escena?' : it.name === 'mv-facts' ? 'Datos curiosos' : '';
-      h += '<div class="sheet ndsheet nd-news' + (/^(match|mgoal|mht)$/.test(it.name) ? ' sport' : '') + '">' + (actr ? '<p class="nd-ttl">' + actr + '</p>' : '<p class="nd-tag">' + (it.hot ? '<span>Nuevo</span>' : '') + esc(it.label) + '</p>') + it.html + '</div>';
+      var notag = it.name === 'mv-end' && MOVK[S.cardKind || ''];
+      h += '<div class="sheet ndsheet nd-news' + (/^(match|mgoal|mht)$/.test(it.name) ? ' sport' : '') + '">' + (notag ? '' : actr ? '<p class="nd-ttl">' + actr + '</p>' : '<p class="nd-tag">' + (it.hot ? '<span>Nuevo</span>' : '') + esc(it.label) + '</p>') + it.html + '</div>';
     }
     return h;
   }
