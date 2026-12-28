@@ -859,10 +859,11 @@
   }
   function openHT() {
     var m = C.MATCH, H = m.halftime, ck = mck(), side = S.mHeat || 'home', i;
-    var h = '<p class="eyebrow">Medio tiempo</p><h2 style="margin-top:4px">' + esc(m.home.name) + ' ' + ck.score[0] + ' – ' + ck.score[1] + ' ' + esc(m.away.name) + '</h2><p class="sub">Gol: ' + esc(m.goal.scorer) + ' ' + m.goal.min + '\'</p>';
-    h += '<p class="sec-h">Resumen de estadísticas</p>' + statBars(H.stats);
+    /* v8.41 · igual que la jugada clave: tarjeta con el marcador arriba, sin textos explicativos */
+    var h = '<div class="pk" style="--tc:' + m.home.color + '"><div class="pk-tags" style="margin:0 0 2px;justify-content:center"><span>⏱ Medio tiempo · 45\'</span><span>⚽ ' + esc(m.goal.scorer) + ' ' + m.goal.min + '\'</span></div><div class="pk-score">' + crest(m.home) + '<b>' + ck.score[0] + '<i>–</i>' + ck.score[1] + '</b>' + crest(m.away) + '</div></div>';
+    h += '<p class="sec-h" style="margin-top:16px">Resumen de estadísticas</p>' + statBars(H.stats);
     h += '<p class="sec-h" style="margin-top:16px">Mapa de calor</p><div class="seg2 mseg2"><button data-act="mHeat" data-t="home"' + (side === 'home' ? ' class="on"' : '') + '>' + esc(m.home.name) + '</button><button data-act="mHeat" data-t="away"' + (side === 'away' ? ' class="on"' : '') + '>' + esc(m.away.name) + '</button></div>' + heatSvg(side) +
-      '<p class="rp-desc">' + (side === 'home' ? esc(m.home.name) + ' atacó sobre todo por la banda derecha →' : esc(m.away.name) + ' se replegó en su campo y buscó el contragolpe por el centro') + '</p>';
+      '';
     var pl = H.plays[S.mPlay || 0];
     h += '<p class="sec-h" style="margin-top:16px">Mejores jugadas</p>' + playsBlock(H.plays, S.mPlay || 0, 'mPlay', ck);
     /* v8.40 · la encuesta es solo un banner; al tocarlo se abre para votar y ver resultados */
@@ -1589,7 +1590,7 @@
     /* v7.99 · lo más reciente queda hasta arriba */
     for (var i = 0; i < S.news.length; i++) {
       var it = S.news[i]; if (NEWS_BASE[it.name]) continue;
-      var actr = /^vactor/.test(it.name) ? '¿Quién sale en esta escena?' : /^vloc/.test(it.name) ? '¿Dónde es esta escena?' : it.name === 'mv-facts' ? 'Datos curiosos' : /^vwear/.test(it.name) ? '¿Qué está usando?' : it.name === 'mgoal' ? 'Jugada clave' : '';
+      var actr = /^vactor/.test(it.name) ? '¿Quién sale en esta escena?' : /^vloc/.test(it.name) ? '¿Dónde es esta escena?' : it.name === 'mv-facts' ? 'Datos curiosos' : /^vwear/.test(it.name) ? '¿Qué está usando?' : it.name === 'mgoal' ? 'Jugada clave' : it.name === 'mht' ? 'Medio tiempo' : '';
       var notag = it.name === 'mv-end' && MOVK[S.cardKind || ''];
       h += '<div class="sheet ndsheet nd-news' + (/^(match|mgoal|mht|mfin)$/.test(it.name) ? ' sport' : '') + '">' + (notag ? '' : actr ? '<p class="nd-ttl">' + actr + '</p>' : '<p class="nd-tag">' + (it.hot ? '<span>Nuevo</span>' : '') + esc(it.label) + '</p>') + it.html + '</div>';
     }
