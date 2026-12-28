@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.30">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.30">
+<link rel="manifest" href="manifest.webmanifest?v=8.31">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.31">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1398,6 +1398,12 @@ button.mvx-film:active{transform:scale(.97)}
 .ytm .mvx-sub{color:#fff}
 .ytm .nd-news h2{font-size:22px;line-height:28px;margin-bottom:0}
 .ytm .mv-rec .ph{background:rgba(255,255,255,.08)!important}
+
+/* v8.31 · partido en vivo: regresar e inicio junto al volumen */
+.ytm.live .yt-row2 [data-key=BACK],.ytm.live .yt-row2 [data-cmd=home]{display:flex!important}
+.ytm.live .yt-row2{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px!important}
+.ytm.live .yt-row2 .yt-ic{width:100%!important;min-width:0!important;padding:0!important}
+.ytm.live .yt-row2 .yt-ic:after{content:none!important;display:none!important}
 </style>
 </head>
 <body>
@@ -1547,12 +1553,12 @@ button.mvx-film:active{transform:scale(.97)}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.30"></script>
-<script src="../src/services/firestore-rest.js?v=8.30"></script>
-<script src="tmdb.js?v=8.30"></script>
-<script src="content.js?v=8.30"></script>
-<script src="logos.js?v=8.30"></script>
-<script src="store.js?v=8.30"></script>
-<script src="phone.js?v=8.30"></script>
+<script src="../src/services/http.js?v=8.31"></script>
+<script src="../src/services/firestore-rest.js?v=8.31"></script>
+<script src="tmdb.js?v=8.31"></script>
+<script src="content.js?v=8.31"></script>
+<script src="logos.js?v=8.31"></script>
+<script src="store.js?v=8.31"></script>
+<script src="phone.js?v=8.31"></script>
 </body>
 </html>
