@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.34">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.34">
+<link rel="manifest" href="manifest.webmanifest?v=8.35">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.35">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1420,6 +1420,34 @@ button.mvx-film:active{transform:scale(.97)}
 .yt-fin{color:rgba(255,255,255,.7);font-weight:700;letter-spacing:.04em}
 .yt-live.done{color:rgba(255,255,255,.7)}
 .ytm.live.fin .yt-bar i{background:rgba(255,255,255,.7)}
+
+/* ---------- v8.35 · tablas alineadas: columnas fijas, números a la derecha con cifras del mismo ancho ---------- */
+.mtable>div{display:grid!important;grid-template-columns:20px minmax(0,1fr) 30px 38px 38px;column-gap:8px;align-items:center}
+.mtable>div>*{width:auto!important;min-width:0}
+.mtable>div>span:first-child{text-align:center}
+.mtable>div>span:not(:first-child):not(.grow),.mtable>div>b{text-align:right;font-variant-numeric:tabular-nums}
+.mtable>div>.grow{display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}
+.mtable>div>.grow em{flex:none;margin-left:2px}
+.mtable .mt-r.hl{margin:0 -12px!important;padding:8px 12px!important;font-weight:600}
+.mtable .mt-r.hl>span:not(.grow),.mtable .mt-r.hl>b{font-weight:600}
+.mtable .mt-h>span{text-align:right}
+.mtable .mt-h>span:first-child{text-align:center}
+.mtable .mt-h>.grow{text-align:left}
+/* alineaciones: número | nombre | posición, en una sola línea */
+.lineup .pl{display:grid!important;grid-template-columns:20px minmax(0,1fr) 30px;column-gap:6px;align-items:center}
+.lineup .pl b{width:auto!important;text-align:right;font-variant-numeric:tabular-nums}
+.lineup .pl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lineup .pl em{text-align:right}
+.lineup .team{padding:12px 10px}
+/* estadísticas: valores a los extremos y nombre centrado */
+.stat .row{display:grid!important;grid-template-columns:56px 1fr 56px;align-items:center}
+.stat .row>span:first-child{text-align:left;font-variant-numeric:tabular-nums}
+.stat .row>span:nth-child(2){text-align:center}
+.stat .row>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.lineup{gap:8px}
+.lineup .pl{grid-template-columns:18px minmax(0,1fr) 24px!important;column-gap:5px!important}
+.lineup .team{padding:12px 8px!important}
+.lineup .pl em{font-size:9px}
 </style>
 </head>
 <body>
@@ -1569,12 +1597,12 @@ button.mvx-film:active{transform:scale(.97)}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.34"></script>
-<script src="../src/services/firestore-rest.js?v=8.34"></script>
-<script src="tmdb.js?v=8.34"></script>
-<script src="content.js?v=8.34"></script>
-<script src="logos.js?v=8.34"></script>
-<script src="store.js?v=8.34"></script>
-<script src="phone.js?v=8.34"></script>
+<script src="../src/services/http.js?v=8.35"></script>
+<script src="../src/services/firestore-rest.js?v=8.35"></script>
+<script src="tmdb.js?v=8.35"></script>
+<script src="content.js?v=8.35"></script>
+<script src="logos.js?v=8.35"></script>
+<script src="store.js?v=8.35"></script>
+<script src="phone.js?v=8.35"></script>
 </body>
 </html>
