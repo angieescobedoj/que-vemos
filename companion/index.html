@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.41">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.41">
+<link rel="manifest" href="manifest.webmanifest?v=8.42">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.42">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1518,6 +1518,31 @@ button.pk:active{transform:scale(.98)}
 .pb-tx em{display:block;font-style:normal;font-size:12px;line-height:16px;opacity:.85;margin-top:2px}
 .pb-go{flex:none;position:relative;z-index:1;padding:8px 14px;border-radius:999px;background:#fff;color:#2F3FE0;font-size:13px;line-height:18px;font-weight:800}
 .poll-pk .pb-go{color:#2F6FE0}
+
+/* ---------- v8.42 · Tipografía del DS (APP) en los controles de películas y deportes ----------
+   display 32/36 Bold SM · heading-1 20/28 Bold SM · heading-2 16/24 Semibold SM · heading-3 14/20 Semibold
+   body-1 14/20 Medium (strong Semibold) text-default · body-2 12/20 Medium text-variant · caption 10/15 Medium text-variant */
+.ytm{--t-def:#FFFFFF;--t-var:#BDC0C3}
+/* display */
+.ytm .pk-score b{font-size:32px!important;line-height:36px!important;font-weight:700!important;letter-spacing:var(--tracking-sm)!important;color:var(--t-def)!important}
+/* heading-1 */
+.ytm .yt-track b,.ytm .nd-ttl,.ytm .yt-sec,.ytm .nd-news h2,.ytm .ndsheet h2{font-size:20px!important;line-height:28px!important;font-weight:700!important;letter-spacing:var(--tracking-sm)!important;color:var(--t-def)!important}
+/* heading-2 */
+.ytm .yt-head p b,.ytm .sec-h,.ytm .mvx-sub,.ytm .mvx-h,.ytm .pk-n,.ytm .wr-who,.ytm .pb-tx b,.ytm .mvx-ahead b,.ytm .gk-p .t,.ytm .mvx-loc b,.ytm .mvx-also{font-size:16px!important;line-height:24px!important;font-weight:600!important;letter-spacing:var(--tracking-sm)!important;color:var(--t-def)!important;text-transform:none!important}
+/* heading-3 */
+.ytm .nds-tx b,.ytm .mvx-stats b,.ytm .mvx-person b,.ytm .mvx-film b,.ytm .wr-tx b,.ytm .seg button,.ytm .mseg2 button,.ytm .chips button,.ytm .pb-go,.ytm .wr-add,.ytm .mv-list .opt .t,.ytm .mtable .mt-r.hl,.ytm .lineup .team-h,.ytm .btn,.ytm .yt-x,.ytm .yt-sw{font-size:14px!important;line-height:20px!important;font-weight:600!important;letter-spacing:0!important}
+/* body-1 */
+.ytm .mvx-syn,.ytm .stat .row,.ytm .mtable .mt-r,.ytm .lineup .pl,.ytm .mrow .t,.ytm .pollr,.ytm .mvx-rate span,.ytm .wr-tx strong{font-size:14px!important;line-height:20px!important;font-weight:500!important;letter-spacing:0!important}
+.ytm .wr-tx strong,.ytm .stat .row>span:first-child,.ytm .stat .row>span:last-child{font-weight:600!important}
+/* body-2 (text-variant) */
+.ytm #ytS,.ytm .sub,.ytm .yt-tm,.ytm .mvx-stats small,.ytm .mvx-person small,.ytm .mvx-film small,.ytm .wr-tx small,.ytm .gk-p .s,.ytm .mvx-ahead span,.ytm .mvx-loc small,.ytm .nds-tx span,.ytm .pb-tx em,.ytm .mrow .s,.ytm .mv-list .opt .s,.ytm .mtable .mt-h,.ytm .mvx-pl,.ytm .rp-desc{font-size:12px!important;line-height:20px!important;font-weight:500!important;letter-spacing:0!important;color:var(--t-var)!important}
+/* caption (text-variant) */
+.ytm .yt-head p,.ytm .yt-live,.ytm .yt-fin,.ytm .pk-tags span,.ytm .pb-tx small,.ytm .nds-tx small,.ytm .wr-img em,.ytm .pk-crest,.ytm .pk-pic b,.ytm .gk-p em,.ytm .rp .rp-l,.ytm .mtable .mt-r em{font-size:10px!important;line-height:15px!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important}
+.ytm .yt-head p{color:var(--t-var)!important}
+.ytm .yt-head .yt-live{color:#FF4E45!important}
+.ytm .yt-head .yt-live.done{color:var(--t-var)!important}
+.ytm .pk-crest.pk-big{font-size:14px!important;line-height:20px!important;font-weight:600!important}
+.ytm .mvx-also{font-size:14px!important;line-height:20px!important;font-weight:600!important;letter-spacing:0!important}
 </style>
 </head>
 <body>
@@ -1667,12 +1692,12 @@ button.pk:active{transform:scale(.98)}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.41"></script>
-<script src="../src/services/firestore-rest.js?v=8.41"></script>
-<script src="tmdb.js?v=8.41"></script>
-<script src="content.js?v=8.41"></script>
-<script src="logos.js?v=8.41"></script>
-<script src="store.js?v=8.41"></script>
-<script src="phone.js?v=8.41"></script>
+<script src="../src/services/http.js?v=8.42"></script>
+<script src="../src/services/firestore-rest.js?v=8.42"></script>
+<script src="tmdb.js?v=8.42"></script>
+<script src="content.js?v=8.42"></script>
+<script src="logos.js?v=8.42"></script>
+<script src="store.js?v=8.42"></script>
+<script src="phone.js?v=8.42"></script>
 </body>
 </html>
