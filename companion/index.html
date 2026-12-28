@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.36">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.36">
+<link rel="manifest" href="manifest.webmanifest?v=8.37">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.37">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1448,6 +1448,28 @@ button.mvx-film:active{transform:scale(.97)}
 .lineup .pl{grid-template-columns:18px minmax(0,1fr) 24px!important;column-gap:5px!important}
 .lineup .team{padding:12px 8px!important}
 .lineup .pl em{font-size:9px}
+
+/* v8.37 · «¿Qué está usando?»: tarjetas de producto de Totalplay Shop */
+.wr-who{font-size:14px;line-height:20px;font-weight:700;margin:12px 0 8px;color:#333}
+.ytm .wr-who{color:#fff}
+.wr-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px}
+.wr-row::-webkit-scrollbar{display:none}
+.wr-card{flex:none;width:168px;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:#fff;border:1px solid #E6E6EA;scroll-snap-align:start}
+.ytm .wr-card{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.1)}
+.wr-img{position:relative;height:128px;display:flex;align-items:center;justify-content:center}
+.wr-img span{font-size:52px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.3))}
+.wr-img em{position:absolute;top:8px;left:8px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font-style:normal;font-size:11px;line-height:16px;font-weight:700}
+.wr-tx{padding:10px 12px 0;flex:1}
+.wr-tx b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:20px;color:#333}
+.wr-tx small{display:block;font-size:12px;line-height:16px;color:#68686A;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wr-tx strong{display:block;font-size:16px;line-height:24px;font-weight:800;color:#333;margin-top:6px}
+.ytm .wr-tx b,.ytm .wr-tx strong{color:#fff}.ytm .wr-tx small{color:rgba(255,255,255,.6)}
+.wr-add{margin:10px 12px 12px;height:36px;border-radius:999px;border:1px solid #0071EB;background:transparent;color:#0071EB;font-size:13px;line-height:20px;font-weight:700}
+.wr-add.on{background:#0071EB;color:#fff}
+.ytm .wr-add{border-color:#3EA6FF;color:#3EA6FF}.ytm .wr-add.on{background:#3EA6FF;color:#0F0F0F}
+.wr-buy{margin-top:16px}
+.wr-buy[disabled]{opacity:.45}
+.wr-row{scroll-padding:0 16px}
 </style>
 </head>
 <body>
@@ -1597,12 +1619,12 @@ button.mvx-film:active{transform:scale(.97)}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.36"></script>
-<script src="../src/services/firestore-rest.js?v=8.36"></script>
-<script src="tmdb.js?v=8.36"></script>
-<script src="content.js?v=8.36"></script>
-<script src="logos.js?v=8.36"></script>
-<script src="store.js?v=8.36"></script>
-<script src="phone.js?v=8.36"></script>
+<script src="../src/services/http.js?v=8.37"></script>
+<script src="../src/services/firestore-rest.js?v=8.37"></script>
+<script src="tmdb.js?v=8.37"></script>
+<script src="content.js?v=8.37"></script>
+<script src="logos.js?v=8.37"></script>
+<script src="store.js?v=8.37"></script>
+<script src="phone.js?v=8.37"></script>
 </body>
 </html>

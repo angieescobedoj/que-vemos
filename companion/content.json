@@ -656,7 +656,44 @@
             "Ahí se cruzan las carreteras 61 y 49: el famoso «cruce» de la leyenda del bluesista Robert Johnson.",
             "La película no se filmó en Mississippi: se rodó en Luisiana, en los alrededores de Nueva Orleans."
           ]
-        }
+        },
+        "wear": [
+          {
+            "who": "Smoke y Stack",
+            "products": [
+              {
+                "n": "Sombrero fedora de fieltro",
+                "d": "Gris oxford · tallas CH a G",
+                "p": 899,
+                "ic": "🎩",
+                "c": [
+                  "#5A5A5E",
+                  "#232326"
+                ]
+              },
+              {
+                "n": "Traje de tres piezas a rayas",
+                "d": "Saco, chaleco y pantalón",
+                "p": 3499,
+                "ic": "🤵",
+                "c": [
+                  "#3A3E48",
+                  "#15171C"
+                ]
+              },
+              {
+                "n": "Tirantes de piel",
+                "d": "Café oscuro, ajustables",
+                "p": 449,
+                "ic": "🪢",
+                "c": [
+                  "#7A5232",
+                  "#3A2414"
+                ]
+              }
+            ]
+          }
+        ]
       },
       {
         "from": 14,
@@ -704,7 +741,59 @@
             "En lugares así se tocó y se popularizó buena parte del blues del Delta.",
             "En esta escena la música de Sammie mezcla épocas: del blues y los ritmos africanos al rock y el hip hop."
           ]
-        }
+        },
+        "wear": [
+          {
+            "who": "Sammie",
+            "products": [
+              {
+                "n": "Guitarra acústica tipo resonador",
+                "d": "Cuerpo metálico, sonido blues",
+                "p": 5999,
+                "ic": "🎸",
+                "c": [
+                  "#C99A5B",
+                  "#6A4A22"
+                ]
+              },
+              {
+                "n": "Camisa de vestir blanca",
+                "d": "Algodón, cuello clásico",
+                "p": 699,
+                "ic": "👔",
+                "c": [
+                  "#E8E6E0",
+                  "#9A968C"
+                ]
+              },
+              {
+                "n": "Boina de lana",
+                "d": "Gris jaspeado",
+                "p": 549,
+                "ic": "🧢",
+                "c": [
+                  "#6A6A70",
+                  "#2A2A2E"
+                ]
+              }
+            ]
+          },
+          {
+            "who": "Mary",
+            "products": [
+              {
+                "n": "Vestido vintage estilo años 30",
+                "d": "Satín color vino",
+                "p": 1599,
+                "ic": "👗",
+                "c": [
+                  "#8A2A3A",
+                  "#3A0E18"
+                ]
+              }
+            ]
+          }
+        ]
       },
       {
         "from": 30,
@@ -752,7 +841,44 @@
             "La escena contrasta la música irlandesa de los visitantes con el blues que suena adentro.",
             "Coogler filmó la película en IMAX de 65 mm y Ultra Panavision 70, formatos de cine poco comunes."
           ]
-        }
+        },
+        "wear": [
+          {
+            "who": "Remmick",
+            "products": [
+              {
+                "n": "Sombrero canotier de paja",
+                "d": "Con listón negro",
+                "p": 799,
+                "ic": "👒",
+                "c": [
+                  "#D8C08A",
+                  "#7A6430"
+                ]
+              },
+              {
+                "n": "Chaleco de lana",
+                "d": "Color tabaco",
+                "p": 999,
+                "ic": "🦺",
+                "c": [
+                  "#7A5A3A",
+                  "#3A2614"
+                ]
+              },
+              {
+                "n": "Banjo de 5 cuerdas",
+                "d": "Para principiantes",
+                "p": 3299,
+                "ic": "🪕",
+                "c": [
+                  "#C8A060",
+                  "#5A4020"
+                ]
+              }
+            ]
+          }
+        ]
       }
     ]
   },
@@ -2068,7 +2194,34 @@
               "El corto se produjo en el Blender Institute, en Ámsterdam, en 2008.",
               "Su licencia Creative Commons permite verlo y compartirlo libremente."
             ]
-          }
+          },
+          "wear": [
+            {
+              "who": "Big Buck",
+              "products": [
+                {
+                  "n": "Peluche de conejo gigante",
+                  "d": "80 cm, suave y lavable",
+                  "p": 799,
+                  "ic": "🐰",
+                  "c": [
+                    "#D8D4CC",
+                    "#8A8478"
+                  ]
+                },
+                {
+                  "n": "Pijama de conejo",
+                  "d": "Con orejas, tallas infantiles",
+                  "p": 649,
+                  "ic": "🧸",
+                  "c": [
+                    "#E8E0D8",
+                    "#A89888"
+                  ]
+                }
+              ]
+            }
+          ]
         },
         {
           "from": 20,
@@ -2102,7 +2255,34 @@
               "El pelaje de los personajes fue uno de los mayores retos técnicos del proyecto.",
               "Todo se hizo con herramientas libres, y los archivos del proyecto se publicaron para que cualquiera los estudie."
             ]
-          }
+          },
+          "wear": [
+            {
+              "who": "Frank, Rinky y Gimera",
+              "products": [
+                {
+                  "n": "Set de 3 peluches del bosque",
+                  "d": "Ardilla, ardilla voladora y chinchilla",
+                  "p": 899,
+                  "ic": "🐿️",
+                  "c": [
+                    "#B07A48",
+                    "#5A3A1A"
+                  ]
+                },
+                {
+                  "n": "Casita de madera para jardín",
+                  "d": "Para pájaros y ardillas",
+                  "p": 549,
+                  "ic": "🏡",
+                  "c": [
+                    "#8A6A42",
+                    "#3A2A14"
+                  ]
+                }
+              ]
+            }
+          ]
         },
         {
           "from": 40,
@@ -2132,7 +2312,34 @@
               "La música original, de Jan Morgenstern, acompaña cada momento de la historia.",
               "Fue la segunda «película abierta» de la Blender Foundation, después de Elephants Dream (2006)."
             ]
-          }
+          },
+          "wear": [
+            {
+              "who": "Big Buck",
+              "products": [
+                {
+                  "n": "Arco y flechas de juguete",
+                  "d": "Puntas de espuma, +6 años",
+                  "p": 399,
+                  "ic": "🏹",
+                  "c": [
+                    "#C8A060",
+                    "#6A4A20"
+                  ]
+                },
+                {
+                  "n": "Gorro con orejas de conejo",
+                  "d": "Tejido, talla única",
+                  "p": 249,
+                  "ic": "🧶",
+                  "c": [
+                    "#E0DAD0",
+                    "#9A9080"
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ],
       "moreFacts": [
@@ -2342,7 +2549,44 @@
               "Doom apareció por primera vez en los cómics de Los 4 Fantásticos en 1962.",
               "Robert Downey Jr. fue Iron Man durante más de una década antes de volver como Doom."
             ]
-          }
+          },
+          "wear": [
+            {
+              "who": "Doctor Doom",
+              "products": [
+                {
+                  "n": "Sudadera verde con capucha",
+                  "d": "Corte amplio, unisex",
+                  "p": 899,
+                  "ic": "🧥",
+                  "c": [
+                    "#2E5A3A",
+                    "#10241A"
+                  ]
+                },
+                {
+                  "n": "Figura coleccionable de Doom",
+                  "d": "30 cm, edición de colección",
+                  "p": 1899,
+                  "ic": "🗿",
+                  "c": [
+                    "#7A8088",
+                    "#2A2E34"
+                  ]
+                },
+                {
+                  "n": "Guantes tácticos",
+                  "d": "Negros, con agarre",
+                  "p": 399,
+                  "ic": "🧤",
+                  "c": [
+                    "#3A3A3E",
+                    "#141416"
+                  ]
+                }
+              ]
+            }
+          ]
         },
         {
           "from": 65,
@@ -2376,7 +2620,44 @@
               "Yelena Belova llega desde Thunderbolts* (2025).",
               "La película se filmó principalmente en el Reino Unido."
             ]
-          }
+          },
+          "wear": [
+            {
+              "who": "Thor y Capitán América",
+              "products": [
+                {
+                  "n": "Réplica del martillo de Thor",
+                  "d": "Escala 1:1, para exhibir",
+                  "p": 2999,
+                  "ic": "🔨",
+                  "c": [
+                    "#8A9098",
+                    "#3A3E44"
+                  ]
+                },
+                {
+                  "n": "Réplica del escudo del Capitán América",
+                  "d": "60 cm de diámetro",
+                  "p": 2499,
+                  "ic": "🛡️",
+                  "c": [
+                    "#2A5AA8",
+                    "#B02A2A"
+                  ]
+                },
+                {
+                  "n": "Chamarra táctica negra",
+                  "d": "Resistente al agua",
+                  "p": 1499,
+                  "ic": "🧥",
+                  "c": [
+                    "#2A2A2E",
+                    "#0E0E10"
+                  ]
+                }
+              ]
+            }
+          ]
         },
         {
           "from": 130,
@@ -2406,7 +2687,34 @@
               "En los cómics, Reed Richards y Doom son rivales desde la universidad.",
               "«Portals» es el tema de Alan Silvestri del regreso de los héroes en Endgame."
             ]
-          }
+          },
+          "wear": [
+            {
+              "who": "Reed y Sue",
+              "products": [
+                {
+                  "n": "Playera azul con el número 4",
+                  "d": "Algodón, unisex",
+                  "p": 449,
+                  "ic": "👕",
+                  "c": [
+                    "#2A5FA8",
+                    "#163464"
+                  ]
+                },
+                {
+                  "n": "Reloj inteligente",
+                  "d": "Con GPS y monitor de ritmo",
+                  "p": 3999,
+                  "ic": "⌚",
+                  "c": [
+                    "#4A5A6A",
+                    "#1A222A"
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ],
       "moreFacts": [
@@ -2585,7 +2893,34 @@
               "Es la cafetería donde se reúne el grupo en casi todos los episodios.",
               "Rachel ya trabajaba ahí como mesera desde el primer episodio."
             ]
-          }
+          },
+          "wear": [
+            {
+              "who": "Rachel",
+              "products": [
+                {
+                  "n": "Suéter de punto color crema",
+                  "d": "Cuello redondo",
+                  "p": 899,
+                  "ic": "🧶",
+                  "c": [
+                    "#E8DCC8",
+                    "#9A8A70"
+                  ]
+                },
+                {
+                  "n": "Taza gigante de café",
+                  "d": "Estilo cafetería, 500 ml",
+                  "p": 249,
+                  "ic": "☕",
+                  "c": [
+                    "#C88A5A",
+                    "#6A3A1A"
+                  ]
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "song-friends-intro",
@@ -2631,7 +2966,34 @@
               "La música del tema es de Michael Skloff, esposo de Marta Kauffman, una de las creadoras.",
               "The Rembrandts grabaron después una versión completa que se volvió sencillo en 1995."
             ]
-          }
+          },
+          "wear": [
+            {
+              "who": "Los seis amigos",
+              "products": [
+                {
+                  "n": "Paraguas de colores",
+                  "d": "Automático, a prueba de viento",
+                  "p": 349,
+                  "ic": "☂️",
+                  "c": [
+                    "#E0A040",
+                    "#8A3A6A"
+                  ]
+                },
+                {
+                  "n": "Playera de la cafetería",
+                  "d": "Algodón, verde",
+                  "p": 399,
+                  "ic": "👕",
+                  "c": [
+                    "#3A7A4A",
+                    "#163A20"
+                  ]
+                }
+              ]
+            }
+          ]
         },
         {
           "from": 22,
@@ -2664,7 +3026,34 @@
               "Ross está armando una exhibición de hombres de las cavernas.",
               "El mismo edificio se usa después como biblioteca en otro episodio."
             ]
-          }
+          },
+          "wear": [
+            {
+              "who": "Ross",
+              "products": [
+                {
+                  "n": "Chamarra de pana café",
+                  "d": "Forro de borrega",
+                  "p": 1199,
+                  "ic": "🧥",
+                  "c": [
+                    "#7A5A3A",
+                    "#3A2614"
+                  ]
+                },
+                {
+                  "n": "Camisa de cuadros",
+                  "d": "Manga larga",
+                  "p": 599,
+                  "ic": "👔",
+                  "c": [
+                    "#6A4A3A",
+                    "#2A1A12"
+                  ]
+                }
+              ]
+            }
+          ]
         },
         {
           "from": 38,
@@ -2704,7 +3093,34 @@
               "El anillo de compromiso de Rachel terminó dentro de la lasaña.",
               "Es la primera vez que salen Jack y Judy Geller."
             ]
-          }
+          },
+          "wear": [
+            {
+              "who": "Monica",
+              "products": [
+                {
+                  "n": "Delantal de cocina",
+                  "d": "Con bolsas, color morado",
+                  "p": 349,
+                  "ic": "🍳",
+                  "c": [
+                    "#6A4A8A",
+                    "#2A1A3A"
+                  ]
+                },
+                {
+                  "n": "Juego de 4 tazas",
+                  "d": "Cerámica de colores",
+                  "p": 499,
+                  "ic": "☕",
+                  "c": [
+                    "#C86A5A",
+                    "#6A2A2A"
+                  ]
+                }
+              ]
+            }
+          ]
         },
         {
           "from": 54,
@@ -2736,7 +3152,24 @@
               "Aquí se revela que Barry, el exprometido de Rachel, es dentista.",
               "Años después, Jennifer Aniston interpretó a una dentista en Quiero matar a mi jefe (2011)."
             ]
-          }
+          },
+          "wear": [
+            {
+              "who": "Ross",
+              "products": [
+                {
+                  "n": "Suéter de cuello alto",
+                  "d": "Negro, algodón",
+                  "p": 799,
+                  "ic": "🧥",
+                  "c": [
+                    "#2E2E32",
+                    "#0E0E10"
+                  ]
+                }
+              ]
+            }
+          ]
         },
         {
           "from": 70,
@@ -2773,7 +3206,34 @@
               "Ross discute con Susan por el apellido que llevará el bebé.",
               "Al cierre, Rachel habla por teléfono con Mindy, su dama de honor, que aparece más adelante en la temporada."
             ]
-          }
+          },
+          "wear": [
+            {
+              "who": "Carol y Susan",
+              "products": [
+                {
+                  "n": "Bufanda tejida",
+                  "d": "Tonos tierra",
+                  "p": 399,
+                  "ic": "🧣",
+                  "c": [
+                    "#A86A4A",
+                    "#4A2A1A"
+                  ]
+                },
+                {
+                  "n": "Libro de nombres para bebé",
+                  "d": "Edición en español",
+                  "p": 299,
+                  "ic": "📖",
+                  "c": [
+                    "#D8C8A8",
+                    "#7A6A4A"
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     }

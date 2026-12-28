@@ -519,13 +519,14 @@
     $('mvfS').textContent = (r.subs && r.subs !== 'off') ? lbl(SUBSL, r.subs) : 'Desactivados · ' + lbl(ALANGS, r.alang || 'es'); $('mvfS').parentNode.classList.toggle('on', !!r.subs && r.subs !== 'off');
   }
   /* ---------- v7.94 · control por voz (modo película): reconocimiento del navegador si existe; si no, frases de ejemplo ---------- */
-  var VO_CHIPS = ['¿Quién sale en esta escena?', '¿Dónde es esta escena?', 'Pausa', 'Continúa', 'Adelanta', 'Regresa 30 segundos', 'Sube el volumen', 'Baja el volumen', 'Subtítulos en español', 'Quita los subtítulos', 'Ir al inicio'];
+  var VO_CHIPS = ['¿Quién sale en esta escena?', '¿Dónde es esta escena?', '¿Qué está usando?', 'Pausa', 'Continúa', 'Adelanta', 'Regresa 30 segundos', 'Sube el volumen', 'Baja el volumen', 'Subtítulos en español', 'Quita los subtítulos', 'Ir al inicio'];
   function voNorm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[¿?¡!.,]/g, '').trim(); }
   /* interpreta la frase y regresa [texto para mostrar, acción] */
   function voParse(raw) {
     var t = voNorm(raw), r = S.room || {}, playing = !!(r.now ? r.now.playing : r.playing);
     var inMv = !!mvKind(r);
     if (/(quien|que actor|que actriz|actores|actriz|actor|reparto)/.test(t)) return inMv ? ['Quién sale en esta escena', function () { mvAsk('actor', raw); }] : ['Solo disponible en películas', function () {}];
+    if (/(usando|que (trae|traen|lleva|llevan|tiene puesto|tienen puesto|viste|visten)|que ropa|outfit|vestuario|donde (lo )?(compro|consigo)|comprar)/.test(t)) return inMv ? ['Qué está usando', function () { mvAsk('wear', raw); }] : ['Solo disponible en películas', function () {}];
     if (/(donde|locacion|lugar|ubicacion|se filmo)/.test(t)) return inMv ? ['Locación de la escena', function () { mvAsk('loc', raw); }] : ['Solo disponible en películas', function () {}];
     if (/\b(inicio|home|menu principal|pantalla principal)\b/.test(t)) return ['Ir al inicio', function () { send({ t: 'home' }); }];
     if (/\b(atras|regresar|volver)\b/.test(t) && !/segundo|minuto/.test(t)) return ['Regresar', function () { send({ t: 'key', k: 'BACK' }); }];
@@ -576,7 +577,7 @@
   function openVoice() {
     clearTimeout(S.voT); var el = voEl(), mv = !!mvKind(S.room);
     /* las preguntas de escena solo aparecen en películas */
-    var ch = el.querySelectorAll('[data-vosay]'); for (var i = 0; i < ch.length; i++) if (/escena|ubt/.test(ch[i].getAttribute('data-vosay'))) ch[i].hidden = !mv;
+    var ch = el.querySelectorAll('[data-vosay]'); for (var i = 0; i < ch.length; i++) if (/escena|ubt|usando/.test(ch[i].getAttribute('data-vosay'))) ch[i].hidden = !mv;
     el.hidden = false; buzz(); voListen();
   }
   function voClose() { clearTimeout(S.voT); if (S.voRec) { try { S.voRec.abort(); } catch (e) { /* ignore */ } S.voRec = null; } var el = $('voiceOv'); if (el) el.hidden = true; }
@@ -1095,6 +1096,32 @@
     var is = (root || document).querySelectorAll('[data-plogo]');
     for (var i = 0; i < is.length; i++) { if (is[i]._d) continue; var im = CP.logos.img(is[i].getAttribute('data-plogo'), 'w92', 'logo'); if (im) { is[i]._d = 1; is[i].innerHTML = im; } }
   }
+  /* v8.37 · «¿Qué está usando?»: productos parecidos en Totalplay Shop, en tarjetas deslizables */
+  S.wbag = {};
+  function mvWearHtml(k, at) {
+    var scs = mvScenes(k), si = at != null ? at : mvSceneAt(k, pos()), sc = scs[si] || {}, W = sc.wear || [], h = '<p class="sub" style="margin:0 0 4px">Productos parecidos en Totalplay Shop</p>';
+    if (!W.length) return h + '<p class="sub">En esta escena no encontramos productos parecidos.</p>';
+    for (var w = 0; w < W.length; w++) {
+      h += '<p class="wr-who">' + esc(W[w].who) + '</p><div class="wr-row">';
+      for (var i = 0; i < W[w].products.length; i++) {
+        var pr = W[w].products[i], id = k + ':' + si + ':' + w + ':' + i, on = !!S.wbag[id];
+        h += '<div class="wr-card"><div class="wr-img" style="background:linear-gradient(150deg,' + pr.c[0] + ',' + pr.c[1] + ')"><span>' + pr.ic + '</span><em>Shop</em></div>' +
+          '<div class="wr-tx"><b>' + esc(pr.n) + '</b><small>' + esc(pr.d) + '</small><strong>' + money(pr.p) + '</strong></div>' +
+          '<button class="wr-add' + (on ? ' on' : '') + '" data-wadd="' + id + '">' + (on ? '✓ En tu bolsa' : 'Agregar a la bolsa') + '</button></div>';
+      }
+      h += '</div>';
+    }
+    var n = 0, t = 0;
+    for (var key in S.wbag) if (S.wbag.hasOwnProperty(key) && S.wbag[key]) { var pp = wearProd(key); if (pp) { n++; t += pp.p; } }
+    h += '<button class="btn wr-buy" data-act="wearBuy" data-at="' + si + '"' + (n ? '' : ' disabled') + '>' + (n ? 'Comprar ' + n + ' en Totalplay Shop · ' + money(t) : 'Agrega algo a tu bolsa') + '</button><p class="sub" style="text-align:center;margin-top:6px">Demo: no se hace ningún cargo.</p>';
+    return h;
+  }
+  function wearProd(id) { var a = id.split(':'), sc = mvScenes(a[0])[+a[1]]; return sc && sc.wear && sc.wear[+a[2]] ? sc.wear[+a[2]].products[+a[3]] : null; }
+  function wearRefresh(si) {
+    for (var i = 0; i < S.news.length; i++) if (/^vwear/.test(S.news[i].name)) { S.news[i].html = mvWearHtml(S.news[i].k || ytK(), S.news[i].si); }
+    if (YT.open) { var st = $('ytm').scrollTop; ytFeed(); $('ytm').scrollTop = st; }
+    else if (ndOpenNow()) { var l = $('ndList'), st2 = l.scrollTop; $('nowDetail').classList.add('nd-still'); ndFill(S.ndKind, MVD[S.ndKind] || null); l.scrollTop = st2; }
+  }
   function mvLocHtml(k, q) {
     var scs = mvScenes(k), sc = scs[mvSceneAt(k, pos())], L = sc.loc || { name: sc.place, when: '', facts: [] }, art = sc.art || ['#333', '#222', '#111'], h = '';
     h += '<div class="mvx-loc" style="background:linear-gradient(150deg,' + art[0] + ',' + art[1] + ' 60%,' + art[2] + ')"><span class="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21z" fill="currentColor"/><circle cx="12" cy="10" r="2.4" fill="#000" opacity=".35"/></svg></span><b>' + esc(L.name) + '</b><small>' + esc(L.when) + '</small></div>';
@@ -1105,10 +1132,12 @@
   function mvAsk(kind, q) {
     var k = mvKind(S.room); if (!k || !mvScenes(k).length) return;
     S.askN = (S.askN || 0) + 1;
-    var html = kind === 'actor' ? mvActorHtml(k, q) : mvLocHtml(k, q);
+    var html = kind === 'actor' ? mvActorHtml(k, q) : kind === 'wear' ? mvWearHtml(k) : mvLocHtml(k, q);
     if (!newsMode()) { openSheet('vask', html); return; }
-    putNews((kind === 'actor' ? 'vactor-' : 'vloc-') + S.askN, html, kind === 'actor' ? 'Quién sale en esta escena' : 'Locación de la escena');
-    send({ t: 'peek', what: kind === 'actor' ? 'quién sale en esta escena' : 'dónde es esta escena' });
+    var nm = (kind === 'actor' ? 'vactor-' : kind === 'wear' ? 'vwear-' : 'vloc-') + S.askN;
+    putNews(nm, html, kind === 'actor' ? 'Quién sale en esta escena' : kind === 'wear' ? 'Qué está usando' : 'Locación de la escena');
+    var ni = newsFind(nm); if (ni >= 0 && kind === 'wear') { S.news[ni].k = k; S.news[ni].si = mvSceneAt(k, pos()); }
+    send({ t: 'peek', what: kind === 'actor' ? 'quién sale en esta escena' : kind === 'wear' ? 'lo que usan en esta escena' : 'dónde es esta escena' });
     setTimeout(function () { if (YT.open && k === YT.k) return; if (!ndOpenNow() && S.cardKind === k) openNowDetail(); else if (ndOpenNow()) ndToNewest(); }, 900);
   }
   function mvFactsHtml(k) {
@@ -1525,7 +1554,7 @@
     /* v7.99 · lo más reciente queda hasta arriba */
     for (var i = 0; i < S.news.length; i++) {
       var it = S.news[i]; if (NEWS_BASE[it.name]) continue;
-      var actr = /^vactor/.test(it.name) ? '¿Quién sale en esta escena?' : /^vloc/.test(it.name) ? '¿Dónde es esta escena?' : it.name === 'mv-facts' ? 'Datos curiosos' : '';
+      var actr = /^vactor/.test(it.name) ? '¿Quién sale en esta escena?' : /^vloc/.test(it.name) ? '¿Dónde es esta escena?' : it.name === 'mv-facts' ? 'Datos curiosos' : /^vwear/.test(it.name) ? '¿Qué está usando?' : '';
       var notag = it.name === 'mv-end' && MOVK[S.cardKind || ''];
       h += '<div class="sheet ndsheet nd-news' + (/^(match|mgoal|mht|mfin)$/.test(it.name) ? ' sport' : '') + '">' + (notag ? '' : actr ? '<p class="nd-ttl">' + actr + '</p>' : '<p class="nd-tag">' + (it.hot ? '<span>Nuevo</span>' : '') + esc(it.label) + '</p>') + it.html + '</div>';
     }
@@ -1972,6 +2001,7 @@
     else if (g('data-ytq')) { S.ytQ = +g('data-ytq'); closeSheet(); toast('Calidad: ' + ['Automática', 'Alta', 'Normal', 'Ahorro de datos'][S.ytQ]); }
     else if (act === 'openSearch') { buzz(); openSearch(''); }
     else if (act === 'srClear') { var sq = $('srQ'); if (sq) { sq.value = ''; srType(''); sq.focus(); } }
+    else if (g('data-wadd')) { var wid = g('data-wadd'); S.wbag[wid] = !S.wbag[wid]; buzz(); wearRefresh(); toast(S.wbag[wid] ? 'Se agregó a tu bolsa' : 'Se quitó de tu bolsa'); }
     else if (g('data-srch')) { var sq2 = $('srQ'); if (sq2) { sq2.value = g('data-srch'); srType(sq2.value); clearTimeout(S.srT); send({ t: 'search', q: sq2.value }); } }
     else if (g('data-chan')) { send({ t: 'channel', n: Number(g('data-chan')) }); toast('Sintonizando el canal ' + g('data-chan') + '…'); setTab('control'); }
     else if (act === 'mvToEnd') { closeSheet(); closeNowDetail(); send({ t: 'toEnd' }); }
@@ -2009,6 +2039,13 @@
       var oc2 = C.channel(Number(g('data-ch'))), tot = cartTotal(oc2.offer.menu, S.cart); if (!tot.n) return;
       doneSheet('🛵', '¡Pedido confirmado!', oc2.offer.place + ' · ' + tot.n + (tot.n === 1 ? ' producto' : ' productos') + ' · ' + money(tot.t + 29) + ' · llega en unos ' + oc2.offer.eta + ' min. Demo: no se hace ningún cargo.');
       send({ t: 'notice', text: '🍕 ' + S.name + ' pidió pizza · llega en unos ' + oc2.offer.eta + ' min' });
+    }
+    else if (act === 'wearBuy') {
+      var wn = 0, wt = 0; for (var wk in S.wbag) if (S.wbag.hasOwnProperty(wk) && S.wbag[wk]) { var wp = wearProd(wk); if (wp) { wn++; wt += wp.p; } }
+      if (!wn) return;
+      S.wbag = {}; buzz(); setTimeout(buzz, 160); wearRefresh();
+      toast('🛍️ Pedido listo en Totalplay Shop · ' + money(wt) + ' (demo)');
+      send({ t: 'notice', text: '🛍️ ' + S.name + ' compró ' + (wn === 1 ? '1 producto' : wn + ' productos') + ' de la escena en Totalplay Shop' });
     }
     else if (act === 'buyGo') {
       var sc2 = C.channel(Number(g('data-ch'))), nb = 0, tb = 0; for (var bk in S.bag) if (S.bag.hasOwnProperty(bk) && S.bag[bk]) { nb++; tb += sc2.offer.products[bk].p; } if (!nb) return;
