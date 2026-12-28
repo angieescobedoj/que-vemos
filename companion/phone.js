@@ -791,15 +791,25 @@
     for (i = 0; i < rows.length; i++) moves[rows[i][0]] = before[rows[i][0]] - i;
     return { rows: rows, moves: moves };
   }
+  /* v8.38 · Jugada clave: nombre de la jugada e involucrados (con su posición) arriba, luego las repeticiones por ángulo */
+  var POSN = { POR: 'Portero', DEF: 'Defensa', MED: 'Mediocampista', DEL: 'Delantero' };
+  function lineupOf(name) { var L = (C.MATCH.lineups && C.MATCH.lineups.home) || []; for (var i = 0; i < L.length; i++) if (L[i][1] === name) return L[i]; return null; }
   function openGoal() {
     var m = C.MATCH, gl = m.goal, ck = mck(), gt = goalTable(), pos = 0, i;
     for (i = 0; i < gt.rows.length; i++) if (gt.rows[i][0] === m.home.name) pos = i + 1;
-    var h = '<p class="eyebrow">Jugada clave · ' + gl.min + '\'</p><h2 style="margin-top:4px">¡Gol de ' + esc(m.home.name) + '!</h2><p class="sub">' + esc(m.home.name) + ' ' + ck.score[0] + ' – ' + ck.score[1] + ' ' + esc(m.away.name) + '</p>';
-    h += '<p class="sec-h">Repetición desde otro ángulo</p>' + replayHtml(S.mAng || 0) + '<div class="chips rp-angs">';
+    var h = '<h2 style="margin-top:0">Gol de ' + esc(gl.scorer) + ' · ' + gl.min + '\'</h2><p class="sub">' + esc(gl.play || '') + ' · ' + esc(m.home.name) + ' ' + ck.score[0] + ' – ' + ck.score[1] + ' ' + esc(m.away.name) + '</p>';
+    var who = [[gl.scorer, 'Anotó', gl.num, gl.pos], [gl.assist, 'Asistencia']];
+    h += '<p class="sec-h">Involucrados</p><div class="gk-who">';
+    for (i = 0; i < who.length; i++) {
+      if (!who[i][0]) continue;
+      var lp = lineupOf(who[i][0]), num = who[i][2] || (lp ? lp[0] : ''), ps = who[i][3] || (lp ? POSN[lp[2]] || lp[2] : '');
+      h += '<div class="gk-p"><span class="num" style="background:' + m.home.color + '">' + esc(num) + '</span><div class="grow"><div class="t">' + esc(who[i][0]) + '</div><div class="s">' + esc(ps) + ' · ' + esc(m.home.name) + '</div></div><em>' + who[i][1] + '</em></div>';
+    }
+    h += '</div><p class="sub" style="margin-top:8px">⚽ ' + esc(gl.line) + ' · ' + esc(m.home.name) + ' sube al ' + pos + '.º lugar</p>';
+    h += '<p class="sec-h" style="margin-top:16px">Repeticiones desde distintos ángulos</p>' + replayHtml(S.mAng || 0) + '<div class="chips rp-angs">';
     for (i = 0; i < ANGLES.length; i++) h += '<button data-act="mAng" data-i="' + i + '"' + ((S.mAng || 0) === i ? ' class="on"' : '') + '>' + ANGLES[i] + '</button>';
     h += '</div><p class="rp-desc">' + esc(gl.desc) + '</p>';
-    h += '<p class="sec-h" style="margin-top:16px">El goleador</p><div class="scorer"><span class="num" style="background:' + m.home.color + '">' + gl.num + '</span><div class="grow"><div class="t">' + esc(gl.scorer) + '</div><div class="s">' + esc(gl.pos) + ' · ' + esc(m.home.name) + '</div>' +
-      '<div class="nth">⚽ ' + esc(gl.line) + '</div></div></div><div class="tiles">';
+    h += '<p class="sec-h" style="margin-top:16px">' + esc(gl.scorer) + ' en el torneo</p><div class="tiles">';
     for (i = 0; i < gl.season.length; i++) h += '<div><b>' + gl.season[i][1] + '</b><span>' + gl.season[i][0] + '</span></div>';
     h += '</div>';
     h += '<p class="sec-h" style="margin-top:16px">Así cambia la tabla</p><p class="sub" style="margin-top:-2px">Si el partido terminara así, ' + esc(m.home.name) + ' sube al ' + pos + '.º lugar</p>' + tableHtml(gt.rows, gt.moves);
@@ -1554,7 +1564,7 @@
     /* v7.99 · lo más reciente queda hasta arriba */
     for (var i = 0; i < S.news.length; i++) {
       var it = S.news[i]; if (NEWS_BASE[it.name]) continue;
-      var actr = /^vactor/.test(it.name) ? '¿Quién sale en esta escena?' : /^vloc/.test(it.name) ? '¿Dónde es esta escena?' : it.name === 'mv-facts' ? 'Datos curiosos' : /^vwear/.test(it.name) ? '¿Qué está usando?' : '';
+      var actr = /^vactor/.test(it.name) ? '¿Quién sale en esta escena?' : /^vloc/.test(it.name) ? '¿Dónde es esta escena?' : it.name === 'mv-facts' ? 'Datos curiosos' : /^vwear/.test(it.name) ? '¿Qué está usando?' : it.name === 'mgoal' ? 'Jugada clave' : '';
       var notag = it.name === 'mv-end' && MOVK[S.cardKind || ''];
       h += '<div class="sheet ndsheet nd-news' + (/^(match|mgoal|mht|mfin)$/.test(it.name) ? ' sport' : '') + '">' + (notag ? '' : actr ? '<p class="nd-ttl">' + actr + '</p>' : '<p class="nd-tag">' + (it.hot ? '<span>Nuevo</span>' : '') + esc(it.label) + '</p>') + it.html + '</div>';
     }

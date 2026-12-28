@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.37">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.37">
+<link rel="manifest" href="manifest.webmanifest?v=8.38">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.38">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1470,6 +1470,16 @@ button.mvx-film:active{transform:scale(.97)}
 .wr-buy{margin-top:16px}
 .wr-buy[disabled]{opacity:.45}
 .wr-row{scroll-padding:0 16px}
+
+/* v8.38 · jugada clave: involucrados */
+.gk-who{display:flex;flex-direction:column;gap:8px}
+.gk-p{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.gk-p .num{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;flex:none}
+.gk-p .t{font-size:15px;line-height:22px;font-weight:700;color:var(--ink)}
+.gk-p .s{font-size:12px;line-height:16px;color:var(--ink-2)}
+.gk-p em{font-style:normal;font-size:12px;line-height:16px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--card-2);color:var(--ink)}
+.ytm .gk-p{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+.gk-p .grow{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -1619,12 +1629,12 @@ button.mvx-film:active{transform:scale(.97)}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.37"></script>
-<script src="../src/services/firestore-rest.js?v=8.37"></script>
-<script src="tmdb.js?v=8.37"></script>
-<script src="content.js?v=8.37"></script>
-<script src="logos.js?v=8.37"></script>
-<script src="store.js?v=8.37"></script>
-<script src="phone.js?v=8.37"></script>
+<script src="../src/services/http.js?v=8.38"></script>
+<script src="../src/services/firestore-rest.js?v=8.38"></script>
+<script src="tmdb.js?v=8.38"></script>
+<script src="content.js?v=8.38"></script>
+<script src="logos.js?v=8.38"></script>
+<script src="store.js?v=8.38"></script>
+<script src="phone.js?v=8.38"></script>
 </body>
 </html>
