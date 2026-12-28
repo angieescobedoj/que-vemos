@@ -815,6 +815,28 @@
     for (var i = 0; i < list.length; i++) if (i !== sel) h += playCard(list[i][0], list[i][1], list[i][2], { act: act, i: i, mini: true });
     return h + '</div>';
   }
+  function pollTot() { var H = C.MATCH.halftime, t = 0; for (var i = 0; i < H.poll.length; i++) t += H.poll[i][2] + (S.mVote === i ? 1 : 0); return t; }
+  function pollBanner() {
+    var H = C.MATCH.halftime, v = S.mVote;
+    if (v == null) return '<button class="poll-bn" data-act="pollOpen"><span class="pb-ic">🏆</span><span class="pb-tx"><small>Encuesta del medio tiempo</small><b>¿Quién fue el mejor del primer tiempo?</b><em>' + H.poll.length + ' candidatos · 1,248 votos</em></span><span class="pb-go">Votar</span></button>';
+    var pc = Math.round((H.poll[v][2] + 1) / pollTot() * 100);
+    return '<button class="poll-bn done" data-act="pollOpen"><span class="pb-ic">✅</span><span class="pb-tx"><small>Ya votaste</small><b>' + esc(H.poll[v][0]) + ' · ' + pc + '%</b><em>Toca para ver los resultados</em></span><span class="pb-go">Ver</span></button>';
+  }
+  function openPoll() {
+    var H = C.MATCH.halftime, m = C.MATCH, h = '<p class="eyebrow">Encuesta del medio tiempo</p><h2>¿Quién fue el mejor del primer tiempo?</h2>', i;
+    if (S.mVote == null) {
+      h += '<p class="sub">Toca a tu jugador para votar</p><div class="pk-list">';
+      for (i = 0; i < H.poll.length; i++) { var w = playWho(H.poll[i][0], ''); h += '<button class="pk poll-pk" data-act="mVote" data-i="' + i + '" style="--tc:' + (w.side === 'away' ? m.away.color : m.home.color) + '"><div class="pk-top">' + playerPic(w, w.side === 'away' ? m.away : m.home) + '<div class="pk-mid"><div class="pk-n">' + esc(H.poll[i][0]) + '</div><div class="pk-tags"><span>' + esc(H.poll[i][1]) + '</span>' + (w.pos ? '<span>' + esc(w.pos) + '</span>' : '') + '</div></div><span class="pb-go">Votar</span></div></button>'; }
+      h += '</div>';
+    } else {
+      var tot = pollTot();
+      h += '<p class="sub">Votaron ' + (tot + 1244).toLocaleString('es-MX') + ' aficionados (resultados simulados)</p>';
+      for (i = 0; i < H.poll.length; i++) { var pc = Math.round((H.poll[i][2] + (S.mVote === i ? 1 : 0)) / tot * 100);
+        h += '<div class="pollr' + (S.mVote === i ? ' me' : '') + '"><i style="width:' + pc + '%"></i><span class="grow">' + esc(H.poll[i][0]) + (S.mVote === i ? ' · tu voto' : '') + '</span><b>' + pc + '%</b></div>'; }
+    }
+    h += '<button class="btn" data-act="closeSheet" style="margin-top:16px">' + (S.mVote == null ? 'Ahora no' : 'Listo') + '</button>';
+    openSheet('mpoll', h);
+  }
   function anglesHtml() {
     var h = '<div class="chips rp-angs">';
     for (var i = 0; i < ANGLES.length; i++) h += '<button data-act="mAng" data-i="' + i + '"' + ((S.mAng || 0) === i ? ' class="on"' : '') + '>' + ANGLES[i] + '</button>';
@@ -843,15 +865,8 @@
       '<p class="rp-desc">' + (side === 'home' ? esc(m.home.name) + ' atacó sobre todo por la banda derecha →' : esc(m.away.name) + ' se replegó en su campo y buscó el contragolpe por el centro') + '</p>';
     var pl = H.plays[S.mPlay || 0];
     h += '<p class="sec-h" style="margin-top:16px">Mejores jugadas</p>' + playsBlock(H.plays, S.mPlay || 0, 'mPlay', ck);
-    h += '<p class="sec-h" style="margin-top:16px">Encuesta · jugador del primer tiempo</p>';
-    if (S.mVote == null) {
-      for (i = 0; i < H.poll.length; i++) h += '<button class="mrow vote" data-act="mVote" data-i="' + i + '"><div class="grow"><div class="t">' + esc(H.poll[i][0]) + '</div><div class="s">' + esc(H.poll[i][1]) + '</div></div><span class="pi">Votar</span></button>';
-    } else {
-      var tot = 0; for (i = 0; i < H.poll.length; i++) tot += H.poll[i][2] + (S.mVote === i ? 1 : 0);
-      for (i = 0; i < H.poll.length; i++) { var pc = Math.round((H.poll[i][2] + (S.mVote === i ? 1 : 0)) / tot * 100);
-        h += '<div class="pollr' + (S.mVote === i ? ' me' : '') + '"><i style="width:' + pc + '%"></i><span class="grow">' + esc(H.poll[i][0]) + (S.mVote === i ? ' · tu voto' : '') + '</span><b>' + pc + '%</b></div>'; }
-      h += '<p class="rp-desc">Votaron 1,248 aficionados (resultados simulados)</p>';
-    }
+    /* v8.40 · la encuesta es solo un banner; al tocarlo se abre para votar y ver resultados */
+    h += pollBanner();
     h += '<p class="sec-h" style="margin-top:16px">Promociones de patrocinadores</p>';
     for (i = 0; i < H.sponsors.length; i++) { var sp = H.sponsors[i];
       h += '<div class="promo"><span class="pic" style="background:' + sp[4] + '">' + sp[0] + '</span><div class="grow"><div class="t">' + esc(sp[1]) + '</div><div class="s">' + esc(sp[2]) + '</div></div><button class="btn sm ghost" data-act="mPromo" data-i="' + i + '">' + esc(sp[3]) + '</button></div>'; }
@@ -1988,7 +2003,12 @@
     else if (act === 'mHeat') { S.mHeat = g('data-t'); reSheet(openHT); }
     else if (act === 'mPlay') { S.mPlay = Number(g('data-i')); reSheet(openHT); }
     else if (act === 'mFPlay') { S.mFPlay = Number(g('data-i')); reSheet(openFinal); }
-    else if (act === 'mVote') { S.mVote = Number(g('data-i')); send({ t: 'vote', who: C.MATCH.halftime.poll[S.mVote][0] }); toast('¡Gracias por votar!'); reSheet(openHT); }
+    else if (act === 'pollOpen') { buzz(); openPoll(); }
+    else if (act === 'mVote') {
+      S.mVote = Number(g('data-i')); send({ t: 'vote', who: C.MATCH.halftime.poll[S.mVote][0] }); toast('¡Gracias por votar!'); buzz();
+      if (S.sheet === 'mpoll') openPoll();
+      S.newsEdit = true; try { if (newsFind('mht') >= 0) openHT(); } finally { S.newsEdit = false; }
+    }
     else if (act === 'mPromo') { toast(C.MATCH.halftime.sponsors[Number(g('data-i'))][1] + ' · promoción simulada'); }
     else if (act === 'power') { send({ t: 'power' }); if (!S.fake) toast(S.room && S.room.off ? 'Encendiendo la TV' : 'Apagando la TV'); }
     else if (act === 'openAudio') openAudio();

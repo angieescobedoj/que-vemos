@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.39">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.39">
+<link rel="manifest" href="manifest.webmanifest?v=8.40">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.40">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1505,6 +1505,19 @@ button.mvx-film:active{transform:scale(.97)}
 .pk-list .pk .pk-n{font-size:15px}
 .pk-list .pk>.pk-top>.pk-crest:last-child{width:32px;height:32px;font-size:9px}
 button.pk:active{transform:scale(.98)}
+
+/* v8.40 · encuesta como banner */
+.poll-bn{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:14px;border:0;border-radius:18px;text-align:left;color:#fff;font:inherit;position:relative;overflow:hidden;
+  background:linear-gradient(115deg,#5B2EE0 0%,#2F6FE0 55%,#16B3C9 100%);box-shadow:0 10px 24px rgba(47,111,224,.35)}
+.poll-bn:after{content:'';position:absolute;right:-30px;top:-40px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.12)}
+.poll-bn.done{background:linear-gradient(115deg,#1F3A5A 0%,#25507A 100%);box-shadow:none}
+.pb-ic{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:26px;flex:none;position:relative;z-index:1}
+.pb-tx{flex:1;min-width:0;position:relative;z-index:1}
+.pb-tx small{display:block;font-size:11px;line-height:14px;font-weight:700;opacity:.85}
+.pb-tx b{display:block;font-size:16px;line-height:21px;font-weight:800;margin-top:2px}
+.pb-tx em{display:block;font-style:normal;font-size:12px;line-height:16px;opacity:.85;margin-top:2px}
+.pb-go{flex:none;position:relative;z-index:1;padding:8px 14px;border-radius:999px;background:#fff;color:#2F3FE0;font-size:13px;line-height:18px;font-weight:800}
+.poll-pk .pb-go{color:#2F6FE0}
 </style>
 </head>
 <body>
@@ -1654,12 +1667,12 @@ button.pk:active{transform:scale(.98)}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.39"></script>
-<script src="../src/services/firestore-rest.js?v=8.39"></script>
-<script src="tmdb.js?v=8.39"></script>
-<script src="content.js?v=8.39"></script>
-<script src="logos.js?v=8.39"></script>
-<script src="store.js?v=8.39"></script>
-<script src="phone.js?v=8.39"></script>
+<script src="../src/services/http.js?v=8.40"></script>
+<script src="../src/services/firestore-rest.js?v=8.40"></script>
+<script src="tmdb.js?v=8.40"></script>
+<script src="content.js?v=8.40"></script>
+<script src="logos.js?v=8.40"></script>
+<script src="store.js?v=8.40"></script>
+<script src="phone.js?v=8.40"></script>
 </body>
 </html>
