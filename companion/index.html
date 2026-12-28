@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.38">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.38">
+<link rel="manifest" href="manifest.webmanifest?v=8.39">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.39">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1480,6 +1480,31 @@ button.mvx-film:active{transform:scale(.97)}
 .gk-p em{font-style:normal;font-size:12px;line-height:16px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--card-2);color:var(--ink)}
 .ytm .gk-p{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
 .gk-p .grow{flex:1;min-width:0}
+
+/* v8.39 · tarjeta de jugada (estilo ficha de jugador) */
+.pk{display:block;width:100%;text-align:left;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:12px;color:#fff;font:inherit;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--tc) 55%,#0E1422) 0%,#141A2A 55%,#0E1220 100%);box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.pk-top{display:flex;align-items:center;gap:12px}
+.pk-pic{position:relative;width:64px;height:64px;border-radius:14px;flex:none;overflow:hidden;background:linear-gradient(160deg,var(--tc),color-mix(in srgb,var(--tc) 40%,#000));border:2px solid rgba(255,255,255,.35)}
+.pk-pic svg{position:absolute;left:4px;right:4px;bottom:-2px;width:56px;height:56px}
+.pk-pic b{position:absolute;right:4px;top:3px;font-size:12px;line-height:14px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.pk-mid{flex:1;min-width:0}
+.pk-n{font-size:17px;line-height:22px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pk-tags span{padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.14);font-size:11px;line-height:14px;font-weight:700;white-space:nowrap}
+.pk-tags span:first-child{background:rgba(62,166,255,.28);color:#CFE6FF}
+.pk-crest{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;letter-spacing:.02em;color:#fff;border:2px solid rgba(255,255,255,.5);box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.pk-crest.pk-big{width:64px;height:64px;border-radius:14px;font-size:15px}
+.pk-score{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:12px;padding:10px;border-radius:12px;background:rgba(0,0,0,.28)}
+.pk-score b{font-size:30px;line-height:36px;font-weight:800;font-variant-numeric:tabular-nums}
+.pk-score b i{font-style:normal;opacity:.6;margin:0 8px}
+.pk-list{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.pk-list .pk{padding:10px;opacity:.92}
+.pk-list .pk .pk-pic,.pk-list .pk .pk-crest.pk-big{width:48px;height:48px}
+.pk-list .pk .pk-pic svg{width:42px;height:42px;left:3px}
+.pk-list .pk .pk-n{font-size:15px}
+.pk-list .pk>.pk-top>.pk-crest:last-child{width:32px;height:32px;font-size:9px}
+button.pk:active{transform:scale(.98)}
 </style>
 </head>
 <body>
@@ -1629,12 +1654,12 @@ button.mvx-film:active{transform:scale(.97)}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.38"></script>
-<script src="../src/services/firestore-rest.js?v=8.38"></script>
-<script src="tmdb.js?v=8.38"></script>
-<script src="content.js?v=8.38"></script>
-<script src="logos.js?v=8.38"></script>
-<script src="store.js?v=8.38"></script>
-<script src="phone.js?v=8.38"></script>
+<script src="../src/services/http.js?v=8.39"></script>
+<script src="../src/services/firestore-rest.js?v=8.39"></script>
+<script src="tmdb.js?v=8.39"></script>
+<script src="content.js?v=8.39"></script>
+<script src="logos.js?v=8.39"></script>
+<script src="store.js?v=8.39"></script>
+<script src="phone.js?v=8.39"></script>
 </body>
 </html>

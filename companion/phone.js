@@ -742,11 +742,7 @@
     for (i = 0; i < gt.rows.length; i++) if (gt.rows[i][0] === m.home.name) pos = i + 1;
     var h = '<p class="eyebrow">Final del partido</p><h2 style="margin-top:4px">' + esc(m.home.name) + ' ' + ck.score[0] + ' – ' + ck.score[1] + ' ' + esc(m.away.name) + '</h2><p class="sub">Gol: ' + esc(m.goal.scorer) + ' ' + m.goal.min + '\'</p>';
     h += '<p class="sec-h">Así quedó la tabla</p><p class="sub" style="margin-top:-2px">' + esc(m.home.name) + ' gana y sube al ' + pos + '.º lugar</p>' + tableHtml(gt.rows, gt.moves);
-    var pl = (F.plays || [])[S.mFPlay || 0];
-    if (pl) {
-      h += '<p class="sec-h" style="margin-top:16px">Mejores jugadas</p>' + replayHtml((S.mFPlay || 0) % 3, pl[0] + ' ' + pl[1]);
-      for (i = 0; i < F.plays.length; i++) h += '<button class="mrow play' + ((S.mFPlay || 0) === i ? ' on' : '') + '" data-act="mFPlay" data-i="' + i + '"><span class="pm">' + F.plays[i][0] + '</span><div class="grow"><div class="t">' + esc(F.plays[i][1]) + '</div><div class="s">' + esc(F.plays[i][2]) + '</div></div><span class="pi">▶</span></button>';
-    }
+    if (F.plays && F.plays.length) h += '<p class="sec-h" style="margin-top:16px">Mejores jugadas</p>' + playsBlock(F.plays, S.mFPlay || 0, 'mFPlay', ck);
     if (F.mvp) h += '<p class="sec-h" style="margin-top:16px">Jugador del partido</p><div class="scorer"><span class="num" style="background:' + m.home.color + '">' + esc(F.mvp[1].split('· ')[1] || '') + '</span><div class="grow"><div class="t">' + esc(F.mvp[0]) + '</div><div class="s">' + esc(F.mvp[1]) + '</div><div class="nth">⭐ ' + esc(F.mvp[2]) + '</div></div></div>';
     if (F.stats) h += '<p class="sec-h" style="margin-top:16px">Estadísticas finales</p>' + statBars(F.stats);
     h += '<button class="btn" data-act="closeSheet" style="margin-top:16px">Listo</button>';
@@ -794,25 +790,40 @@
   /* v8.38 · Jugada clave: nombre de la jugada e involucrados (con su posición) arriba, luego las repeticiones por ángulo */
   var POSN = { POR: 'Portero', DEF: 'Defensa', MED: 'Mediocampista', DEL: 'Delantero' };
   function lineupOf(name) { var L = (C.MATCH.lineups && C.MATCH.lineups.home) || []; for (var i = 0; i < L.length; i++) if (L[i][1] === name) return L[i]; return null; }
+  /* v8.39 · tarjeta de jugada estilo «ficha de jugador»: imagen del jugador, nombre, la jugada y, si es gol, el marcador */
+  function playWho(title, desc) {
+    var L = C.MATCH.lineups || {}, txt = (title || '') + ' ' + (desc || '');
+    for (var side in { home: 1, away: 1 }) { var l = L[side] || []; for (var i = 0; i < l.length; i++) if (txt.indexOf(l[i][1]) >= 0) return { name: l[i][1], num: l[i][0], pos: POSN[l[i][2]] || l[i][2], side: side }; }
+    var m = C.MATCH; if (txt.indexOf(m.away.name) >= 0) return { name: m.away.name, side: 'away', team: true }; return { name: m.home.name, side: 'home', team: true };
+  }
+  function crest(t) { return '<span class="pk-crest" style="background:' + t.color + '">' + esc(t.short || t.name.slice(0, 3)) + '</span>'; }
+  function playerPic(w, t) {
+    return '<span class="pk-pic" style="--tc:' + t.color + '"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="11" fill="rgba(255,255,255,.92)"/><path d="M10 62c1-14 10-22 22-22s21 8 22 22z" fill="rgba(255,255,255,.92)"/></svg>' + (w.num ? '<b>' + esc(w.num) + '</b>' : '') + '</span>';
+  }
+  function playCard(min, title, desc, o) {
+    o = o || {}; var m = C.MATCH, w = o.who || playWho(title, desc), t = w.side === 'away' ? m.away : m.home, goal = /^gol/i.test(title);
+    var h = '<' + (o.act ? 'button data-act="' + o.act + '" data-i="' + o.i + '"' : 'div') + ' class="pk' + (o.sel ? ' on' : '') + '" style="--tc:' + t.color + '">';
+    h += '<div class="pk-top">' + (w.team ? crest(t).replace('pk-crest', 'pk-crest pk-big') : playerPic(w, t)) + '<div class="pk-mid"><div class="pk-n">' + esc(w.name) + '</div>' +
+      '<div class="pk-tags"><span>' + (goal ? '⚽ ' : '') + esc(title.replace(/ de .*$/, '')) + ' · ' + esc(min) + '</span>' + (w.pos ? '<span>' + esc(w.pos) + '</span>' : '') + (o.extra ? '<span>' + esc(o.extra) + '</span>' : '') + '</div></div>' + crest(t) + '</div>';
+    if (goal && o.score) h += '<div class="pk-score">' + crest(m.home) + '<b>' + o.score[0] + '<i>–</i>' + o.score[1] + '</b>' + crest(m.away) + '</div>';
+    return h + '</' + (o.act ? 'button' : 'div') + '>';
+  }
+  /* la jugada elegida: su tarjeta, la repetición y los ángulos; abajo las demás para tocarlas */
+  function playsBlock(list, sel, act, ck) {
+    var p = list[sel], h = playCard(p[0], p[1], p[2], { score: /^gol/i.test(p[1]) ? (C.MATCH.goal && p[0] === C.MATCH.goal.min + "'" ? [2, 0] : ck.score) : null }) +
+      '<div style="margin-top:10px">' + replayHtml(S.mAng || 0, p[0] + ' ' + p[1]) + '</div>' + anglesHtml() + '<div class="pk-list">';
+    for (var i = 0; i < list.length; i++) if (i !== sel) h += playCard(list[i][0], list[i][1], list[i][2], { act: act, i: i, mini: true });
+    return h + '</div>';
+  }
+  function anglesHtml() {
+    var h = '<div class="chips rp-angs">';
+    for (var i = 0; i < ANGLES.length; i++) h += '<button data-act="mAng" data-i="' + i + '"' + ((S.mAng || 0) === i ? ' class="on"' : '') + '>' + ANGLES[i] + '</button>';
+    return h + '</div>';
+  }
   function openGoal() {
-    var m = C.MATCH, gl = m.goal, ck = mck(), gt = goalTable(), pos = 0, i;
-    for (i = 0; i < gt.rows.length; i++) if (gt.rows[i][0] === m.home.name) pos = i + 1;
-    var h = '<h2 style="margin-top:0">Gol de ' + esc(gl.scorer) + ' · ' + gl.min + '\'</h2><p class="sub">' + esc(gl.play || '') + ' · ' + esc(m.home.name) + ' ' + ck.score[0] + ' – ' + ck.score[1] + ' ' + esc(m.away.name) + '</p>';
-    var who = [[gl.scorer, 'Anotó', gl.num, gl.pos], [gl.assist, 'Asistencia']];
-    h += '<p class="sec-h">Involucrados</p><div class="gk-who">';
-    for (i = 0; i < who.length; i++) {
-      if (!who[i][0]) continue;
-      var lp = lineupOf(who[i][0]), num = who[i][2] || (lp ? lp[0] : ''), ps = who[i][3] || (lp ? POSN[lp[2]] || lp[2] : '');
-      h += '<div class="gk-p"><span class="num" style="background:' + m.home.color + '">' + esc(num) + '</span><div class="grow"><div class="t">' + esc(who[i][0]) + '</div><div class="s">' + esc(ps) + ' · ' + esc(m.home.name) + '</div></div><em>' + who[i][1] + '</em></div>';
-    }
-    h += '</div><p class="sub" style="margin-top:8px">⚽ ' + esc(gl.line) + ' · ' + esc(m.home.name) + ' sube al ' + pos + '.º lugar</p>';
-    h += '<p class="sec-h" style="margin-top:16px">Repeticiones desde distintos ángulos</p>' + replayHtml(S.mAng || 0) + '<div class="chips rp-angs">';
-    for (i = 0; i < ANGLES.length; i++) h += '<button data-act="mAng" data-i="' + i + '"' + ((S.mAng || 0) === i ? ' class="on"' : '') + '>' + ANGLES[i] + '</button>';
-    h += '</div><p class="rp-desc">' + esc(gl.desc) + '</p>';
-    h += '<p class="sec-h" style="margin-top:16px">' + esc(gl.scorer) + ' en el torneo</p><div class="tiles">';
-    for (i = 0; i < gl.season.length; i++) h += '<div><b>' + gl.season[i][1] + '</b><span>' + gl.season[i][0] + '</span></div>';
-    h += '</div>';
-    h += '<p class="sec-h" style="margin-top:16px">Así cambia la tabla</p><p class="sub" style="margin-top:-2px">Si el partido terminara así, ' + esc(m.home.name) + ' sube al ' + pos + '.º lugar</p>' + tableHtml(gt.rows, gt.moves);
+    var m = C.MATCH, gl = m.goal, ck = mck(), lp = lineupOf(gl.scorer);
+    var h = playCard(gl.min + "'", 'Gol de ' + gl.scorer, '', { who: { name: gl.scorer, num: gl.num, pos: gl.pos, side: gl.team || 'home' }, score: ck.score, extra: gl.assist ? 'Asistencia: ' + gl.assist : '' });
+    h += '<p class="sec-h" style="margin-top:16px">Repeticiones desde otro ángulo</p>' + replayHtml(S.mAng || 0) + anglesHtml();
     h += '<button class="btn" data-act="closeSheet" style="margin-top:16px">Seguir viendo el partido</button>';
     send({ t: 'peek', what: 'la repetición del gol' });
     openSheet('mgoal', h);
@@ -831,8 +842,7 @@
     h += '<p class="sec-h" style="margin-top:16px">Mapa de calor</p><div class="seg2 mseg2"><button data-act="mHeat" data-t="home"' + (side === 'home' ? ' class="on"' : '') + '>' + esc(m.home.name) + '</button><button data-act="mHeat" data-t="away"' + (side === 'away' ? ' class="on"' : '') + '>' + esc(m.away.name) + '</button></div>' + heatSvg(side) +
       '<p class="rp-desc">' + (side === 'home' ? esc(m.home.name) + ' atacó sobre todo por la banda derecha →' : esc(m.away.name) + ' se replegó en su campo y buscó el contragolpe por el centro') + '</p>';
     var pl = H.plays[S.mPlay || 0];
-    h += '<p class="sec-h" style="margin-top:16px">Mejores jugadas</p>' + replayHtml((S.mPlay || 0) === 0 ? 0 : (S.mPlay === 1 ? 1 : 2), pl[0] + ' ' + pl[1]);
-    for (i = 0; i < H.plays.length; i++) h += '<button class="mrow play' + ((S.mPlay || 0) === i ? ' on' : '') + '" data-act="mPlay" data-i="' + i + '"><span class="pm">' + H.plays[i][0] + '</span><div class="grow"><div class="t">' + esc(H.plays[i][1]) + '</div><div class="s">' + esc(H.plays[i][2]) + '</div></div><span class="pi">▶</span></button>';
+    h += '<p class="sec-h" style="margin-top:16px">Mejores jugadas</p>' + playsBlock(H.plays, S.mPlay || 0, 'mPlay', ck);
     h += '<p class="sec-h" style="margin-top:16px">Encuesta · jugador del primer tiempo</p>';
     if (S.mVote == null) {
       for (i = 0; i < H.poll.length; i++) h += '<button class="mrow vote" data-act="mVote" data-i="' + i + '"><div class="grow"><div class="t">' + esc(H.poll[i][0]) + '</div><div class="s">' + esc(H.poll[i][1]) + '</div></div><span class="pi">Votar</span></button>';
@@ -1969,7 +1979,12 @@
     else if (seg && YT.open && YT.k === 'match') { S.seg = seg; var yst = $('ytm').scrollTop; ytFeed(); $('ytm').scrollTop = yst; }
     else if (seg && S.ndKind === 'match' && !$('nowDetail').hidden) { S.seg = seg; var nst = $('ndList').scrollTop; $('nowDetail').classList.add('nd-still'); ndFill('match', null); $('ndList').scrollTop = nst; }
     else if (seg) { S.seg = seg; if (S.sheet === 'match') reSheet(openMatchSheet); else if (S.sheet === 'mpre') reSheet(openPre); else renderAhora(); }
-    else if (act === 'mAng') { S.mAng = Number(g('data-i')); reSheet(openGoal); }
+    else if (act === 'mAng') {
+      S.mAng = Number(g('data-i'));
+      var afn = { mgoal: openGoal, mht: openHT, mfin: openFinal }[S.sheet];
+      if (afn && !$('sheet').hidden) reSheet(afn);
+      else { S.newsEdit = true; try { if (newsFind('mgoal') >= 0) openGoal(); if (newsFind('mht') >= 0) openHT(); if (newsFind('mfin') >= 0) openFinal(); } finally { S.newsEdit = false; } }
+    }
     else if (act === 'mHeat') { S.mHeat = g('data-t'); reSheet(openHT); }
     else if (act === 'mPlay') { S.mPlay = Number(g('data-i')); reSheet(openHT); }
     else if (act === 'mFPlay') { S.mFPlay = Number(g('data-i')); reSheet(openFinal); }
