@@ -107,7 +107,30 @@
     if (S.content === 'movie') return S.movie && S.movie.ref ? S.movie.ref : 'movie';
     return S.content || '';
   }
-  function moment(phase, ref) { S.moment = { seq: now(), phase: phase, kind: nowKind(), id: contentId(), ref: ref || '' }; }
+  function moment(phase, ref) { S.moment = { seq: now(), phase: phase, kind: nowKind(), id: contentId(), ref: ref || '' }; momentPush(phase, ref || ''); }
+  /* v8.36 · cada momento también llega como notificación a los celulares que tienen el control cerrado o en segundo plano.
+     La TV deja el texto en la sala (pushMsg) y le pide al worker que lo mande; el worker lo lee de la sala, no de quien llama. */
+  function momentPush(phase, ref) {
+    if (CP.DEMO || !CP.push || phase === 'start') return;
+    var n = (snapshot().now) || {}, t = n.title || '', M = C.MATCH, ck = S.content === 'match' && S.matchStart ? mClock() : null, sc = ck ? M.home.name + ' ' + ck.score[0] + '–' + ck.score[1] + ' ' + M.away.name : '';
+    var m = null;
+    if (phase === 'key' && ref === M.goal.id) m = ['goal', '⚽ ¡Gol de ' + M.home.name + '! · ' + sc, 'Mira la repetición desde otro ángulo y cómo cambia la tabla'];
+    else if (phase === 'key' && ref === M.halftime.id) m = ['ht', '⏱ Medio tiempo · ' + sc, 'Estadísticas, mapa de calor, mejores jugadas y la encuesta'];
+    else if (phase === 'fin-match') m = ['fin', '🏁 Final · ' + sc, 'Así quedó la tabla, las mejores jugadas y las estadísticas finales'];
+    else if (phase === 'pause' && S.content === 'match') m = ['pause', '⏸ Pausaste el partido · ' + sc, 'Repasa los datos del partido en tu celular'];
+    else if (phase === 'pause' && S.offer && ref && ref.indexOf('info-') !== 0 && S.content !== 'series' && S.content !== 'video') m = ['offer', '⏸ Pausaste «' + t + '»', 'Tienes opciones para no perderte nada'];
+    else if (phase === 'pause') m = ['pause', '⏸ Pausaste «' + t + '»', 'Mientras tanto: datos curiosos de lo que estás viendo'];
+    else if (phase === 'end' && ref === 'recipe') m = ['end', '📖 Terminó «' + t + '»', 'La receta completa ya está en tu celular para guardarla'];
+    else if (phase === 'end') m = ['end', '🎬 Terminó «' + t + '»', 'Califícala y descubre películas recomendadas'];
+    if (!m || !t && !sc) return;
+    S.pushMsg = { seq: now(), k: m[0], title: m[1], body: m[2] };
+    var seq = S.pushMsg.seq; pushState();
+    setTimeout(function () {   /* espera a que la sala ya tenga el texto guardado */
+      var subs = false; for (var i = 0; i < S.players.length; i++) if (S.players[i].push && S.players[i].push.endpoint) subs = true;
+      if (!subs) return;
+      QV.http.post(CP.push.notifyUrl, { sala: S.code, moment: seq }, function (err, d) { TP.debug.log('push momento ' + m[0] + ' ' + (err ? err.message : JSON.stringify(d))); });
+    }, 1800);
+  }
   var MT = { key: '', playing: null };
   function startRef() {
     var k = nowKind(), id = contentId();
@@ -168,7 +191,7 @@
     var g = S.game, scores = {};
     for (var k in g.scores) if (g.scores.hasOwnProperty(k)) scores[k] = g.scores[k];
     return {
-      proto: PROTO, moment: S.moment || null, ack: S.ack || null,
+      proto: PROTO, moment: S.moment || null, ack: S.ack || null, pushMsg: S.pushMsg || null,
       kind: 'companion', screen: S.screen, content: S.content, playing: S.playing, subs: S.subs || 'off', amode: S.amode || 'std', alang: S.alang || 'es', pos: Math.round(curPos()), posAt: now(),
       saved: Math.round(S.saved), sceneIdx: S.sceneIdx, songSeq: S.songSeq, query: S.query, dialog: S.dialog || '',
       matchStart: S.matchStart, mev: S.mev || null, game: { state: g.state, endsAt: g.endsAt, scores: scores, colors: gameColors() },
@@ -189,7 +212,7 @@
       var snap = snapshot(), cmp = JSON.stringify([snap.subs, snap.amode, snap.alang, snap.screen, snap.content, snap.playing, Math.round(snap.pos / 5), snap.saved, snap.sceneIdx, snap.songSeq, snap.query, snap.dialog, snap.game,
         snap.vol, snap.muted, snap.movie && snap.movie.t, snap.off, snap.app, snap.channel, snap.menu, snap.offer && snap.offer.seq, snap.fin && snap.fin.seq, snap.ship, snap.recipeSeq, snap.recipeStep, snap.mev && snap.mev.seq,
         snap.now && [snap.now.title, snap.now.subtitle, snap.now.image], snap.vid,
-        snap.moment && snap.moment.seq, snap.ack && snap.ack.seq, snap.pushLast && snap.pushLast.t]);
+        snap.moment && snap.moment.seq, snap.ack && snap.ack.seq, snap.pushLast && snap.pushLast.t, snap.pushMsg && snap.pushMsg.seq]);
       if (cmp === lastPushed) return;
       pushing = true;
       store.updateRoom(S.code, snap, function (err) {
@@ -978,7 +1001,7 @@
     if (ck.phase === '2T' && !S.mFired.st) { S.mFired.st = true; toast('Arranca el segundo tiempo', 2500); }
     /* v8.34 · final del partido: tabla, mejores jugadas y estadísticas finales en el celular */
     if (ck.phase === 'FIN' && !S.mFired.fin) {
-      S.mFired.fin = true; S.mev = { k: 'fin', seq: now() }; pushState();
+      S.mFired.fin = true; S.mev = { k: 'fin', seq: now() }; momentPush('fin-match', ''); pushState();
       toast(connected().length ? '📱 Final del partido · tabla y estadísticas en tu celular' : 'Final del partido', 4000);
     }
   }

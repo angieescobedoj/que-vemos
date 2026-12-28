@@ -96,6 +96,7 @@ Cada evento trae un `seq` (ms). El cliente lo muestra **una sola vez**, cuando e
 | Campo | Forma | Qué significa |
 |---|---|---|
 | `moment` | `{seq, phase, kind, id, ref}` | **Evento genérico (proto 1).** Ver sección 3 |
+| `pushMsg` | `{seq, k, title, body}` | v8.36 · Texto del último momento para el aviso push (gol, medio tiempo, final, pausa, fin). La TV lo publica y luego llama al worker con `{sala, moment: seq}` |
 | `mev` | `{k, seq}` | Partido: `k` = `pre` (empieza), `goal`, `ht` (medio tiempo), `fin` (final del partido) |
 | `fin` | `{seq, id}` | Terminó un contenido: `id` = `series`, `bunny`, `avengers`, `friends`, `recipe` |
 | `offer` | `{seq, ch}` o null | Al pausar un canal o el partido: sugerencia (`ch` = número de canal o `"match"`). Datos en `content.json` → `channels[].offer` / `matchSrc.offer` |

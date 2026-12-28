@@ -1049,6 +1049,8 @@
       '<button class="nd-ic' + (songSaved(song) ? ' on' : '') + '" data-ndlike="' + k + ':' + ix + '" aria-label="Guardar">' + HEART + '</button><button class="nd-ic" data-mvmore="' + k + ':' + ix + '" aria-label="Abrir en otras apps">' + DOTS + '</button>';
     el.hidden = false; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
     $('nowDetail').classList.add('has-song');
+    /* v8.36 · si el control está en segundo plano, la canción también llega como notificación (la manda este mismo celular) */
+    try { if (document.hidden && PUSH.reg && window.Notification && Notification.permission === 'granted') PUSH.reg.showNotification('🎵 Está sonando «' + song.t + '»', { body: song.a + ' · en «' + (mvTitle(k) || '') + '»', icon: 'img/icon-192.png', badge: 'img/icon-192.png', tag: 'tv-song-' + Date.now(), data: { url: location.href } }); } catch (e) { /* ignore */ }
     if (ndOpenNow()) buzz();
   }
   function ndSongHide() { var el = $('ndSong'); if (el) el.hidden = true; if ($('ytSong')) $('ytSong').hidden = true; $('nowDetail').classList.remove('has-song'); }
@@ -1708,7 +1710,7 @@
       (PUSH.reg ? Promise.resolve(PUSH.reg) : navigator.serviceWorker.register('sw.js'))
         .then(function () { return navigator.serviceWorker.ready; })
         .then(function (reg) { PUSH.reg = reg; return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: vapidKey(CP.push.vapidPublic) }); })
-        .then(function (sub) { PUSH.sub = sub; pushSave(); ls.set('cp-push-ask', '1'); buzz(); toast('🔔 Listo: te avisamos cuando la TV empiece a reproducir algo'); pushRefresh(); })
+        .then(function (sub) { PUSH.sub = sub; pushSave(); ls.set('cp-push-ask', '1'); buzz(); toast('🔔 Listo: te avisamos de cada momento aunque estés fuera de la app'); pushRefresh(); })
         .then(null, function () { toast('No se pudieron activar los avisos', true); pushRefresh(); });
     };
     try { var pr = Notification.requestPermission(go); if (pr && pr.then) pr.then(go); } catch (e) { go('default'); }
@@ -1721,7 +1723,7 @@
   }
   function pushRefresh() { if (S.tab === 'cfg' && S.cfgPage === 'main') openSettings(); }
   function pushSub() {
-    return { on: 'Activados · te avisamos cuando la TV empiece a reproducir algo', off: 'Desactivados · toca para activarlos', denied: 'Bloqueados en los ajustes del celular',
+    return { on: 'Activados · te avisamos cuando empieza algo y en cada momento (gol, medio tiempo, pausa, canciones, final)', off: 'Desactivados · toca para activarlos', denied: 'Bloqueados en los ajustes del celular',
       install: 'En iPhone: agrega el control a tu pantalla de inicio', no: 'No disponibles en este navegador' }[pushSt()];
   }
   /* v8.07 · aviso de prueba: el worker te manda uno a ti (aunque tengas el control abierto) y te dice qué falta si algo no está listo */
@@ -1767,7 +1769,7 @@
   function pushHelp() {
     var st = pushSt(), h = '<h2>Avisos de la TV</h2>';
     if (st === 'on') {
-      openSheet('pushHelp', h + '<p class="sub">Activados en este celular. Te llega un aviso cuando alguien empieza a ver algo en la TV y tú tienes el control cerrado o el celular bloqueado.</p>' +
+      openSheet('pushHelp', h + '<p class="sub">Activados en este celular. Te llega un aviso cuando alguien empieza a ver algo en la TV y en cada momento: gol, medio tiempo y final del partido, cuando pausas, cuando suena una canción y cuando termina una película o la receta. Llega si tienes el control cerrado, en segundo plano o el celular bloqueado.</p>' +
         '<button class="btn" data-act="pushTest" style="margin-top:16px">Enviar aviso de prueba</button><p class="sub" id="pushRes" style="margin-top:8px;min-height:20px"></p>' +
         '<button class="btn ghost" data-act="pushOffB" style="margin-top:8px">Desactivar avisos</button>' +
         '<p class="mvx-also" style="margin-top:20px">Revisión</p><div class="mv-facts" id="pushDiag"><div><span>Sala</span><b>' + esc(S.code) + '</b></div><div><span>Estado</span><b>Revisando…</b></div></div>');
@@ -1787,8 +1789,8 @@
     var st = pushSt(), b = $('banner');
     if (ls.get('cp-push-ask') || (st !== 'off' && st !== 'install') || !b.hidden) return;
     b.className = 'banner offer push';
-    b.innerHTML = '<span class="ic">🔔</span><div class="grow"><div class="k">Avisos de la TV</div><div class="t">¿Te avisamos cuando la TV empiece a reproducir algo?</div><div class="s">' +
-      (st === 'install' ? 'En iPhone, primero agrega el control a tu pantalla de inicio' : 'Te llega aunque tengas el control cerrado') + '</div></div>' +
+    b.innerHTML = '<span class="ic">🔔</span><div class="grow"><div class="k">Avisos de la TV</div><div class="t">¿Te avisamos de cada momento de lo que ves en la TV?</div><div class="s">' +
+      (st === 'install' ? 'En iPhone, primero agrega el control a tu pantalla de inicio' : 'Gol, medio tiempo, pausa, canciones y final, aunque estés fuera de la app') + '</div></div>' +
       '<div class="row"><button data-act="' + (st === 'install' ? 'pushHelpB' : 'pushOnB') + '">' + (st === 'install' ? 'Ver cómo' : 'Activar avisos') + '</button><button class="g" data-act="pushLater">Ahora no</button></div>';
     b.hidden = false;
   }

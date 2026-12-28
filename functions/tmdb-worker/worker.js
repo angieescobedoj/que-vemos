@@ -47,7 +47,10 @@ async function notify(request, env) {
   const now = room && room.now;
   if (!room) return { ok: false, why: 'no existe la sala ' + sala };
   const test = body.test === true && typeof body.pid === 'string';
-  if (!test && (!now || !now.title || room.screen !== 'player')) return { ok: true, sent: 0, why: 'no se está reproduciendo nada' };
+  // v8.36 · momentos (gol, medio tiempo, final, pausa, fin de película o receta): el texto lo dejó la TV en room.pushMsg
+  const pm = room.pushMsg, mom = !test && body.moment != null && pm && String(pm.seq) === String(body.moment) && pm.title ? pm : null;
+  if (body.moment != null && !mom) return { ok: true, sent: 0, why: 'el momento ya no coincide con la sala' };
+  if (!test && !mom && (!now || !now.title || room.screen !== 'player')) return { ok: true, sent: 0, why: 'no se está reproduciendo nada' };
   const players = (await fsList('/rooms/' + sala + '/players')).filter(p => !test || p.id === body.pid);
   const t = Date.now(), out = { ok: true, sent: 0, away: 0, gone: 0, failed: 0, test };
   const where = room.tvName && room.tvName !== 'Sala' ? 'en ' + room.tvName : 'en tu TV';
@@ -56,7 +59,7 @@ async function notify(request, env) {
     if (!sub || !sub.endpoint || !sub.keys) continue;
     if (!test && t - (p.seen || 0) < AWAY_MS) { out.away++; continue; }   // tiene el control abierto: ya lo está viendo
     const link = (sub.url || 'https://angieescobedoj.github.io/que-vemos/companion/') + '?sala=' + sala + '&from=push';
-    const msg = test ? { title: '🔔 Así te avisaremos', body: 'Cuando alguien empiece a ver algo ' + where + ' te llegará un aviso como este.', url: link, tag: 'tv-test-' + sala } : { title: 'Estás viendo «' + now.title + '» ' + where, body: (now.subtitle ? now.subtitle + ' · ' : '') + 'Toca para abrir el control', url: link, tag: 'tv-now-' + sala, image: now.image || '' };
+    const msg = mom ? { title: String(mom.title).slice(0, 120), body: String(mom.body || '').slice(0, 200) + ' · Toca para verlo', url: link + '&m=' + encodeURIComponent(mom.k || ''), tag: 'tv-mom-' + sala, image: (now && now.image) || '' } : test ? { title: '🔔 Así te avisaremos', body: 'Cuando alguien empiece a ver algo ' + where + ' te llegará un aviso como este.', url: link, tag: 'tv-test-' + sala } : { title: 'Estás viendo «' + now.title + '» ' + where, body: (now.subtitle ? now.subtitle + ' · ' : '') + 'Toca para abrir el control', url: link, tag: 'tv-now-' + sala, image: now.image || '' };
     try {
       const r = await webPush(sub, JSON.stringify(msg), env.VAPID_PRIVATE);
       if (r.status === 404 || r.status === 410) { out.gone++; await fsPatch('/rooms/' + sala + '/players/' + p.id, { push: null }); }
@@ -64,7 +67,7 @@ async function notify(request, env) {
       else { out.failed++; out.last = r.status + ' ' + (await r.text()).slice(0, 160); }
     } catch (e) { out.failed++; out.last = String(e && e.message || e).slice(0, 160); }
   }
-  if (env.NATIVE_HOOK && !test) { try { await fetch(env.NATIVE_HOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'tv-now', sala, tvName: room.tvName || 'Sala', now }) }); out.hook = true; } catch (e) { out.hook = false; } }
+  if (env.NATIVE_HOOK && !test) { try { await fetch(env.NATIVE_HOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: mom ? 'tv-moment' : 'tv-now', sala, tvName: room.tvName || 'Sala', now, moment: mom || null }) }); out.hook = true; } catch (e) { out.hook = false; } }
   return out;
 }
 
