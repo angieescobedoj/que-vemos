@@ -976,6 +976,11 @@
       if (connected().length) toast('📱 Resumen del primer tiempo en tu celular', 4000);
     }
     if (ck.phase === '2T' && !S.mFired.st) { S.mFired.st = true; toast('Arranca el segundo tiempo', 2500); }
+    /* v8.34 · final del partido: tabla, mejores jugadas y estadísticas finales en el celular */
+    if (ck.phase === 'FIN' && !S.mFired.fin) {
+      S.mFired.fin = true; S.mev = { k: 'fin', seq: now() }; pushState();
+      toast(connected().length ? '📱 Final del partido · tabla y estadísticas en tu celular' : 'Final del partido', 4000);
+    }
   }
   function paintMatchEvent(ck) {
     var el = $('mEvent'), m = C.MATCH, gl = m.goal;

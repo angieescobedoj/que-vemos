@@ -499,6 +499,85 @@
         ]
       ],
       "id": "halftime"
+    },
+    "final": {
+      "stats": [
+        [
+          "Posesión",
+          56,
+          44,
+          "%"
+        ],
+        [
+          "Tiros",
+          15,
+          8,
+          ""
+        ],
+        [
+          "Tiros a gol",
+          8,
+          3,
+          ""
+        ],
+        [
+          "Tiros de esquina",
+          7,
+          4,
+          ""
+        ],
+        [
+          "Faltas",
+          12,
+          15,
+          ""
+        ],
+        [
+          "Tarjetas amarillas",
+          2,
+          3,
+          ""
+        ],
+        [
+          "Pases completos",
+          431,
+          322,
+          ""
+        ]
+      ],
+      "plays": [
+        [
+          "27'",
+          "Gol de G. Fernández",
+          "Definición cruzada tras pase de Rotondi"
+        ],
+        [
+          "33'",
+          "Atajadón de A. Gudiño",
+          "Mano firme ante el remate de J. Alvarado"
+        ],
+        [
+          "58'",
+          "Doble atajada de O. García",
+          "León evita el tercero en dos remates seguidos"
+        ],
+        [
+          "74'",
+          "Travesaño de León",
+          "Cabezazo de D. Arcila que se estrella en el larguero"
+        ],
+        [
+          "89'",
+          "Contragolpe de Cruz Azul",
+          "Ebere sale lanzado y su disparo pasa rozando el poste"
+        ]
+      ],
+      "mvp": [
+        "G. Fernández",
+        "Cruz Azul · 21",
+        "Gol, 4 tiros a gol y 2 pases clave"
+      ],
+      "id": "final"
     }
   },
   "matchSrc": {

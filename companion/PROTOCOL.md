@@ -96,7 +96,7 @@ Cada evento trae un `seq` (ms). El cliente lo muestra **una sola vez**, cuando e
 | Campo | Forma | Qué significa |
 |---|---|---|
 | `moment` | `{seq, phase, kind, id, ref}` | **Evento genérico (proto 1).** Ver sección 3 |
-| `mev` | `{k, seq}` | Partido: `k` = `pre` (empieza), `goal`, `ht` (medio tiempo) |
+| `mev` | `{k, seq}` | Partido: `k` = `pre` (empieza), `goal`, `ht` (medio tiempo), `fin` (final del partido) |
 | `fin` | `{seq, id}` | Terminó un contenido: `id` = `series`, `bunny`, `avengers`, `friends`, `recipe` |
 | `offer` | `{seq, ch}` o null | Al pausar un canal o el partido: sugerencia (`ch` = número de canal o `"match"`). Datos en `content.json` → `channels[].offer` / `matchSrc.offer` |
 | `recipeSeq` | ms | La receta se mandó al celular (ingredientes y tiendas) |

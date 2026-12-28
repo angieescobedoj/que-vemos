@@ -416,7 +416,8 @@
     var chs = ytChs(), i = ytCh(p), ch = chs[i] || {}, art = ch.art || ['#3E7A3A', '#1A2A1A', '#0F0F0F'];
     $('ytm').style.setProperty('--yt-a', art[1]);
     $('ytFill').style.width = (p / dur * 100) + '%'; $('ytKnob').style.left = (p / dur * 100) + '%';
-    if (ytLive()) { var mc = S.room && S.room.matchStart ? mck() : { label: '', score: [0, 0] }, M = C.MATCH || {}; $('ytPos').textContent = mc.label; $('ytDur').innerHTML = '<span class="yt-live">● EN VIVO</span>'; }
+    if (ytLive()) { var mc = S.room && S.room.matchStart ? mck() : { label: '', score: [0, 0] }, M = C.MATCH || {}; var fin = mc.phase === 'FIN'; $('ytPos').textContent = fin ? 'Terminó' : mc.label; $('ytDur').innerHTML = fin ? '<span class="yt-fin">FINAL</span>' : '<span class="yt-live">● EN VIVO</span>';
+      var hl = document.querySelector('#ytm .yt-head .yt-live'); if (hl) hl.textContent = fin ? 'Final del partido' : '● En vivo'; if (hl) hl.classList.toggle('done', fin); $('ytm').classList.toggle('fin', fin); }
     else { $('ytPos').textContent = C.fmt(Math.floor(p)); $('ytDur').textContent = C.fmt(dur); }
     $('ytT').textContent = ytName(); $('ytMT').textContent = ytName(); $('ytS').textContent = !ytLive() && MOVK[ytK()] ? ytMeta(ytK()) : ytLive() ? (M.home ? M.home.name : '') + ' ' + mc.score[0] + '–' + mc.score[1] + ' ' + (M.away ? M.away.name : '') + ' · ' + mc.label : chs.length ? (ch.place || '') + ' · Escena ' + (i + 1) + ' de ' + chs.length : ((S.cardNow && S.cardNow.subtitle) || '');
 
@@ -732,6 +733,23 @@
     if (k === 'pre') { S.seg = 'lineup'; S.mVote = null; S.mHeat = 'home'; openPre(); }
     else if (k === 'goal') openGoal();
     else if (k === 'ht') openHT();
+    else if (k === 'fin') { S.mFPlay = 0; openFinal(); }
+  }
+  /* v8.34 · al terminar el partido: la tabla con el resultado final, las mejores jugadas y las estadísticas finales */
+  function openFinal() {
+    var m = C.MATCH, F = m.final || {}, ck = mck(), gt = goalTable(), pos = 0, i;
+    for (i = 0; i < gt.rows.length; i++) if (gt.rows[i][0] === m.home.name) pos = i + 1;
+    var h = '<p class="eyebrow">Final del partido</p><h2 style="margin-top:4px">' + esc(m.home.name) + ' ' + ck.score[0] + ' – ' + ck.score[1] + ' ' + esc(m.away.name) + '</h2><p class="sub">Gol: ' + esc(m.goal.scorer) + ' ' + m.goal.min + '\'</p>';
+    h += '<p class="sec-h">Así quedó la tabla</p><p class="sub" style="margin-top:-2px">' + esc(m.home.name) + ' gana y sube al ' + pos + '.º lugar</p>' + tableHtml(gt.rows, gt.moves);
+    var pl = (F.plays || [])[S.mFPlay || 0];
+    if (pl) {
+      h += '<p class="sec-h" style="margin-top:16px">Mejores jugadas</p>' + replayHtml((S.mFPlay || 0) % 3, pl[0] + ' ' + pl[1]);
+      for (i = 0; i < F.plays.length; i++) h += '<button class="mrow play' + ((S.mFPlay || 0) === i ? ' on' : '') + '" data-act="mFPlay" data-i="' + i + '"><span class="pm">' + F.plays[i][0] + '</span><div class="grow"><div class="t">' + esc(F.plays[i][1]) + '</div><div class="s">' + esc(F.plays[i][2]) + '</div></div><span class="pi">▶</span></button>';
+    }
+    if (F.mvp) h += '<p class="sec-h" style="margin-top:16px">Jugador del partido</p><div class="scorer"><span class="num" style="background:' + m.home.color + '">' + esc(F.mvp[1].split('· ')[1] || '') + '</span><div class="grow"><div class="t">' + esc(F.mvp[0]) + '</div><div class="s">' + esc(F.mvp[1]) + '</div><div class="nth">⭐ ' + esc(F.mvp[2]) + '</div></div></div>';
+    if (F.stats) h += '<p class="sec-h" style="margin-top:16px">Estadísticas finales</p>' + statBars(F.stats);
+    h += '<button class="btn" data-act="closeSheet" style="margin-top:16px">Listo</button>';
+    openSheet('mfin', h);
   }
   function reSheet(fn) { var st = $('sheet').scrollTop; S.newsEdit = true; try { fn(); } finally { S.newsEdit = false; } $('sheet').scrollTop = st; }
   function openPre() {
@@ -1457,10 +1475,10 @@
   /* ---------- v7.92 · lo que antes llegaba como hoja automática ahora vive en la tarjeta "Siguiendo en TV" ----------
      La tarjeta avisa "Nuevo · …" con un punto que late; al tocarla, la vista desplegada muestra lo nuevo arriba
      y debajo la información de siempre. Dentro de la app iOS (sin tarjeta) siguen saliendo como hojas. */
-  var NEWS_LBL = { mpre: 'Previa del partido', mgoal: 'Jugada clave', mht: 'Medio tiempo', match: 'Datos del partido',
+  var NEWS_LBL = { mpre: 'Previa del partido', mgoal: 'Jugada clave', mht: 'Medio tiempo', mfin: 'Final del partido', match: 'Datos del partido',
     'mv-info': 'Información', 'mv-extra': 'Datos extra', 'mv-end': 'Terminó · califica y descubre más', rstart: 'Ingredientes', rend: 'Receta completa', offer: 'Sugerencia' };
   var NEWS_BASE = { 'mv-info': 1, mpre: 1, rstart: 1 };   /* ya es la información de siempre: solo se avisa, no se repite */
-  var NEWS_RE = { match: function () { openMatchSheet(); }, mgoal: function () { openGoal(); }, mht: function () { openHT(); }, rend: function () { openRecipeEnd(); } };
+  var NEWS_RE = { match: function () { openMatchSheet(); }, mgoal: function () { openGoal(); }, mht: function () { openHT(); }, mfin: function () { openFinal(); }, rend: function () { openRecipeEnd(); } };
   S.news = [];
   function newsMode() { return !IN_APP && !S.fake && $('nowCard') && !$('nowCard').hidden; }
   function newsFind(name) { for (var i = 0; i < S.news.length; i++) if (S.news[i].name === name) return i; return -1; }
@@ -1507,7 +1525,7 @@
       var it = S.news[i]; if (NEWS_BASE[it.name]) continue;
       var actr = /^vactor/.test(it.name) ? '¿Quién sale en esta escena?' : /^vloc/.test(it.name) ? '¿Dónde es esta escena?' : it.name === 'mv-facts' ? 'Datos curiosos' : '';
       var notag = it.name === 'mv-end' && MOVK[S.cardKind || ''];
-      h += '<div class="sheet ndsheet nd-news' + (/^(match|mgoal|mht)$/.test(it.name) ? ' sport' : '') + '">' + (notag ? '' : actr ? '<p class="nd-ttl">' + actr + '</p>' : '<p class="nd-tag">' + (it.hot ? '<span>Nuevo</span>' : '') + esc(it.label) + '</p>') + it.html + '</div>';
+      h += '<div class="sheet ndsheet nd-news' + (/^(match|mgoal|mht|mfin)$/.test(it.name) ? ' sport' : '') + '">' + (notag ? '' : actr ? '<p class="nd-ttl">' + actr + '</p>' : '<p class="nd-tag">' + (it.hot ? '<span>Nuevo</span>' : '') + esc(it.label) + '</p>') + it.html + '</div>';
     }
     return h;
   }
@@ -1913,6 +1931,7 @@
     else if (act === 'mAng') { S.mAng = Number(g('data-i')); reSheet(openGoal); }
     else if (act === 'mHeat') { S.mHeat = g('data-t'); reSheet(openHT); }
     else if (act === 'mPlay') { S.mPlay = Number(g('data-i')); reSheet(openHT); }
+    else if (act === 'mFPlay') { S.mFPlay = Number(g('data-i')); reSheet(openFinal); }
     else if (act === 'mVote') { S.mVote = Number(g('data-i')); send({ t: 'vote', who: C.MATCH.halftime.poll[S.mVote][0] }); toast('¡Gracias por votar!'); reSheet(openHT); }
     else if (act === 'mPromo') { toast(C.MATCH.halftime.sponsors[Number(g('data-i'))][1] + ' · promoción simulada'); }
     else if (act === 'power') { send({ t: 'power' }); if (!S.fake) toast(S.room && S.room.off ? 'Encendiendo la TV' : 'Apagando la TV'); }
