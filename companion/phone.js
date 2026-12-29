@@ -1020,7 +1020,7 @@
     var nx = d && d.next && d.next.length ? d.next.map(function (x) { return ['T' + x.season_number + ' E' + x.episode_number, x.name, x.air_date, x.still_path]; }) : m.next;
     if (nx.length) {
       h += '<p class="mvx-also">Siguientes episodios</p><div class="mv-list">';
-      for (var n = 0; n < nx.length; n++) h += '<div class="opt">' + (nx[n][3] ? '<span class="ic" style="width:72px;border-radius:8px;background:#222 url(' + TP + 'w185' + nx[n][3] + ') center/cover"></span>' : '<span class="ic">▶</span>') +
+      for (var n = 0; n < nx.length; n++) h += '<div class="opt">' + (nx[n][3] ? '<span class="ic" style="width:72px;border-radius:8px;background:#222 url(' + TP + 'w185' + nx[n][3] + ') center/cover !important"></span>' : '<span class="ic">▶</span>') +
         '<span class="grow"><span class="t">' + esc(nx[n][0] + ' · ' + nx[n][1]) + '</span><span class="s">' + esc(fmtDate(nx[n][2])) + '</span></span></div>';
       h += '</div>';
     }
@@ -1058,7 +1058,8 @@
   }
   function avatar(name, cls, k) {
     var u = profileOf(name, k);
-    return '<span class="' + (cls || 'mvx-av') + '"' + (u ? ' style="background-image:url(' + u + ')"' : '') + '>' + (u ? '' : esc(name.charAt(0))) + '</span>';
+    /* v8.49 · con !important: los estilos del modo oscuro (DS) reemplazan el fondo con !important y borraban la foto */
+    return '<span class="' + (cls || 'mvx-av') + '"' + (u ? ' style="background:url(' + u + ') center/cover no-repeat !important"' : '') + '>' + (u ? '' : esc(name.charAt(0))) + '</span>';
   }
   function mvTopHtml(k, d) {
     if (MV[k].tv) return epTopHtml(k, d);
