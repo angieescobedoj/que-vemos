@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.43">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.43">
+<link rel="manifest" href="manifest.webmanifest?v=8.44">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.44">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1561,6 +1561,63 @@ button.pk:active{transform:scale(.98)}
 .ytm .promo{border-radius:var(--r-md)!important}
 .ytm .promo .pic{border-radius:var(--r-sm)!important}
 .ytm .promo .btn{border-radius:var(--r-full)!important}
+
+/* ---------- v8.44 · Color System APP (Dark Mode) en los controles de películas y deportes ----------
+   Cada color con su función: background · container · text-default/variant · primary(-container)/on-primary ·
+   secondary/on-secondary · container-selected/on-secondary-selected · outline-border/divider · estados · live-container */
+.ytm{--c-bg:#000000;--c-container:#1E1E1E;--c-text:#FFFFFF;--c-text-var:#BDC0C3;--c-primary:#0071EB;--c-primary-cont:#0071EB;--c-on-primary:#FFFFFF;
+  --c-secondary:#3E4758;--c-on-secondary:#E5F2FF;--c-selected:#FFFFFF;--c-on-selected:#333333;--c-border:#333333;--c-divider:#43474E;
+  --c-warning:#DFB63C;--c-danger:#F35C5C;--c-success:#8AD27F;--c-inactive:#68686A;--c-live:#E4002B;--c-on-live:#FFFFFF;
+  --t-def:var(--c-text);--t-var:var(--c-text-var);
+  --card:var(--c-container);--card-2:var(--c-secondary);--ink:var(--c-text);--ink-2:var(--c-text-var);--ink-3:var(--c-text-var);--line:var(--c-divider);--lilac:var(--c-primary);--violet:var(--c-primary);--red:var(--c-danger);--green:var(--c-success);
+  background:var(--c-bg)!important;color:var(--c-text)}
+.ytm .yt-head{background:var(--c-bg)!important}
+/* containers (fondo de contenedores) */
+.ytm .ndsheet,.ytm .yt-card,.ytm .yt-info,.ytm .nd-song,.ytm .yt-song{background:var(--c-container)!important;border:1px solid var(--c-border)!important;box-shadow:none!important}
+.ytm .yt-info > .ndsheet{border:0!important;background:transparent!important}
+.ytm .sheet.sport,.ytm .ndsheet{--card:var(--c-container);--card-2:var(--c-secondary);--ink:var(--c-text);--ink-2:var(--c-text-var);--ink-3:var(--c-text-var);--line:var(--c-divider);--lilac:var(--c-primary);--violet:var(--c-primary);--red:var(--c-danger);--green:var(--c-success)}
+/* elementos secundarios dentro de los contenedores: relleno secondary, contorno outline-border */
+.ytm .pk,.ytm .gk-p,.ytm .mvx-stats,.ytm .mvx-film,.ytm .wr-card,.ytm .mv-list .opt,.ytm .promo,.ytm .lineup .team,.ytm .mtable,.ytm .scorer,.ytm .tiles>div,.ytm .mfact,.ytm .mreplay,.ytm .pollr{background:var(--c-secondary)!important;border:1px solid var(--c-border)!important;box-shadow:none!important;color:var(--c-text)!important}
+.ytm .pk-score,.ytm .pb-ic{background:var(--c-container)!important}
+.ytm .mvx-stats > div + div,.ytm .mtable .mt-r,.ytm .mvx-actor,.ytm .stat .row{border-color:var(--c-divider)!important}
+/* etiquetas y chips: on-secondary sobre secondary */
+.ytm .pk-tags span,.ytm .pk-tags span:first-child,.ytm .gk-p em,.ytm .mvx-av{background:var(--c-container)!important;color:var(--c-on-secondary)!important}
+.ytm .chips button,.ytm .seg button,.ytm .mseg2 button,.ytm [data-act=mAng],.ytm [data-act=mHeat]{background:var(--c-secondary)!important;color:var(--c-on-secondary)!important;border:1px solid var(--c-border)!important}
+/* seleccionado: container-selected + on-secondary-selected */
+.ytm .chips button.on,.ytm .seg button.on,.ytm .mseg2 button.on,.ytm [data-act=mAng].on,.ytm [data-act=mHeat].on{background:var(--c-selected)!important;color:var(--c-on-selected)!important;border-color:var(--c-selected)!important}
+.ytm .seg,.ytm .mseg,.ytm .mseg2{background:var(--c-container)!important}
+/* acciones primarias: primary-container + on-primary; enlaces y acciones de texto: primary */
+.ytm .btn,.ytm .wr-add.on,.ytm .poll-bn,.ytm .nds-eq,.ytm .promo .btn{background:var(--c-primary-cont)!important;color:var(--c-on-primary)!important;border-color:var(--c-primary-cont)!important}
+.ytm .poll-bn:after{display:none}
+.ytm .pb-go{background:var(--c-selected)!important;color:var(--c-on-selected)!important}
+.ytm .poll-bn.done{background:var(--c-secondary)!important}
+.ytm .wr-add,.ytm .mvx-q,.ytm .nds-tx small{background:transparent;color:var(--c-primary)!important;border-color:var(--c-primary)!important}
+.ytm .btn[disabled],.ytm .wr-buy[disabled]{background:var(--c-inactive)!important;color:var(--c-on-primary)!important;opacity:1!important}
+/* reproducir: container-selected (blanco) con ícono on-secondary-selected */
+.ytm .yt-play{background:var(--c-selected)!important;color:var(--c-on-selected)!important}
+.ytm .yt-ic{color:var(--c-text)!important}
+.ytm .yt-row2 [data-vol]{background:var(--c-secondary)!important;color:var(--c-on-secondary)!important}
+.ytm.live .yt-row2 [data-key=BACK],.ytm.live .yt-row2 [data-cmd=home]{color:var(--c-text-var)!important}
+/* barra de progreso */
+.ytm .yt-bar{background:var(--c-divider)!important}.ytm .yt-bar i,.ytm .yt-bar b{background:var(--c-text)!important}
+/* EN VIVO: live-container + on-live-container */
+.ytm .yt-live{display:inline-block;padding:0 6px;border-radius:4px;background:var(--c-live)!important;color:var(--c-on-live)!important}
+.ytm .yt-head .yt-live{color:var(--c-on-live)!important}
+.ytm.live .yt-bar i{background:var(--c-live)!important}
+.ytm .yt-live.done,.ytm .yt-head .yt-live.done{background:var(--c-secondary)!important;color:var(--c-on-secondary)!important}
+.ytm.live.fin .yt-bar i{background:var(--c-text-var)!important}
+.ytm .yt-fin{color:var(--c-text-var)!important}
+/* estados: success / danger / warning */
+.ytm .mtable em.up{color:var(--c-success)!important}.ytm .mtable em.dn{color:var(--c-danger)!important}
+.ytm .mvx-rate button.on{color:var(--c-warning)!important}.ytm .mvx-rate button{color:var(--c-inactive)!important}
+.ytm .nd-song .nd-ic.on,.ytm .yt-song .nd-ic.on{color:var(--c-danger)!important}
+/* textos */
+.ytm .mvx-pl.off{color:var(--c-inactive)!important;opacity:1!important}
+.ytm .mtable .mt-r.hl{background:var(--c-container)!important}
+.ytm .mvx-av{background:var(--c-secondary)!important;color:var(--c-on-secondary)!important}
+.ytm .poll-bn .pb-tx small,.ytm .poll-bn .pb-tx b,.ytm .poll-bn .pb-tx em{color:var(--c-on-primary)!important}
+.ytm .poll-bn.done .pb-tx small,.ytm .poll-bn.done .pb-tx b,.ytm .poll-bn.done .pb-tx em{color:var(--c-on-secondary)!important}
+.ytm .pb-ic{background:rgba(0,0,0,.25)!important}
 </style>
 </head>
 <body>
@@ -1710,12 +1767,12 @@ button.pk:active{transform:scale(.98)}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.43"></script>
-<script src="../src/services/firestore-rest.js?v=8.43"></script>
-<script src="tmdb.js?v=8.43"></script>
-<script src="content.js?v=8.43"></script>
-<script src="logos.js?v=8.43"></script>
-<script src="store.js?v=8.43"></script>
-<script src="phone.js?v=8.43"></script>
+<script src="../src/services/http.js?v=8.44"></script>
+<script src="../src/services/firestore-rest.js?v=8.44"></script>
+<script src="tmdb.js?v=8.44"></script>
+<script src="content.js?v=8.44"></script>
+<script src="logos.js?v=8.44"></script>
+<script src="store.js?v=8.44"></script>
+<script src="phone.js?v=8.44"></script>
 </body>
 </html>
