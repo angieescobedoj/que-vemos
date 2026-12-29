@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.42">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.42">
+<link rel="manifest" href="manifest.webmanifest?v=8.43">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.43">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1543,6 +1543,24 @@ button.pk:active{transform:scale(.98)}
 .ytm .yt-head .yt-live.done{color:var(--t-var)!important}
 .ytm .pk-crest.pk-big{font-size:14px!important;line-height:20px!important;font-weight:600!important}
 .ytm .mvx-also{font-size:14px!important;line-height:20px!important;font-weight:600!important;letter-spacing:0!important}
+
+/* ---------- v8.43 · Border radius del DS (APP) en los controles de películas y deportes ----------
+   lg 16 contenedores exteriores · md 12 elementos de jerarquía intermedia (tarjetas dentro de contenedores) ·
+   sm 8 elementos internos · full 999 botones, chips y tabs cuando el diseño lo pide */
+.ytm{--r-sm:8px;--r-md:12px;--r-lg:16px;--r-full:999px}
+/* lg · contenedores exteriores */
+.ytm .ndsheet,.ytm .yt-card,.ytm .yt-info,.ytm .nd-song,.ytm .yt-song{border-radius:var(--r-lg)!important}
+/* md · tarjetas dentro de los contenedores */
+.ytm .pk,.ytm .gk-p,.ytm .mvx-stats,.ytm .mvx-film,.ytm .wr-card,.ytm .mtable,.ytm .mv-list .opt,.ytm .mvx-loc,.ytm .rp,.ytm .rp-pitch,.ytm .lineup .team,.ytm .poll-bn,.ytm .sp,.ytm .heat,.ytm .seg,.ytm .mseg,.ytm .mseg2,.ytm .scorer,.ytm .tiles>div,.ytm .mv-rec img,.ytm .mv-rec .ph,.ytm .yt-th,.ytm .mreplay,.ytm .mfact,.ytm .pollr{border-radius:var(--r-md)!important}
+/* sm · elementos internos */
+.ytm .pk-score,.ytm .pk-pic,.ytm .pk-crest.pk-big,.ytm .pb-ic,.ytm .mvx-pli,.ytm .nds-eq,.ytm .seg button,.ytm .mseg2 button,.ytm .mv-list .ic,.ytm .mvx-loc .pin,.ytm .rp-badge,.ytm .wr-img em,.ytm .mtable .mt-r.hl,.ytm .pollr i,.ytm .sp .ic{border-radius:var(--r-sm)!important}
+.ytm .wr-img{border-radius:0!important}
+/* full · botones, chips y etiquetas tipo píldora */
+.ytm .btn,.ytm .chips button,.ytm .pb-go,.ytm .wr-add,.ytm .yt-sw,.ytm .pk-tags span,.ytm .nd-tag span,.ytm .yt-row2 .yt-ic,.ytm .mvx-pl,.ytm .gk-p em,.ytm .sp button{border-radius:var(--r-full)!important}
+.ytm .mvx-pl{border-radius:0!important}
+.ytm .promo{border-radius:var(--r-md)!important}
+.ytm .promo .pic{border-radius:var(--r-sm)!important}
+.ytm .promo .btn{border-radius:var(--r-full)!important}
 </style>
 </head>
 <body>
@@ -1692,12 +1710,12 @@ button.pk:active{transform:scale(.98)}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.42"></script>
-<script src="../src/services/firestore-rest.js?v=8.42"></script>
-<script src="tmdb.js?v=8.42"></script>
-<script src="content.js?v=8.42"></script>
-<script src="logos.js?v=8.42"></script>
-<script src="store.js?v=8.42"></script>
-<script src="phone.js?v=8.42"></script>
+<script src="../src/services/http.js?v=8.43"></script>
+<script src="../src/services/firestore-rest.js?v=8.43"></script>
+<script src="tmdb.js?v=8.43"></script>
+<script src="content.js?v=8.43"></script>
+<script src="logos.js?v=8.43"></script>
+<script src="store.js?v=8.43"></script>
+<script src="phone.js?v=8.43"></script>
 </body>
 </html>
