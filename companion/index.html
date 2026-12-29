@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.44">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.44">
+<link rel="manifest" href="manifest.webmanifest?v=8.45">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.45">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1618,6 +1618,73 @@ button.pk:active{transform:scale(.98)}
 .ytm .poll-bn .pb-tx small,.ytm .poll-bn .pb-tx b,.ytm .poll-bn .pb-tx em{color:var(--c-on-primary)!important}
 .ytm .poll-bn.done .pb-tx small,.ytm .poll-bn.done .pb-tx b,.ytm .poll-bn.done .pb-tx em{color:var(--c-on-secondary)!important}
 .ytm .pb-ic{background:rgba(0,0,0,.25)!important}
+
+/* ---------- v8.45 · Elevations, Grid & Layout y Spacing del DS (APP, Dark Mode) en películas y deportes ----------
+   Elevaciones: 100 contenedores de cards · 200 imágenes, avatares, list items · 300 flotantes · 400 modales/bottom sheets
+   Grid móvil: 4 columnas, márgenes 16, gutter 8, header 52 · Espacios: 4 / 8 / 16 / 32 únicamente */
+.ytm{--sp-1:4px;--sp-2:8px;--sp-3:16px;--sp-4:32px;
+  --el-100:0 1px 3px 0 rgba(0,0,0,.40),0 1px 4px -1px rgba(0,0,0,.04);
+  --el-200:0 3px 8px 0 rgba(0,0,0,.35),0 1px 3px 0 rgba(0,0,0,.50);
+  --el-300:0 5px 12px 0 rgba(0,0,0,.35),0 1px 3px 0 rgba(0,0,0,.50);
+  --el-400:0 10px 24px 0 rgba(0,0,0,.45),0 3px 5px 0 rgba(0,0,0,.35)}
+/* elevaciones */
+.ytm *{box-shadow:none}
+.ytm .ndsheet,.ytm .yt-card,.ytm .yt-info{box-shadow:var(--el-100)!important}
+.ytm .pk,.ytm .gk-p,.ytm .wr-card,.ytm .mvx-film,.ytm .mv-list .opt,.ytm .promo,.ytm .lineup .team,.ytm .mtable,.ytm .mvx-stats,.ytm .poll-bn,.ytm .yt-th,.ytm .pk-pic,.ytm .pk-crest,.ytm .mvx-av,.ytm .mv-rec img,.ytm .mv-rec .ph,.ytm .mvx-loc,.ytm .rp{box-shadow:var(--el-200)!important}
+.ytm .pk-score .pk-crest{box-shadow:var(--el-200)!important}
+.ytm .nd-song,.ytm .yt-song{box-shadow:var(--el-300)!important}
+body.yt-on .toast{box-shadow:0 5px 12px 0 rgba(0,0,0,.35),0 1px 3px 0 rgba(0,0,0,.50)!important}
+body.yt-on #sheet,body.yt-on #voiceOv .vo-card{box-shadow:0 10px 24px 0 rgba(0,0,0,.45),0 3px 5px 0 rgba(0,0,0,.35)!important}
+.ytm .yt-play{box-shadow:var(--el-200)!important}
+.ytm .wr-img span{filter:none!important}
+/* grid móvil: márgenes laterales 16, header 52 */
+.ytm .yt-head{min-height:52px;padding:calc(env(safe-area-inset-top) + var(--sp-1)) var(--sp-3) var(--sp-1)!important;gap:var(--sp-2)!important}
+.ytm .yt-body{padding:var(--sp-2) var(--sp-3) var(--sp-4)!important}
+.ytm:has(.yt-song:not([hidden])) .yt-body{padding-bottom:calc(var(--sp-4) * 3)!important}
+.ytm .nd-song,.ytm .yt-song{left:var(--sp-3)!important;right:var(--sp-3)!important;bottom:calc(var(--sp-3) + env(safe-area-inset-bottom))!important;padding:var(--sp-2)!important;gap:var(--sp-2)!important}
+/* bloques del reproductor */
+.ytm .yt-track{margin-top:var(--sp-2)!important;gap:var(--sp-3)!important}
+.ytm .yt-prog{padding:var(--sp-3) 0 var(--sp-1)!important}
+.ytm .yt-tm{margin-top:var(--sp-2)!important}
+.ytm .yt-ctl{margin:var(--sp-2) 0 0!important}
+.ytm .yt-row2{margin:var(--sp-2) 0 0!important}
+.ytm.live .yt-row2{gap:var(--sp-2)!important}
+/* secciones: separación 16 entre ellas, margen interno 16; títulos a 16 de lo demás */
+#ytFeed:not(:empty){margin-top:var(--sp-3)!important;gap:var(--sp-3)!important}
+.ytm .yt-card,.ytm .yt-info{margin-top:var(--sp-3)!important;padding:var(--sp-3)!important}
+.ytm .ndsheet{padding:var(--sp-3)!important}
+.ytm .nd-ttl,.ytm .yt-sec{margin:0 0 var(--sp-3)!important}
+.ytm .sec-h,.ytm .mvx-sub,.ytm .mvx-h,.ytm .wr-who{margin:var(--sp-3) 0 var(--sp-2)!important}
+.ytm .mvx-also{margin:var(--sp-3) 0 var(--sp-2)!important}
+.ytm .sub{margin-top:var(--sp-1)!important}
+.ytm .nd-news h2{margin:0 0 var(--sp-1)!important}
+/* cards y list items: margen interno 8, separación 8; textos y badges 4 */
+.ytm .pk,.ytm .gk-p,.ytm .mv-list .opt,.ytm .promo,.ytm .lineup .team,.ytm .mtable,.ytm .mvx-stats,.ytm .poll-bn,.ytm .scorer{padding:var(--sp-2)!important}
+.ytm .pk-top,.ytm .gk-p,.ytm .promo,.ytm .poll-bn,.ytm .mv-list .opt{gap:var(--sp-2)!important}
+.ytm .pk-tags{gap:var(--sp-1)!important;margin-top:var(--sp-1)!important}
+.ytm .pk-tags span{padding:0 var(--sp-2)!important}
+.ytm .pk-score{margin-top:var(--sp-2)!important;padding:var(--sp-2)!important;gap:var(--sp-3)!important}
+.ytm .pk-list,.ytm .gk-who,.ytm .mv-list{gap:var(--sp-2)!important}
+.ytm .pk-list{margin-top:var(--sp-2)!important}
+.ytm .mv-list .opt + .opt{margin-top:0!important}
+.ytm .wr-row,.ytm .mvx-films,.ytm .mvx-cast,.ytm .mv-recs{gap:var(--sp-2)!important;margin:0 calc(var(--sp-3) * -1)!important;padding:0 var(--sp-3) var(--sp-1)!important;scroll-padding:0 var(--sp-3)}
+.ytm .wr-tx{padding:var(--sp-2) var(--sp-2) 0!important}
+.ytm .wr-tx small{margin-top:var(--sp-1)!important}.ytm .wr-tx strong{margin-top:var(--sp-1)!important}
+.ytm .wr-add{margin:var(--sp-2)!important}
+.ytm .mvx-film{padding:var(--sp-2)!important}
+.ytm .mvx-pl{margin-top:var(--sp-2)!important;gap:var(--sp-1)!important}
+.ytm .mvx-stats{column-gap:0}
+.ytm .mvx-stats > div{padding:0 var(--sp-2)!important}
+.ytm .mvx-actor{padding:var(--sp-2) 0!important}
+.ytm .mvx-ahead{gap:var(--sp-2)!important}
+.ytm .mvx-person{width:84px}
+.ytm .mvx-av{margin-bottom:var(--sp-1)!important}
+.ytm .chips{gap:var(--sp-2)!important;margin-top:var(--sp-2)!important}
+.ytm .btn{margin-top:var(--sp-3)!important}
+.ytm .stat .row{margin-top:var(--sp-2)!important}
+.ytm .lineup{gap:var(--sp-2)!important}
+.ytm .mvx-rate{gap:var(--sp-1)!important}
+.ytm .mvx-loc{padding:var(--sp-4) var(--sp-3) var(--sp-3)!important}
 </style>
 </head>
 <body>
@@ -1767,12 +1834,12 @@ button.pk:active{transform:scale(.98)}
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.44"></script>
-<script src="../src/services/firestore-rest.js?v=8.44"></script>
-<script src="tmdb.js?v=8.44"></script>
-<script src="content.js?v=8.44"></script>
-<script src="logos.js?v=8.44"></script>
-<script src="store.js?v=8.44"></script>
-<script src="phone.js?v=8.44"></script>
+<script src="../src/services/http.js?v=8.45"></script>
+<script src="../src/services/firestore-rest.js?v=8.45"></script>
+<script src="tmdb.js?v=8.45"></script>
+<script src="content.js?v=8.45"></script>
+<script src="logos.js?v=8.45"></script>
+<script src="store.js?v=8.45"></script>
+<script src="phone.js?v=8.45"></script>
 </body>
 </html>
