@@ -1041,7 +1041,54 @@
         "f": 0.92
       }
     ],
-    "ship": 29
+    "ship": 29,
+    "more": [
+      {
+        "dish": "Chilaquiles rojos",
+        "portions": "2 personas",
+        "level": "Fácil",
+        "time": "20 min",
+        "kw": "chilaquiles",
+        "ic": "🌶️",
+        "bg": "#B5432F"
+      },
+      {
+        "dish": "Pozole rojo",
+        "portions": "6 personas",
+        "level": "Media",
+        "time": "1 h 30 min",
+        "kw": "pozole",
+        "ic": "🍲",
+        "bg": "#9A3B26"
+      },
+      {
+        "dish": "Tacos al pastor",
+        "portions": "4 personas",
+        "level": "Media",
+        "time": "45 min",
+        "kw": "tacos",
+        "ic": "🌮",
+        "bg": "#C2702B"
+      },
+      {
+        "dish": "Mole poblano",
+        "portions": "8 personas",
+        "level": "Difícil",
+        "time": "2 h",
+        "kw": "mole,food",
+        "ic": "🍫",
+        "bg": "#5A2E1E"
+      },
+      {
+        "dish": "Guacamole",
+        "portions": "4 personas",
+        "level": "Fácil",
+        "time": "10 min",
+        "kw": "guacamole",
+        "ic": "🥑",
+        "bg": "#4E7A2E"
+      }
+    ]
   },
   "bunny": {
     "id": "bunny",

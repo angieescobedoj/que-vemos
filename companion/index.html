@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.46">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.46">
+<link rel="manifest" href="manifest.webmanifest?v=8.47">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.47">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1690,6 +1690,30 @@ body.yt-on #sheet,body.yt-on #voiceOv .vo-card{box-shadow:0 10px 24px 0 rgba(0,0
 .promo .pic{position:relative;overflow:hidden}
 .promo .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ytm .promo .pic{width:64px!important;height:64px!important;border-radius:var(--r-sm,8px)!important;box-shadow:var(--el-200)!important}
+/* v8.47 · fin de la receta */
+.rce-k{margin:0 0 4px;font-size:14px;line-height:20px;font-weight:500;color:#68686A;text-transform:none;letter-spacing:0}
+.rce-t{margin:0}
+.rce-f{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.rce-f span{background:#F3F2F8;border:1px solid #E8E8F2;border-radius:999px;padding:4px 12px;font-size:14px;line-height:20px;font-weight:600;color:#333}
+.rce-vid{position:relative;display:block;width:100%;aspect-ratio:16/9;margin-top:16px;border:0;padding:0;border-radius:12px;overflow:hidden;background:#2A3A28;cursor:pointer;box-shadow:0 2px 8px 1px rgba(0,0,0,.08)}
+.rce-vid i{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .9s ease;transform:scale(1.04)}
+.rce-vid i.on{opacity:1;z-index:1;animation:rvkb 3.6s ease-out forwards}
+@keyframes rvkb{from{transform:scale(1.04)}to{transform:scale(1.12)}}
+.rce-vid:after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.55))}
+.rce-vid .rv-play{position:absolute;z-index:3;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:999px;background:rgba(255,255,255,.92);color:#333;display:flex;align-items:center;justify-content:center}
+.rce-vid .rv-play svg{width:24px;height:24px}
+.rce-vid em,.rce-vid b{position:absolute;z-index:3;bottom:8px;font-style:normal;font-size:12px;line-height:16px;color:#fff}
+.rce-vid em{left:8px;font-weight:600}.rce-vid b{right:8px;background:rgba(0,0,0,.6);padding:0 4px;border-radius:4px;font-weight:600}
+.rce-cap{margin:4px 0 0;font-size:12px;line-height:16px;color:#68686A}
+.rce .btn{margin-top:16px}
+.rce-full{display:block;margin:8px auto 0;background:none;border:0;color:#006ADB;font:inherit;font-size:14px;line-height:20px;font-weight:600;cursor:pointer;padding:8px}
+.rce-h{margin:16px 0 8px;font-size:16px;line-height:24px}
+.rce-more{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none}
+.rce-more::-webkit-scrollbar{display:none}
+.rce-c{flex:0 0 140px;scroll-snap-align:start;text-align:left;background:#FAFAFC;border:1px solid #E8E8F2;border-radius:12px;padding:0;overflow:hidden;cursor:pointer;font:inherit;color:inherit}
+.rce-im{position:relative;display:flex;align-items:center;justify-content:center;height:96px;font-size:32px;overflow:hidden}
+.rce-im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rce-ct{display:block;padding:8px}.rce-ct b{display:block;font-size:14px;line-height:20px}.rce-ct small{display:block;margin-top:4px;font-size:12px;line-height:16px;color:#68686A}
 </style>
 </head>
 <body>
@@ -1839,12 +1863,12 @@ body.yt-on #sheet,body.yt-on #voiceOv .vo-card{box-shadow:0 10px 24px 0 rgba(0,0
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.46"></script>
-<script src="../src/services/firestore-rest.js?v=8.46"></script>
-<script src="tmdb.js?v=8.46"></script>
-<script src="content.js?v=8.46"></script>
-<script src="logos.js?v=8.46"></script>
-<script src="store.js?v=8.46"></script>
-<script src="phone.js?v=8.46"></script>
+<script src="../src/services/http.js?v=8.47"></script>
+<script src="../src/services/firestore-rest.js?v=8.47"></script>
+<script src="tmdb.js?v=8.47"></script>
+<script src="content.js?v=8.47"></script>
+<script src="logos.js?v=8.47"></script>
+<script src="store.js?v=8.47"></script>
+<script src="phone.js?v=8.47"></script>
 </body>
 </html>

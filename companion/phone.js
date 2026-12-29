@@ -1448,12 +1448,39 @@
   }
   /* v7.37 · al terminar el programa: la receta completa y la opción de guardarla */
   function rcSaved() { return ls.get('qv-recipe-saved') === '1'; }
+  /* v8.47 · al terminar: nombre, personas, dificultad, el video en pequeño, guardar y otras recetas del programa */
+  function rcShot(n) { var sh = C.RECIPE.shots, u = sh[n % sh.length]; return u + (u.indexOf('unsplash') >= 0 ? '?fm=jpg&q=70&fit=crop&w=480' : ''); }
   function openRecipeEnd() {
-    var RC = C.RECIPE, h = rcHead('Terminó en la TV · tu receta completa') + rcIngList() + '<p class="lf">Preparación · ' + RC.steps.length + ' pasos</p>';
-    for (var k = 0; k < RC.steps.length; k++) h += '<div class="rc-step"><span class="n">' + (k + 1) + '</span><div class="grow"><div class="t">' + esc(RC.steps[k].t) + '</div><div class="s">' + esc(RC.steps[k].d) + '</div></div></div>';
-    h += rcSaved() ? '<button class="btn ghost" data-act="rcSave" style="margin-top:16px">✓ Guardada en tus recetas</button>' : '<button class="btn" data-act="rcSave" style="margin-top:16px">♡ Guardar receta</button>';
-    openSheet('rend', h);
+    var RC = C.RECIPE, more = RC.more || [], i, sv = rcSaved();
+    var h = '<div class="rce"><p class="rce-k">Terminó en la TV</p><h2 class="rce-t">' + esc(RC.dish) + '</h2>' +
+      '<div class="rce-f"><span>👥 Para ' + esc(RC.portions) + '</span><span>👩‍🍳 Dificultad: ' + esc(RC.level) + '</span></div>' +
+      '<button class="rce-vid" data-act="rcReplay" aria-label="Ver el video de nuevo en la TV"><i class="rv-a on" style="background-image:url(' + rcShot(0) + ')"></i><i class="rv-b"></i>' +
+      '<span class="rv-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span><em>' + esc(RC.tag || 'Cocina en casa') + '</em><b>' + Math.floor(RC.dur / 60) + ':' + ('0' + RC.dur % 60).slice(-2) + '</b></button>' +
+      '<p class="rce-cap">Toca el video para verlo de nuevo en la TV</p>' +
+      (sv ? '<button class="btn ghost" data-act="rcSave">✓ Guardada en tus recetas</button>' : '<button class="btn" data-act="rcSave">♡ Guardar receta</button>') +
+      '<button class="rce-full" data-act="rcFull">' + (S.rcFull ? 'Ocultar ingredientes y pasos' : 'Ver ingredientes y pasos') + '</button>';
+    if (S.rcFull) {
+      h += rcIngList() + '<p class="lf">Preparación · ' + RC.steps.length + ' pasos</p>';
+      for (i = 0; i < RC.steps.length; i++) h += '<div class="rc-step"><span class="n">' + (i + 1) + '</span><div class="grow"><div class="t">' + esc(RC.steps[i].t) + '</div><div class="s">' + esc(RC.steps[i].d) + '</div></div></div>';
+    }
+    if (more.length) {
+      h += '<h3 class="rce-h">Más recetas de ' + esc(RC.title) + '</h3><div class="rce-more">';
+      for (i = 0; i < more.length; i++) h += '<button class="rce-c" data-act="rcMore" data-i="' + i + '"><span class="rce-im" style="background:' + more[i].bg + '">' + more[i].ic +
+        '<img alt="" loading="lazy" src="https://loremflickr.com/320/240/' + more[i].kw + '?lock=' + (i + 31) + '" onerror="this.remove()"></span><span class="rce-ct"><b>' + esc(more[i].dish) + '</b><small>' + esc(more[i].portions) + ' · ' + esc(more[i].level) + '</small></span></button>';
+      h += '</div>';
+    }
+    openSheet('rend', h + '</div>');
   }
+  /* el video pequeño avanza por las tomas del programa (fundido), mientras esté en pantalla */
+  setInterval(function () {
+    var v = document.querySelectorAll('.rce-vid'), k;
+    if (!v.length) return;
+    S.rcvN = (S.rcvN || 0) + 1;
+    for (k = 0; k < v.length; k++) {
+      var a = v[k].querySelector('.rv-a'), b = v[k].querySelector('.rv-b'), on = S.rcvN % 2 ? b : a, off = S.rcvN % 2 ? a : b;
+      on.style.backgroundImage = 'url(' + rcShot(S.rcvN) + ')'; on.className = on.className.replace(' on', '') + ' on'; off.className = off.className.replace(' on', '');
+    }
+  }, 1800);
   function rcTotal() {
     var RC = C.RECIPE, st = RC.stores[S.rcStore || 0], t = 0, n = 0;
     for (var i = 0; i < RC.ingredients.length; i++) if (S.rcSel[i]) { t += Math.round(RC.ingredients[i].p * st.f); n++; }
@@ -1544,7 +1571,7 @@
      La tarjeta avisa "Nuevo · …" con un punto que late; al tocarla, la vista desplegada muestra lo nuevo arriba
      y debajo la información de siempre. Dentro de la app iOS (sin tarjeta) siguen saliendo como hojas. */
   var NEWS_LBL = { mpre: 'Previa del partido', mgoal: 'Jugada clave', mht: 'Medio tiempo', mfin: 'Final del partido', match: 'Datos del partido',
-    'mv-info': 'Información', 'mv-extra': 'Datos extra', 'mv-end': 'Terminó · califica y descubre más', rstart: 'Ingredientes', rend: 'Receta completa', offer: 'Sugerencia' };
+    'mv-info': 'Información', 'mv-extra': 'Datos extra', 'mv-end': 'Terminó · califica y descubre más', rstart: 'Ingredientes', rend: 'Terminó · tu receta', offer: 'Sugerencia' };
   var NEWS_BASE = { 'mv-info': 1, mpre: 1, rstart: 1 };   /* ya es la información de siempre: solo se avisa, no se repite */
   var NEWS_RE = { match: function () { openMatchSheet(); }, mgoal: function () { openGoal(); }, mht: function () { openHT(); }, mfin: function () { openFinal(); }, rend: function () { openRecipeEnd(); } };
   S.news = [];
@@ -1592,7 +1619,7 @@
     for (var i = 0; i < S.news.length; i++) {
       var it = S.news[i]; if (NEWS_BASE[it.name]) continue;
       var actr = /^vactor/.test(it.name) ? '¿Quién sale en esta escena?' : /^vloc/.test(it.name) ? '¿Dónde es esta escena?' : it.name === 'mv-facts' ? 'Datos curiosos' : /^vwear/.test(it.name) ? '¿Qué está usando?' : it.name === 'mgoal' ? 'Jugada clave' : it.name === 'mht' ? 'Medio tiempo' : '';
-      var notag = it.name === 'mv-end' && MOVK[S.cardKind || ''];
+      var notag = (it.name === 'mv-end' && MOVK[S.cardKind || '']) || it.name === 'rend';
       h += '<div class="sheet ndsheet nd-news' + (/^(match|mgoal|mht|mfin)$/.test(it.name) ? ' sport' : '') + '">' + (notag ? '' : actr ? '<p class="nd-ttl">' + actr + '</p>' : '<p class="nd-tag">' + (it.hot ? '<span>Nuevo</span>' : '') + esc(it.label) + '</p>') + it.html + '</div>';
     }
     return h;
@@ -2067,6 +2094,9 @@
     else if (act === 'closeBanner') $('banner').hidden = true;
     else if (act === 'offerGo') offerGo(g('data-ch') === 'match' ? 'match' : Number(g('data-ch')));
     else if (act === 'factNext' || act === 'factPrev') openFactsList(C.channel(Number(g('data-ch'))), Number(g('data-i')) + (act === 'factNext' ? 1 : -1));
+    else if (act === 'rcReplay') { send({ t: 'open', id: 'recipe' }); toast('Reproduciendo «' + C.RECIPE.dish + '» en la TV'); }
+    else if (act === 'rcFull') { S.rcFull = !S.rcFull; var kt3 = $('sheet').scrollTop; S.newsEdit = true; try { openRecipeEnd(); } finally { S.newsEdit = false; } $('sheet').scrollTop = kt3; }
+    else if (act === 'rcMore') { var mr = (C.RECIPE.more || [])[+g('data-i')]; if (mr) toast('Demo: «' + mr.dish + '» · ' + mr.time + ' · se abrirá en la TV'); }
     else if (act === 'rcSave') { var sv = !rcSaved(); ls.set('qv-recipe-saved', sv ? '1' : '0'); toast(sv ? 'Receta guardada en tu celular' : 'Quitaste la receta de tus guardados'); var kt2 = $('sheet').scrollTop; S.newsEdit = true; try { openRecipeEnd(); } finally { S.newsEdit = false; } $('sheet').scrollTop = kt2; }
     else if (act === 'recipe') { $('banner').hidden = true; S.rcTab = 'ing'; openRecipe(); }
     else if (g('data-rctab')) { S.rcTab = g('data-rctab'); openRecipe(); }
