@@ -482,21 +482,24 @@
           "Pizzería La Cancha",
           "2x1 en pizzas grandes durante el partido",
           "Pedir ahora",
-          "#E2552B"
+          "#E2552B",
+          "pizza"
         ],
         [
           "🥤",
           "Bebidas Brisa",
           "Six pack con 20% de descuento · solo en el medio tiempo",
           "Ver promo",
-          "#1F8FD6"
+          "#1F8FD6",
+          "soda,can"
         ],
         [
           "👟",
           "Deportes Meta",
           "Jersey oficial de Cruz Azul con envío gratis",
           "Comprar",
-          "#2E7D49"
+          "#2E7D49",
+          "soccer,jersey"
         ]
       ],
       "id": "halftime"

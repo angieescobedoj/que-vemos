@@ -798,8 +798,9 @@
   }
   function crest(t) { return '<span class="pk-crest" style="background:' + t.color + '">' + esc(t.short || t.name.slice(0, 3)) + '</span>'; }
   function playerPic(w, t) {
-    return '<span class="pk-pic" style="--tc:' + t.color + '"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="11" fill="rgba(255,255,255,.92)"/><path d="M10 62c1-14 10-22 22-22s21 8 22 22z" fill="rgba(255,255,255,.92)"/></svg>' + (w.num ? '<b>' + esc(w.num) + '</b>' : '') + '</span>';
+    return '<span class="pk-pic" style="--tc:' + t.color + '"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="11" fill="rgba(255,255,255,.92)"/><path d="M10 62c1-14 10-22 22-22s21 8 22 22z" fill="rgba(255,255,255,.92)"/></svg>' + '<img class="pk-ph" alt="" loading="lazy" src="https://loremflickr.com/160/160/soccer,football?lock=' + picLock(w.name || '') + '" onerror="this.remove()">' + (w.num ? '<b>' + esc(w.num) + '</b>' : '') + '</span>';
   }
+  function picLock(n) { var x = 7, i; for (i = 0; i < n.length; i++) x = (x * 31 + n.charCodeAt(i)) % 9973; return x + 1; }
   function playCard(min, title, desc, o) {
     o = o || {}; var m = C.MATCH, w = o.who || playWho(title, desc), t = w.side === 'away' ? m.away : m.home, goal = /^gol/i.test(title);
     var h = '<' + (o.act ? 'button data-act="' + o.act + '" data-i="' + o.i + '"' : 'div') + ' class="pk' + (o.sel ? ' on' : '') + '" style="--tc:' + t.color + '">';
@@ -870,7 +871,7 @@
     h += pollBanner();
     h += '<p class="sec-h" style="margin-top:16px">Promociones de patrocinadores</p>';
     for (i = 0; i < H.sponsors.length; i++) { var sp = H.sponsors[i];
-      h += '<div class="promo"><span class="pic" style="background:' + sp[4] + '">' + sp[0] + '</span><div class="grow"><div class="t">' + esc(sp[1]) + '</div><div class="s">' + esc(sp[2]) + '</div></div><button class="btn sm ghost" data-act="mPromo" data-i="' + i + '">' + esc(sp[3]) + '</button></div>'; }
+      h += '<div class="promo"><span class="pic" style="background:' + sp[4] + '">' + sp[0] + (sp[5] ? '<img alt="" loading="lazy" src="https://loremflickr.com/160/160/' + sp[5] + '?lock=' + (i + 11) + '" onerror="this.remove()">' : '') + '</span><div class="grow"><div class="t">' + esc(sp[1]) + '</div><div class="s">' + esc(sp[2]) + '</div></div><button class="btn sm ghost" data-act="mPromo" data-i="' + i + '">' + esc(sp[3]) + '</button></div>'; }
     h += '<button class="btn" data-act="closeSheet" style="margin-top:16px">Listo</button>';
     openSheet('mht', h);
   }

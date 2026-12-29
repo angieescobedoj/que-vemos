@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.45">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.45">
+<link rel="manifest" href="manifest.webmanifest?v=8.46">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.46">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1685,6 +1685,11 @@ body.yt-on #sheet,body.yt-on #voiceOv .vo-card{box-shadow:0 10px 24px 0 rgba(0,0
 .ytm .lineup{gap:var(--sp-2)!important}
 .ytm .mvx-rate{gap:var(--sp-1)!important}
 .ytm .mvx-loc{padding:var(--sp-4) var(--sp-3) var(--sp-3)!important}
+/* v8.46 · imágenes de referencia en jugadores y promociones (si no cargan queda la silueta o el emoji) */
+.pk-pic .pk-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.promo .pic{position:relative;overflow:hidden}
+.promo .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ytm .promo .pic{width:64px!important;height:64px!important;border-radius:var(--r-sm,8px)!important;box-shadow:var(--el-200)!important}
 </style>
 </head>
 <body>
@@ -1834,12 +1839,12 @@ body.yt-on #sheet,body.yt-on #voiceOv .vo-card{box-shadow:0 10px 24px 0 rgba(0,0
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.45"></script>
-<script src="../src/services/firestore-rest.js?v=8.45"></script>
-<script src="tmdb.js?v=8.45"></script>
-<script src="content.js?v=8.45"></script>
-<script src="logos.js?v=8.45"></script>
-<script src="store.js?v=8.45"></script>
-<script src="phone.js?v=8.45"></script>
+<script src="../src/services/http.js?v=8.46"></script>
+<script src="../src/services/firestore-rest.js?v=8.46"></script>
+<script src="tmdb.js?v=8.46"></script>
+<script src="content.js?v=8.46"></script>
+<script src="logos.js?v=8.46"></script>
+<script src="store.js?v=8.46"></script>
+<script src="phone.js?v=8.46"></script>
 </body>
 </html>
