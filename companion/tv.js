@@ -107,7 +107,7 @@
     if (S.content === 'movie') return S.movie && S.movie.ref ? S.movie.ref : 'movie';
     return S.content || '';
   }
-  function moment(phase, ref) { S.moment = { seq: now(), phase: phase, kind: nowKind(), id: contentId(), ref: ref || '' }; momentPush(phase, ref || ''); }
+  function moment(phase, ref) { if (contentId() === 'recipe' && phase !== 'end') return;   /* v8.52 · cocina: nada al inicio ni durante, solo al terminar */ S.moment = { seq: now(), phase: phase, kind: nowKind(), id: contentId(), ref: ref || '' }; momentPush(phase, ref || ''); }
   /* v8.36 · cada momento también llega como notificación a los celulares que tienen el control cerrado o en segundo plano.
      La TV deja el texto en la sala (pushMsg) y le pide al worker que lo mande; el worker lo lee de la sala, no de quien llama. */
   function momentPush(phase, ref) {

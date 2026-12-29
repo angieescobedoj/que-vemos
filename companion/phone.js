@@ -410,9 +410,7 @@
   function ytPos() {
     if (ytLive()) { var c = S.room && S.room.matchStart ? mck() : { min: 0 }; return c.min; } return (S.ytSeekAt && Date.now() - S.ytSeekAt < 1500) ? S.ytSeekP + (Date.now() - S.ytSeekAt) / 1000 : pos(); }
   function ytSync(r) {
-    /* v8.49 · la receta terminó: el final entra al reproductor antes de que se cierre (igual que en películas) */
-    if (YT.open && YT.k === 'recipe' && r && r.fin && r.fin.id === 'recipe' && r.fin.seq !== S.finSeen && nowDetailsKind(r) !== 'recipe' && !(S.news[0] && S.news[0].name === 'rend')) { S.finSeen = r.fin.seq; S.newsQuiet = true; S.forceNews = true; S.cardKind = 'recipe'; try { openRecipeEnd(); } finally { S.newsQuiet = false; S.forceNews = false; } buzz(); setTimeout(buzz, 180); }
-    var nk0 = nowDetailsKind(r), mk = mvKind(r) || (nk0 === 'match' || nk0 === 'recipe' ? nk0 : ''), on = !!mk && !S.fake && newsMode();   /* v8.24 · también el partido en vivo */
+    var nk0 = nowDetailsKind(r), mk = mvKind(r) || (nk0 === 'match' ? nk0 : ''), on = !!mk && !S.fake && newsMode();   /* v8.24 · también el partido en vivo */
     if (on && YT.k !== mk) { YT.k = mk; YT.fed = false; }
     if (on) {
       ytBuild();
@@ -432,6 +430,16 @@
       /* saliste con Inicio o Regresar: la tarjeta solo se queda si dejó el final */
       if (!(S.news[0] && (S.news[0].name === 'mv-end' || S.news[0].name === 'rend'))) { S.news = []; if (MOVK[S.ndKind]) closeNowDetail(); renderNow(r); }
     }
+  }
+  /* v8.52 · cocina: el reproductor solo aparece cuando termina el programa, ya con el final dentro */
+  function ytRecipeEnd() {
+    ytBuild(); YT.k = 'recipe'; YT.fed = false; S.cardKind = 'recipe';
+    S.newsQuiet = true; S.forceNews = true; try { openRecipeEnd(); } finally { S.newsQuiet = false; S.forceNews = false; }
+    $('ytm').classList.remove('live', 'fin'); $('ytm').classList.add('rcp');
+    YT.open = true; YT.min = false; YT.ended = true; $('ytm').hidden = false; $('ytMini').hidden = true; document.body.classList.add('yt-on');
+    document.querySelector('#ytm .yt-x').hidden = false; document.querySelector('#ytm .yt-sp').hidden = true;
+    var hp = $('ytm').querySelector('.yt-head p'); hp._k = null; hp.innerHTML = '<b>' + esc(C.RECIPE.title) + '</b>';
+    ytPaint(); $('ytm').scrollTop = 0;
   }
   function ytPaint() {
     if (!YT.built || (!YT.open && !YT.min)) return;
@@ -651,7 +659,7 @@
     if (S.tab === 'ahora') renderAhora();
     /* receta: llega sola a los pocos segundos de empezar el video (la TV no se pausa) */
     if (S.recipeSeen === undefined) S.recipeSeen = r.recipeSeq || 0;
-    if (r.recipeSeq && r.recipeSeq !== S.recipeSeen) { S.recipeSeen = r.recipeSeq; openRecipeStart(); buzz(); setTimeout(buzz, 180); }
+    if (r.recipeSeq && r.recipeSeq !== S.recipeSeen) { S.recipeSeen = r.recipeSeq; openRecipeStart(); }
     if (S.sheet === 'recipe' && S.rcTab === 'pasos' && S.rcStepShown !== (r.recipeStep || 0)) openRecipe();
     if (S.sheet === 'match' && (r.playing || r.screen !== 'player' || r.content !== 'match')) closeSheet();   /* se reanudó o cambió de canal */
     /* pausa en un canal: sugerencia (On Demand renta o Anytime) */
@@ -1368,7 +1376,7 @@
       else if (!nearEnd && MOVK[k]) mvFactsNews(k);   /* v8.29 · al pausar una película aparecen sus datos curiosos */
     }
     if (S.sheet === 'mv-extra' && r.playing) closeSheet();   /* al reanudar se cierra sola */
-    if (r.fin && r.fin.seq !== S.finSeen) { S.finSeen = r.fin.seq; if (r.fin.id === 'recipe') { openRecipeEnd(); buzz(); setTimeout(buzz, 180); } else mvOpen('end', r.fin.id); }
+    if (r.fin && r.fin.seq !== S.finSeen) { S.finSeen = r.fin.seq; if (r.fin.id === 'recipe') { if (S.fake) openRecipeEnd(); else ytRecipeEnd(); buzz(); setTimeout(buzz, 180); } else mvOpen('end', r.fin.id); }
     S.mvK = k; S.mvPlay = r.playing;
   }
 
@@ -1467,7 +1475,7 @@
   }
   function openRecipeStart() {
     $('banner').hidden = true;
-    if (YT.open && ytRc()) { buzz(); return; }   /* v8.49 · en el reproductor la receta ya está en «Acerca de la receta» */
+    return;   /* v8.52 · cocina: al inicio no se abre nada; todo llega al terminar */
     openSheet('rstart', rcHead('Empezó en la TV · Cocina en casa') + rcIngList() +
       '<button class="btn" data-act="closeSheet" style="margin-top:16px">Seguir viendo</button>' +
       '<button class="mv-end" data-act="mvToEnd">Ir al final (demo)</button>');
