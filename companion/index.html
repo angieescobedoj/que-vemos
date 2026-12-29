@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.47">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.47">
+<link rel="manifest" href="manifest.webmanifest?v=8.48">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.48">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1714,6 +1714,12 @@ body.yt-on #sheet,body.yt-on #voiceOv .vo-card{box-shadow:0 10px 24px 0 rgba(0,0
 .rce-im{position:relative;display:flex;align-items:center;justify-content:center;height:96px;font-size:32px;overflow:hidden}
 .rce-im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .rce-ct{display:block;padding:8px}.rce-ct b{display:block;font-size:14px;line-height:20px}.rce-ct small{display:block;margin-top:4px;font-size:12px;line-height:16px;color:#68686A}
+/* v8.48 · como YouTube: título, progreso y controles se quedan fijos arriba; solo se desplaza la información de abajo */
+.ytm .yt-top{position:sticky;top:0;z-index:6;background:var(--c-bg,#000);padding-bottom:var(--sp-2,8px);box-shadow:0 1px 0 var(--c-border,#333)}
+.ytm .yt-top .yt-head{position:static!important}
+.ytm .yt-body.yt-fix,.ytm:has(.yt-song:not([hidden])) .yt-body.yt-fix{padding-bottom:0!important}
+.ytm .yt-body.yt-scroll{padding-top:0!important}
+.ytm .yt-scroll #ytFeed:not(:empty){margin-top:var(--sp-3,16px)!important}
 </style>
 </head>
 <body>
@@ -1863,12 +1869,12 @@ body.yt-on #sheet,body.yt-on #voiceOv .vo-card{box-shadow:0 10px 24px 0 rgba(0,0
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.47"></script>
-<script src="../src/services/firestore-rest.js?v=8.47"></script>
-<script src="tmdb.js?v=8.47"></script>
-<script src="content.js?v=8.47"></script>
-<script src="logos.js?v=8.47"></script>
-<script src="store.js?v=8.47"></script>
-<script src="phone.js?v=8.47"></script>
+<script src="../src/services/http.js?v=8.48"></script>
+<script src="../src/services/firestore-rest.js?v=8.48"></script>
+<script src="tmdb.js?v=8.48"></script>
+<script src="content.js?v=8.48"></script>
+<script src="logos.js?v=8.48"></script>
+<script src="store.js?v=8.48"></script>
+<script src="phone.js?v=8.48"></script>
 </body>
 </html>
