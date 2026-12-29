@@ -313,11 +313,29 @@
     queue: '<svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 13.5h16M4 18.5h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
   };
   function ytK() { return YT.k || 'bunny'; }
-  function ytChs() { return mvScenes(ytK()); }
-  function ytDur() { return ytK() === 'match' ? 90 : (mvDur(ytK()) || 60); }
+  function ytChs() { return ytK() === 'recipe' ? rcChapters() : mvScenes(ytK()); }
+  /* v8.49 · la receta usa el mismo reproductor que las películas: sus capítulos son los pasos */
+  function ytRc() { return ytK() === 'recipe'; }
+  function rcChapters() {
+    if (S.rcChs) return S.rcChs;
+    var RC = C.RECIPE, out = [], last = -1, p, st;
+    for (p = 0; p <= RC.dur; p += 0.5) { st = C.recipeStep(p); if (st !== last) { if (out.length) out[out.length - 1].to = p; out.push({ from: p, to: RC.dur, place: RC.steps[st].t, art: ['#3E7A3A', '#1A2A1A', '#0F0F0F'] }); last = st; } }
+    S.rcChs = out; return out;
+  }
+  function rcInfoHtml() {
+    var RC = C.RECIPE, cur = (S.room && S.room.recipeStep) || 0, i, h = '<div class="sheet ndsheet mvx rcx"><p class="yt-sec">Acerca de la receta</p>' +
+      '<div class="mvx-stats"><div><small>Porciones</small><b>' + esc(RC.portions) + '</b></div><div><small>Tiempo</small><b>' + esc(RC.time) + '</b></div><div><small>Dificultad</small><b>' + esc(RC.level) + '</b></div></div>';
+    h += '<h3 class="mvx-sub">Pasos</h3><div class="rcx-steps">';
+    for (i = 0; i < RC.steps.length; i++) h += '<div class="rcx-st' + (i === cur ? ' on' : i < cur ? ' done' : '') + '"><span class="n">' + (i < cur ? '✓' : i + 1) + '</span><span class="grow">' + (i === cur ? '<em>En la TV ahora</em>' : '') + '<b>' + esc(RC.steps[i].t) + '</b><small>' + esc(RC.steps[i].d) + '</small></span></div>';
+    h += '</div><h3 class="mvx-sub">Ingredientes · ' + RC.ingredients.length + '</h3><div class="rc-ings">';
+    for (i = 0; i < RC.ingredients.length; i++) h += '<div><span class="ic">' + RC.ingredients[i].ic + '</span><span class="grow">' + esc(RC.ingredients[i].n) + '</span><b>' + esc(RC.ingredients[i].q) + '</b></div>';
+    h += '</div><button class="btn" data-act="recipe">Comprar ingredientes en Shop</button><button class="mv-end" data-act="mvToEnd">Ir al final (demo)</button></div>';
+    return h;
+  }
+  function ytDur() { return ytK() === 'match' ? 90 : ytRc() ? C.RECIPE.dur : (mvDur(ytK()) || 60); }
   function ytCh(p) { return mvSceneAt(ytK(), p == null ? pos() : p); }
-  function ytName() { return mvTitle(ytK()) || (S.cardNow && S.cardNow.title) || ''; }
-  function ytPoster() { var it = C.byId ? C.byId(ytK()) : null; return (S.cardNow && S.cardNow.image) || (it && it.poster) || ''; }
+  function ytName() { return (ytRc() && C.RECIPE.dish) || mvTitle(ytK()) || (S.cardNow && S.cardNow.title) || ''; }
+  function ytPoster() { if (ytRc()) return C.PHOTOS.recipe + '320'; var it = C.byId ? C.byId(ytK()) : null; return (S.cardNow && S.cardNow.image) || (it && it.poster) || ''; }
   function ytBuild() {
     if (YT.built) return; YT.built = true;
     var el = document.createElement('div'); el.id = 'ytm'; el.className = 'ytm'; el.hidden = true;
@@ -372,6 +390,7 @@
     S.newsQuiet = true; try { newsRefresh(); } finally { S.newsQuiet = false; }
     f.innerHTML = newsHtml(); paintPlatLogos(f);
     var k = ytK(), d = MVD[k] || null;
+    if (k === 'recipe') { S.rcInfoStep = (S.room && S.room.recipeStep) || 0; $('ytInfoBox').innerHTML = rcInfoHtml(); return; }
     if (k === 'match') { $('ytInfoBox').innerHTML = '<p class="yt-sec">Acerca del partido</p>' + ndBaseHtml('match', null); return; }
     $('ytInfoBox').innerHTML = '<div class="sheet ndsheet mvx"><p class="yt-sec">' + (k === 'bunny' ? 'Acerca del corto' : k === 'friends' ? 'Acerca del episodio' : 'Acerca de la película') + '</p>' + mvTopHtml(k, d) + '</div>';
     if (!d && !YT.loading) { YT.loading = true; mvLoad(k, function () { YT.loading = false; if (ytK() === k) ytFeed(); }); }
@@ -390,11 +409,13 @@
   function ytPos() {
     if (ytLive()) { var c = S.room && S.room.matchStart ? mck() : { min: 0 }; return c.min; } return (S.ytSeekAt && Date.now() - S.ytSeekAt < 1500) ? S.ytSeekP + (Date.now() - S.ytSeekAt) / 1000 : pos(); }
   function ytSync(r) {
-    var mk = mvKind(r) || (nowDetailsKind(r) === 'match' ? 'match' : ''), on = !!mk && !S.fake && newsMode();   /* v8.24 · también el partido en vivo */
+    /* v8.49 · la receta terminó: el final entra al reproductor antes de que se cierre (igual que en películas) */
+    if (YT.open && YT.k === 'recipe' && r && r.fin && r.fin.id === 'recipe' && r.fin.seq !== S.finSeen && nowDetailsKind(r) !== 'recipe' && !(S.news[0] && S.news[0].name === 'rend')) { S.finSeen = r.fin.seq; S.newsQuiet = true; S.forceNews = true; S.cardKind = 'recipe'; try { openRecipeEnd(); } finally { S.newsQuiet = false; S.forceNews = false; } buzz(); setTimeout(buzz, 180); }
+    var nk0 = nowDetailsKind(r), mk = mvKind(r) || (nk0 === 'match' || nk0 === 'recipe' ? nk0 : ''), on = !!mk && !S.fake && newsMode();   /* v8.24 · también el partido en vivo */
     if (on && YT.k !== mk) { YT.k = mk; YT.fed = false; }
     if (on) {
       ytBuild();
-      var hp = $('ytm').querySelector('.yt-head p'), ht = mk === 'match' ? '<span class="yt-live">● En vivo</span><b>' + 'Liga de la Ciudad · Jornada 12' + '</b>' : 'Reproduciendo desde<b>Recomendaciones para ti</b>';
+      var hp = $('ytm').querySelector('.yt-head p'), ht = mk === 'match' ? '<span class="yt-live">● En vivo</span><b>' + 'Liga de la Ciudad · Jornada 12' + '</b>' : mk === 'recipe' ? 'Reproduciendo desde<b>' + esc(C.RECIPE.title) + '</b>' : 'Reproduciendo desde<b>Recomendaciones para ti</b>';
       if (!YT.ended && hp._k !== mk) { hp._k = mk; hp.innerHTML = ht; }
       $('ytm').classList.toggle('live', mk === 'match');
       if (YT.ended) { YT.ended = false; hp._k = null; document.querySelector('#ytm .yt-x').hidden = true; document.querySelector('#ytm .yt-sp').hidden = false; $('ytm').querySelector('.yt-head p').innerHTML = 'Reproduciendo desde<b>Recomendaciones para ti</b>'; }
@@ -402,13 +423,13 @@
       YT.open = true; YT.min = false; $('ytm').hidden = false; $('ytMini').hidden = true;
       document.body.classList.toggle('yt-on', YT.open);
       ytPaint();
-    } else if (YT.built && YT.open && S.news[0] && S.news[0].name === 'mv-end' && S.cardKind === YT.k) {
+    } else if (YT.built && YT.open && S.news[0] && (S.news[0].name === 'mv-end' || S.news[0].name === 'rend') && S.cardKind === YT.k) {
       /* terminó: el final se queda dentro del reproductor (sin pantalla extra) hasta que lo cierres con ✕ */
       if (!YT.ended) { YT.ended = true; document.querySelector('#ytm .yt-x').hidden = false; document.querySelector('#ytm .yt-sp').hidden = true; $('ytm').querySelector('.yt-head p').innerHTML = '<b>' + esc(ytName()) + '</b>'; ndSongHide(); ytFeed(); setTimeout(ytToFeed, 150); }
     } else if (YT.built && (YT.open || YT.min)) {
       YT.open = YT.min = false; YT.fed = false; $('ytm').hidden = true; $('ytMini').hidden = true; document.body.classList.remove('yt-on');
       /* saliste con Inicio o Regresar: la tarjeta solo se queda si dejó el final */
-      if (!(S.news[0] && S.news[0].name === 'mv-end')) { S.news = []; if (MOVK[S.ndKind]) closeNowDetail(); renderNow(r); }
+      if (!(S.news[0] && (S.news[0].name === 'mv-end' || S.news[0].name === 'rend'))) { S.news = []; if (MOVK[S.ndKind]) closeNowDetail(); renderNow(r); }
     }
   }
   function ytPaint() {
@@ -421,7 +442,7 @@
     if (ytLive()) { var mc = S.room && S.room.matchStart ? mck() : { label: '', score: [0, 0] }, M = C.MATCH || {}; var fin = mc.phase === 'FIN'; $('ytPos').textContent = fin ? 'Terminó' : mc.label; $('ytDur').innerHTML = fin ? '<span class="yt-fin">FINAL</span>' : '<span class="yt-live">● EN VIVO</span>';
       var hl = document.querySelector('#ytm .yt-head .yt-live'); if (hl) hl.textContent = fin ? 'Final del partido' : '● En vivo'; if (hl) hl.classList.toggle('done', fin); $('ytm').classList.toggle('fin', fin); }
     else { $('ytPos').textContent = C.fmt(Math.floor(p)); $('ytDur').textContent = C.fmt(dur); }
-    $('ytT').textContent = ytName(); $('ytMT').textContent = ytName(); $('ytS').textContent = !ytLive() && MOVK[ytK()] ? ytMeta(ytK()) : ytLive() ? (M.home ? M.home.name : '') + ' ' + mc.score[0] + '–' + mc.score[1] + ' ' + (M.away ? M.away.name : '') + ' · ' + mc.label : chs.length ? (ch.place || '') + ' · Escena ' + (i + 1) + ' de ' + chs.length : ((S.cardNow && S.cardNow.subtitle) || '');
+    $('ytT').textContent = ytName(); $('ytMT').textContent = ytName(); $('ytS').textContent = ytRc() ? [C.RECIPE.portions, C.RECIPE.time, C.RECIPE.level].join(' · ') : !ytLive() && MOVK[ytK()] ? ytMeta(ytK()) : ytLive() ? (M.home ? M.home.name : '') + ' ' + mc.score[0] + '–' + mc.score[1] + ' ' + (M.away ? M.away.name : '') + ' · ' + mc.label : chs.length ? (ch.place || '') + ' · Escena ' + (i + 1) + ' de ' + chs.length : ((S.cardNow && S.cardNow.subtitle) || '');
 
     var th = 'url(' + ytPoster() + ')'; $('ytTh').style.backgroundImage = th; $('ytMTh').style.backgroundImage = th;
     $('ytMS').textContent = ch.place || 'Blender Foundation'; $('ytMBar').style.width = (p / dur * 100) + '%';
@@ -431,6 +452,7 @@
     var nxHtml = nx ? '<span class="yt-nth" style="background:linear-gradient(150deg,' + nx.art[0] + ',' + nx.art[2] + ')"></span><span class="grow"><b>' + esc(nx.place) + '</b><span>' + esc(ytName()) + ' · Escena ' + (ni + 1) + ' · ' + C.fmt(nx.from) + '</span></span>' : '<span class="grow"><b>Fin de la fila</b><span>Activa repetir para volver a empezar</span></span>';
     if ($('ytNx')._h !== nxHtml) { $('ytNx')._h = nxHtml; $('ytNx').innerHTML = nxHtml; }
     if (!YT.fed) ytFeed();
+    else if (ytRc() && S.rcInfoStep !== ((r.recipeStep) || 0)) { var rst = $('ytm').scrollTop; ytFeed(); $('ytm').scrollTop = rst; }
     /* repetir uno: vuelve al inicio del capítulo; repetir todo: vuelve al inicio antes de que termine */
     if (playing && YT.drag == null && !(S.ytSeekAt && Date.now() - S.ytSeekAt < 2000)) {
       if (YT.rep === 2 && ch.to && p >= ch.to - 0.6) ytGo(ch.from);
@@ -1445,6 +1467,7 @@
   }
   function openRecipeStart() {
     $('banner').hidden = true;
+    if (YT.open && ytRc()) { buzz(); return; }   /* v8.49 · en el reproductor la receta ya está en «Acerca de la receta» */
     openSheet('rstart', rcHead('Empezó en la TV · Cocina en casa') + rcIngList() +
       '<button class="btn" data-act="closeSheet" style="margin-top:16px">Seguir viendo</button>' +
       '<button class="mv-end" data-act="mvToEnd">Ir al final (demo)</button>');
@@ -1630,7 +1653,7 @@
 
   /* ---------- hojas (modales): no tapan el control, se cierran deslizando al fondo o con ✕ ---------- */
   function openSheet(name, html) {
-    if (NEWS_LBL[name] && newsMode()) { putNews(name, html); return; }
+    if (NEWS_LBL[name] && (newsMode() || S.forceNews || (YT.open && YT.ended && name === 'rend'))) { putNews(name, html); return; }
     S.sheet = name;
     $('sheet').className = 'sheet' + (name === 'unlink' ? ' dark' : /^(match|mpre|mgoal|mht)$/.test(name) ? ' sport' : '');
     $('sheet').innerHTML = '<button class="x" data-act="closeSheet" aria-label="Cerrar">✕</button>' + html;

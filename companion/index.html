@@ -1720,6 +1720,26 @@ body.yt-on #sheet,body.yt-on #voiceOv .vo-card{box-shadow:0 10px 24px 0 rgba(0,0
 .ytm .yt-body.yt-fix,.ytm:has(.yt-song:not([hidden])) .yt-body.yt-fix{padding-bottom:0!important}
 .ytm .yt-body.yt-scroll{padding-top:0!important}
 .ytm .yt-scroll #ytFeed:not(:empty){margin-top:var(--sp-3,16px)!important}
+/* v8.49 · receta en el reproductor tipo YouTube (misma UI que películas) */
+.ytm .rcx .mvx-stats{display:grid;grid-template-columns:repeat(3,1fr)}
+.ytm .rcx-steps{display:flex;flex-direction:column;gap:8px}
+.ytm .rcx-st{display:flex;gap:8px;align-items:flex-start;padding:8px;border-radius:12px;background:var(--c-secondary,#3E4758);border:1px solid var(--c-border,#333);box-shadow:var(--el-200)}
+.ytm .rcx-st .n{flex:none;width:24px;height:24px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:12px;line-height:16px;font-weight:700;background:var(--c-container,#1E1E1E);color:var(--c-on-secondary,#E5F2FF)}
+.ytm .rcx-st.on{background:var(--c-selected,#fff);border-color:var(--c-selected,#fff)}
+.ytm .rcx-st.on b,.ytm .rcx-st.on small{color:var(--c-on-selected,#333)!important}
+.ytm .rcx-st.on .n{background:var(--c-primary,#0071EB);color:#fff}
+.ytm .rcx-st.done{opacity:.7}
+.ytm .rcx-st em{display:block;font-style:normal;font-size:10px;line-height:15px;font-weight:600;color:var(--c-primary,#0071EB)}
+.ytm .rcx-st b{display:block;font-size:14px;line-height:20px;color:var(--c-text,#fff)}
+.ytm .rcx-st small{display:block;margin-top:4px;font-size:12px;line-height:16px;color:var(--c-text-var,#BDC0C3)}
+.ytm .rcx .rc-ings > div{border-color:var(--c-divider,#43474E)!important;color:var(--c-text,#fff)}
+.ytm .rcx .rc-ings .ic{background:var(--c-secondary,#3E4758)!important}
+.ytm .rcx .rc-ings b{color:var(--c-text,#fff)!important}
+.ytm .rce-f span{background:var(--c-secondary,#3E4758)!important;border-color:var(--c-border,#333)!important;color:var(--c-on-secondary,#E5F2FF)!important}
+.ytm .rce-k,.ytm .rce-cap,.ytm .rce-ct small{color:var(--c-text-var,#BDC0C3)!important}
+.ytm .rce-c{background:var(--c-secondary,#3E4758)!important;border-color:var(--c-border,#333)!important;color:var(--c-text,#fff);box-shadow:var(--el-200)}
+.ytm .rce-full{color:var(--c-primary,#0071EB)!important}
+.ytm .rce .rc-ings > div{border-color:var(--c-divider,#43474E)!important}
 </style>
 </head>
 <body>
