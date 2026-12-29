@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Companion · Celular</title>
 <!-- v8.06 · se puede instalar en la pantalla de inicio (en iPhone es necesario para recibir avisos de la TV). Sin start_url: se abre en la misma sala. -->
-<link rel="manifest" href="manifest.webmanifest?v=8.49">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.49">
+<link rel="manifest" href="manifest.webmanifest?v=8.50">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=8.50">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sala TV">
@@ -1364,17 +1364,29 @@ body.yt-on{overflow:hidden}
 
 /* v8.25 · partido en vivo: solo volumen en los controles (sin subtítulos, voz, reproducir, adelantar ni atrasar) */
 .ytm.live .yt-ctl{display:none}
+.ytm.rcp .yt-ctl{display:none}
 .ytm.live .yt-row2 [data-key=BACK],.ytm.live .yt-row2 [data-cmd=home]{display:none}
+.ytm.rcp .yt-row2 [data-key=BACK],.ytm.rcp .yt-row2 [data-cmd=home]{display:none}
 .ytm.live .yt-row2{justify-content:center;gap:16px;margin:12px 0 0}
+.ytm.rcp .yt-row2{justify-content:center;gap:16px;margin:12px 0 0}
 .ytm.live .yt-row2 .grow{display:none}
+.ytm.rcp .yt-row2 .grow{display:none}
 .ytm.live .yt-row2 .yt-ic{width:auto;min-width:120px;height:52px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;padding:0 20px;gap:8px}
+.ytm.rcp .yt-row2 .yt-ic{width:auto;min-width:120px;height:52px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;padding:0 20px;gap:8px}
 .ytm.live .yt-row2 .yt-ic svg{width:24px;height:24px}
+.ytm.rcp .yt-row2 .yt-ic svg{width:24px;height:24px}
 .ytm.live .yt-row2 .yt-ic:after{content:attr(aria-label);font-size:14px;font-weight:600;position:static;width:auto;height:auto;background:none;margin:0}
+.ytm.rcp .yt-row2 .yt-ic:after{content:attr(aria-label);font-size:14px;font-weight:600;position:static;width:auto;height:auto;background:none;margin:0}
 .ytm.live .yt-row2{margin:12px 0 0!important;gap:12px}
+.ytm.rcp .yt-row2{margin:12px 0 0!important;gap:12px}
 .ytm.live .yt-row2 .yt-ic{flex:1;min-width:0}
+.ytm.rcp .yt-row2 .yt-ic{flex:1;min-width:0}
 .ytm.live .yt-row2 [data-vol="-10"]:after{content:"Bajar"}
+.ytm.rcp .yt-row2 [data-vol="-10"]:after{content:"Bajar"}
 .ytm.live .yt-row2 [data-vol="10"]:after{content:"Subir"}
+.ytm.rcp .yt-row2 [data-vol="10"]:after{content:"Subir"}
 .ytm.live .yt-row2 .yt-ic:after{white-space:nowrap}
+.ytm.rcp .yt-row2 .yt-ic:after{white-space:nowrap}
 
 /* v8.26 · películas sin guardar ni «Abrir la fila»; partido sin ⋮ */
 .ytm:not(.live) #ytAdd{display:none}
@@ -1401,20 +1413,33 @@ button.mvx-film:active{transform:scale(.97)}
 
 /* v8.31 · partido en vivo: regresar e inicio junto al volumen */
 .ytm.live .yt-row2 [data-key=BACK],.ytm.live .yt-row2 [data-cmd=home]{display:flex!important}
+.ytm.rcp .yt-row2 [data-key=BACK],.ytm.rcp .yt-row2 [data-cmd=home]{display:flex!important}
 .ytm.live .yt-row2{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px!important}
+.ytm.rcp .yt-row2{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px!important}
 .ytm.live .yt-row2 .yt-ic{width:100%!important;min-width:0!important;padding:0!important}
+.ytm.rcp .yt-row2 .yt-ic{width:100%!important;min-width:0!important;padding:0!important}
 .ytm.live .yt-row2 .yt-ic:after{content:none!important;display:none!important}
+.ytm.rcp .yt-row2 .yt-ic:after{content:none!important;display:none!important}
 
 /* v8.32 · partido: regresar e inicio en los extremos con menor jerarquía; volumen al centro, destacado */
 .ytm.live .yt-row2{grid-template-columns:44px 1fr 1fr 44px!important;gap:10px!important;align-items:center}
+.ytm.rcp .yt-row2{grid-template-columns:44px 1fr 1fr 44px!important;gap:10px!important;align-items:center}
 .ytm.live .yt-row2 [data-key=BACK]{order:1}
+.ytm.rcp .yt-row2 [data-key=BACK]{order:1}
 .ytm.live .yt-row2 [data-vol="-10"]{order:2}
+.ytm.rcp .yt-row2 [data-vol="-10"]{order:2}
 .ytm.live .yt-row2 [data-vol="10"]{order:3}
+.ytm.rcp .yt-row2 [data-vol="10"]{order:3}
 .ytm.live .yt-row2 [data-cmd=home]{order:4}
+.ytm.rcp .yt-row2 [data-cmd=home]{order:4}
 .ytm.live .yt-row2 [data-key=BACK],.ytm.live .yt-row2 [data-cmd=home]{width:44px!important;height:44px!important;background:transparent!important;color:rgba(255,255,255,.7)!important}
+.ytm.rcp .yt-row2 [data-key=BACK],.ytm.rcp .yt-row2 [data-cmd=home]{width:44px!important;height:44px!important;background:transparent!important;color:rgba(255,255,255,.7)!important}
 .ytm.live .yt-row2 [data-key=BACK] svg,.ytm.live .yt-row2 [data-cmd=home] svg{width:22px!important;height:22px!important}
+.ytm.rcp .yt-row2 [data-key=BACK] svg,.ytm.rcp .yt-row2 [data-cmd=home] svg{width:22px!important;height:22px!important}
 .ytm.live .yt-row2 [data-vol]{height:56px!important;background:rgba(255,255,255,.14)!important;color:#fff!important}
+.ytm.rcp .yt-row2 [data-vol]{height:56px!important;background:rgba(255,255,255,.14)!important;color:#fff!important}
 .ytm.live .yt-row2 [data-vol] svg{width:26px!important;height:26px!important}
+.ytm.rcp .yt-row2 [data-vol] svg{width:26px!important;height:26px!important}
 /* v8.33 · sin agregar a la biblioteca en ningún contenido */
 #ytAdd{display:none!important}
 .yt-fin{color:rgba(255,255,255,.7);font-weight:700;letter-spacing:.04em}
@@ -1598,6 +1623,7 @@ button.pk:active{transform:scale(.98)}
 .ytm .yt-ic{color:var(--c-text)!important}
 .ytm .yt-row2 [data-vol]{background:var(--c-secondary)!important;color:var(--c-on-secondary)!important}
 .ytm.live .yt-row2 [data-key=BACK],.ytm.live .yt-row2 [data-cmd=home]{color:var(--c-text-var)!important}
+.ytm.rcp .yt-row2 [data-key=BACK],.ytm.rcp .yt-row2 [data-cmd=home]{color:var(--c-text-var)!important}
 /* barra de progreso */
 .ytm .yt-bar{background:var(--c-divider)!important}.ytm .yt-bar i,.ytm .yt-bar b{background:var(--c-text)!important}
 /* EN VIVO: live-container + on-live-container */
@@ -1649,6 +1675,7 @@ body.yt-on #sheet,body.yt-on #voiceOv .vo-card{box-shadow:0 10px 24px 0 rgba(0,0
 .ytm .yt-ctl{margin:var(--sp-2) 0 0!important}
 .ytm .yt-row2{margin:var(--sp-2) 0 0!important}
 .ytm.live .yt-row2{gap:var(--sp-2)!important}
+.ytm.rcp .yt-row2{gap:var(--sp-2)!important}
 /* secciones: separación 16 entre ellas, margen interno 16; títulos a 16 de lo demás */
 #ytFeed:not(:empty){margin-top:var(--sp-3)!important;gap:var(--sp-3)!important}
 .ytm .yt-card,.ytm .yt-info{margin-top:var(--sp-3)!important;padding:var(--sp-3)!important}
@@ -1740,6 +1767,8 @@ body.yt-on #sheet,body.yt-on #voiceOv .vo-card{box-shadow:0 10px 24px 0 rgba(0,0
 .ytm .rce-c{background:var(--c-secondary,#3E4758)!important;border-color:var(--c-border,#333)!important;color:var(--c-text,#fff);box-shadow:var(--el-200)}
 .ytm .rce-full{color:var(--c-primary,#0071EB)!important}
 .ytm .rce .rc-ings > div{border-color:var(--c-divider,#43474E)!important}
+/* v8.50 · cocina: mismos botones que deportes; durante el programa no hay información, solo el final */
+.ytm .yt-info[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -1889,12 +1918,12 @@ body.yt-on #sheet,body.yt-on #voiceOv .vo-card{box-shadow:0 10px 24px 0 rgba(0,0
   </div>
 </section>
 
-<script src="../src/services/http.js?v=8.49"></script>
-<script src="../src/services/firestore-rest.js?v=8.49"></script>
-<script src="tmdb.js?v=8.49"></script>
-<script src="content.js?v=8.49"></script>
-<script src="logos.js?v=8.49"></script>
-<script src="store.js?v=8.49"></script>
-<script src="phone.js?v=8.49"></script>
+<script src="../src/services/http.js?v=8.50"></script>
+<script src="../src/services/firestore-rest.js?v=8.50"></script>
+<script src="tmdb.js?v=8.50"></script>
+<script src="content.js?v=8.50"></script>
+<script src="logos.js?v=8.50"></script>
+<script src="store.js?v=8.50"></script>
+<script src="phone.js?v=8.50"></script>
 </body>
 </html>
